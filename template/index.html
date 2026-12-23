@@ -1336,6 +1336,7 @@ function setAvatarEl(el, character){
   el.innerHTML=character.avatar ? `<img src="${character.avatar}" alt="">` : esc(character.initial);
 }
 
+/* 每条可加 url:"https://www.instagram.com/reel/..."；只有点「在 IG 打开」按钮才跳转，不自动跳。 */
 const WATCH_CARDS = [
   { author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)",
 },
@@ -2156,7 +2157,7 @@ function renderWatch(){
     card.style.background=c.grad;
     let lang="ja", liked=false;
     card.innerHTML=`
-      <div class="play"><div class="tri">▶</div><small>占位演示 · 正式版用官方 embed 播放或跳转原帖</small></div>
+      <div class="play"><div class="tri">▶</div><small>占位演示 · 正式版用官方 embed 在空间内播放，不自动跳转 IG</small></div>
       <div class="watch-meta">
         <div class="author">${esc(c.author)}</div>
         <div class="vtitle">${esc(c.title)}</div>
@@ -2167,6 +2168,7 @@ function renderWatch(){
         <div class="watch-comments"></div>
         <div class="watch-actions">
           <button class="like-btn">♡ 喜欢</button>
+          <button class="like-btn ig-btn" type="button">在 IG 打开</button>
           <input placeholder="跟他聊聊这条…" aria-label="评论">
         </div>
       </div>`;
@@ -2181,6 +2183,12 @@ function renderWatch(){
       like.classList.toggle("liked", liked);
       like.textContent = liked ? "♥ 喜欢" : "♡ 喜欢";
       if(liked) toast("记下了，以后多挑这类");
+    };
+    // 跳转 IG 只能由这个按钮触发：滑动、点卡片、点播放区、embed 加载失败都不许自动跳转。
+    card.querySelector(".ig-btn").onclick=e=>{
+      e.stopPropagation();
+      if(c.url) window.open(c.url,"_blank","noopener");
+      else toast("占位演示：正式版把原帖链接填到 WATCH_CARDS 的 url，点此按钮才跳转");
     };
     const input=card.querySelector(".watch-actions input");
     input.addEventListener("keydown", e=>{
