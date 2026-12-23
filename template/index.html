@@ -282,6 +282,8 @@
     display:flex;align-items:center;justify-content:center;font-size:30px;padding-left:6px;
   }
   .watch-card .play small{font-size:12px;opacity:.85}
+  .watch-card .watch-media{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#000}
+  .watch-actions{flex-wrap:wrap}
   .watch-meta{position:relative;z-index:2}
   .watch-meta .author{font-weight:700;font-size:15px}
   .watch-meta .vtitle{font-size:14px;margin-top:4px;opacity:.95}
@@ -2146,18 +2148,37 @@ function addCalendarEvent(){
 $("calIconNum").textContent = new Date().getDate();
 
 /* ================= 一起刷视频 ================= */
+let watchCursor=0; // 已渲染条数；不设上限，滑到底继续追加下一批
+function watchMediaHTML(c){
+  if(c.videoUrl) return `<video class="watch-media" src="${esc(c.videoUrl)}" loop autoplay muted playsinline></video>`;
+  const m=(c.url||"").match(/instagram\.com\/(?:reel|p)\/([\w-]+)/);
+  if(m) return `<iframe class="watch-media" src="https://www.instagram.com/reel/${m[1]}/embed/" allow="autoplay; encrypted-media" sandbox="allow-scripts allow-same-origin" loading="lazy" title="Instagram embed"></iframe>`;
+  return `<div class="play"><div class="tri">▶</div><small>占位演示 · 正式版用官方 embed 在空间内播放，不自动跳转 IG</small></div>`;
+}
 function renderWatch(){
   const feed=$("watchFeed");
   feed.innerHTML="";
+  watchCursor=0;
+  appendWatchBatch();
+  // 不限数量：接近底部就继续加载下一批（正式版换成分页接口的下一页游标，直到来源真的没有为止，不要写死总数）
+  feed.onscroll=()=>{
+    if(feed.scrollTop + feed.clientHeight >= feed.scrollHeight - feed.clientHeight) appendWatchBatch();
+  };
+}
+function appendWatchBatch(){
+  const feed=$("watchFeed");
   const character=activeCharacter();
-  WATCH_CARDS.forEach((c,i)=>{
-    const reaction=character.watchReactions[i] || {ja:"これ、気になる", zh:"这个，有点在意"};
+  if(!WATCH_CARDS.length) return;
+  WATCH_CARDS.forEach(c=>{
+    const i=watchCursor++;
+    const reactions=character.watchReactions||[];
+    const reaction=reactions[i % Math.max(reactions.length,1)] || {ja:"これ、気になる", zh:"这个，有点在意"};
     const card=document.createElement("div");
     card.className="watch-card";
     card.style.background=c.grad;
     let lang="ja", liked=false;
     card.innerHTML=`
-      <div class="play"><div class="tri">▶</div><small>占位演示 · 正式版用官方 embed 在空间内播放，不自动跳转 IG</small></div>
+      ${watchMediaHTML(c)}
       <div class="watch-meta">
         <div class="author">${esc(c.author)}</div>
         <div class="vtitle">${esc(c.title)}</div>
@@ -2168,6 +2189,7 @@ function renderWatch(){
         <div class="watch-comments"></div>
         <div class="watch-actions">
           <button class="like-btn">♡ 喜欢</button>
+          <button class="like-btn replay-btn" type="button">↻ 重播</button>
           <button class="like-btn ig-btn" type="button">在 IG 打开</button>
           <input placeholder="跟他聊聊这条…" aria-label="评论">
         </div>
@@ -2183,6 +2205,17 @@ function renderWatch(){
       like.classList.toggle("liked", liked);
       like.textContent = liked ? "♥ 喜欢" : "♡ 喜欢";
       if(liked) toast("记下了，以后多挑这类");
+    };
+    // 重播：直链 <video loop> 本就放完自动重播，按钮可随时从头播；
+    // IG 官方 embed 是跨域 iframe，页面读不到播放进度/结束事件，也控制不了它循环，
+    // 所以 embed 放完停在暂停画面时，点「重播」重新加载 embed 从头播放（不跳转 IG）。
+    card.querySelector(".replay-btn").onclick=e=>{
+      e.stopPropagation();
+      const v=card.querySelector("video.watch-media");
+      const f=card.querySelector("iframe.watch-media");
+      if(v){ v.currentTime=0; v.play(); }
+      else if(f){ const base=f.src.split("?")[0]; f.src=base+"?replay="+Date.now(); }
+      else toast("占位演示：正式版点重播会从头播放这条");
     };
     // 跳转 IG 只能由这个按钮触发：滑动、点卡片、点播放区、embed 加载失败都不许自动跳转。
     card.querySelector(".ig-btn").onclick=e=>{
