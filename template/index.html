@@ -475,6 +475,24 @@
   .profile-card{text-align:center}
   .profile-card img.art{max-width:100%;border-radius:16px;margin:8px 0}
   body.plain-mode .row .preview{visibility:hidden}
+  .mode-badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.28);color:var(--on-theme);margin-left:6px;vertical-align:2px}
+  body.creation-mode .topbar{background:linear-gradient(90deg,var(--theme-deep),#7f6fd6)}
+  .creation-bar{display:none;gap:8px;align-items:center;padding:8px 14px;background:#f3efff;border-bottom:1px solid var(--theme-line);font-size:13px;flex:none;flex-wrap:wrap}
+  body.creation-mode .creation-bar{display:flex}
+  .creation-bar select{border:1px solid var(--theme-line);border-radius:9px;padding:6px;background:#fff}
+  .msg-wrap{display:flex;flex-direction:column}
+  .reaction{align-self:flex-end;font-size:14px;margin:-7px 8px 8px;background:#fff;border:1px solid var(--theme-line);border-radius:999px;padding:1px 8px;width:fit-content}
+  .msg.me + .reaction{align-self:flex-end}
+  .fav-star{color:#f2b705;font-size:12px;margin-left:4px}
+  .special-card{max-width:76%;background:#fff;border:1px solid var(--theme-line);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+  .album-cell{aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .hand-letter{background:#fffdf4;border:1px solid #eadfc2;border-radius:6px;padding:18px;font-family:"Hiragino Maru Gothic ProN","KaiTi","STKaiti",cursive;font-size:16px;line-height:2;transform:rotate(-.6deg)}
+  .lockscreen{background:linear-gradient(170deg,#2b2340,#7a4a6b);color:#fff;border-radius:26px;padding:26px 18px;min-height:340px}
+  .lockscreen .clock{font-size:52px;font-weight:200;text-align:center;margin:18px 0 4px}
+  .lock-notif{background:rgba(255,255,255,.82);color:#222;border-radius:18px;padding:12px 14px;margin-top:26px;font-size:14px}
+  .qr-box{width:150px;height:150px;margin:10px auto;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/22px 22px;border:10px solid #fff;outline:1px solid var(--theme-line);border-radius:8px}
+  .god-hidden{filter:blur(5px);user-select:none}
 </style>
 </head>
 <body>
@@ -521,12 +539,17 @@
   <section class="view" id="chatView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
-      <div class="chat-title"><span class="ja" id="chatJaName">ヒカリ</span><span class="zh" id="chatZhName">小光</span></div>
+      <div class="chat-title"><span class="ja"><span id="chatJaName">ヒカリ</span><span class="mode-badge" id="modeBadge">梦向沉浸</span></span><span class="zh" id="chatZhName">小光</span></div>
       <div class="spacer"></div>
       <button class="icon-btn" aria-label="语音通话" onclick="startCall()">
         <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
       </button>
     </header>
+    <div class="creation-bar" id="creationBar">
+      <span>✎ 创作模式：以</span>
+      <select id="creationSender" aria-label="代发身份"></select>
+      <span>身份发送 · 长按任意气泡可编辑 / 删除 · 不进沉浸记忆</span>
+    </div>
     <div class="messages" id="messages"></div>
     <div class="inputbar">
       <button class="round-btn" aria-label="更多功能" onclick="toggleSheet(true)">＋</button>
@@ -653,6 +676,18 @@
       </div>
       <div class="theme-actions" style="margin:0 0 24px">
         <button class="send-btn" onclick="openCharacterManager()">管理 / 切换角色</button>
+      </div>
+      <h2>双模式</h2>
+      <p class="sub">梦向沉浸：角色自主陪伴，你只能以自己身份聊天，不能改角色台词。同人创作：你完全控制所有角色、消息和剧情，可代发任意角色、编辑删除气泡、导素材。两边记录分开存，创作内容不进沉浸模式的长期记忆。</p>
+      <div class="theme-actions" style="margin:0 0 8px">
+        <button class="send-btn" id="modeImmersionBtn" onclick="setMode('immersion')">🌙 梦向沉浸模式</button>
+        <button class="ghost-btn" id="modeCreationBtn" onclick="setMode('creation')">✎ 同人创作模式</button>
+      </div>
+      <p class="sub" id="modeStatus"></p>
+      <div class="theme-actions" style="margin:0 0 24px">
+        <button class="ghost-btn" onclick="openCompanion()">陪伴小屋</button>
+        <button class="ghost-btn" onclick="openChatPlus()">聊天进阶</button>
+        <button class="ghost-btn" onclick="openSocial()">角色社交圈</button>
       </div>
       <h2>拟真人格</h2>
       <p class="sub">回复速度、连发、已读不回、作息状态、情绪和语言习惯。原型按这些设置演示节奏；正式版把它们写进人设提示词与调度器，见 docs/拟真人格.md。</p>
@@ -859,6 +894,34 @@
     </div>
   </section>
 
+
+  <!-- ============ 陪伴小屋 ============ -->
+  <section class="view" id="companionView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('themeView')">‹</button>
+      <div class="chat-title"><span class="ja">陪伴小屋</span><span class="zh">通知音 · 收藏 · 回忆 · 贺卡</span></div>
+    </header>
+    <div class="tool-body" id="companionBody"></div>
+  </section>
+
+  <!-- ============ 聊天进阶 ============ -->
+  <section class="view" id="chatPlusView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('themeView')">‹</button>
+      <div class="chat-title"><span class="ja">聊天进阶</span><span class="zh">相册 · 记事本 · 搜索 · 礼物</span></div>
+    </header>
+    <div class="tool-body" id="chatPlusBody"></div>
+  </section>
+
+  <!-- ============ 角色社交圈 ============ -->
+  <section class="view" id="socialView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('themeView')">‹</button>
+      <div class="chat-title"><span class="ja">社交圈</span><span class="zh">关系 · 独立记录 · 信息差</span></div>
+    </header>
+    <div class="tool-body" id="socialBody"></div>
+  </section>
+
   <div class="lock-overlay" id="lockOverlay">
     <div style="font-size:40px">🔒</div>
     <div>已上锁，输入密码继续</div>
@@ -879,12 +942,20 @@
       <button class="sheet-item" onclick="toggleSheet(false);openTools()"><span class="ic">🖼</span>同人导出</button>
       <button class="sheet-item" onclick="toggleSheet(false);openTools('ooc')"><span class="ic">✎</span>OOC 检查</button>
       <button class="sheet-item" onclick="toggleSheet(false);openDream()"><span class="ic">🌙</span>梦向小屋</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openCompanion()"><span class="ic">💗</span>陪伴小屋</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openChatPlus()"><span class="ic">🧰</span>聊天进阶</button>
+      <button class="sheet-item" onclick="toggleSheet(false);sendLocationCard()"><span class="ic">📍</span>位置共享</button>
+      <button class="sheet-item" onclick="toggleSheet(false);sendGift()"><span class="ic">🎁</span>送礼物</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
   <div class="recall-menu" id="recallMenu" hidden role="menu" aria-label="消息操作">
     <button type="button" id="recallBtn" role="menuitem">撤回</button>
+    <button type="button" id="favBtn" role="menuitem">收藏</button>
+    <button type="button" id="reactBtn" role="menuitem">回应 💗</button>
+    <button type="button" id="editMsgBtn" role="menuitem">编辑（创作）</button>
+    <button type="button" id="deleteMsgBtn" role="menuitem">删除（创作）</button>
   </div>
 </div>
 
@@ -973,6 +1044,7 @@ function normalizeCharacter(raw){
     greetingJa:String(raw.greetingJa || "聞こえる？ ゆっくり話そう"),
     greetingZh:String(raw.greetingZh || "能听见吗？慢慢聊吧"),
     messages:Array.isArray(raw.messages) ? raw.messages.filter(m=>m && (m.from==="me" || m.from==="them")) : [],
+    creationMessages:Array.isArray(raw.creationMessages) ? raw.creationMessages.filter(m=>m && (m.from==="me" || m.from==="them")) : [],
     replies:Array.isArray(raw.replies) && raw.replies.length ? raw.replies : fallbackReplies,
     watchReactions:Array.isArray(raw.watchReactions) ? raw.watchReactions : [],
   };
@@ -1008,7 +1080,41 @@ function activeCharacter(){
 const CHARACTER=new Proxy({}, {
   get(_, key){ return activeCharacter()[key]; }
 });
-function activeMessages(){ return activeCharacter().messages; }
+/* 双模式与扩展功能状态：沉浸与创作记录分开存，创作不污染沉浸记忆 */
+const EXTRA_KEY="line-template-extra-v1";
+function loadExtraState(){
+  const def={mode:"immersion",tone:"chime",remark:"",callStage:1,coupleAvatar:false,
+    notebook:[{id:"n1",text:"周末一起去看展（约会计划）"},{id:"n2",text:"想一起去海边（共同愿望）"}],
+    albumComments:{},momentLikes:0,momentViewers:["小空"],blocked:false,godView:false,
+    journal:[],giftCount:0};
+  try{ const s=JSON.parse(localStorage.getItem(EXTRA_KEY)||"null");
+    if(s && typeof s==="object") return {...def,...s}; }catch(e){}
+  return def;
+}
+let extraState=loadExtraState();
+function saveExtraState(){ try{ localStorage.setItem(EXTRA_KEY,JSON.stringify(extraState)); return true; }catch(e){ return false; } }
+function isCreation(){ return extraState.mode==="creation"; }
+function activeMessages(){ const c=activeCharacter(); return isCreation() ? (c.creationMessages=c.creationMessages||[]) : c.messages; }
+function setMode(mode){
+  extraState.mode = mode==="creation" ? "creation" : "immersion";
+  saveExtraState(); renderModeSurfaces(); renderMessages(); renderCharacterRows(); scrollBottom();
+  toast(isCreation() ? "已切同人创作模式：记录与沉浸分开" : "已切梦向沉浸模式");
+}
+function renderModeSurfaces(){
+  document.body.classList.toggle("creation-mode", isCreation());
+  const badge=$("modeBadge"); if(badge) badge.textContent=isCreation()?"✎ 同人创作":"梦向沉浸";
+  const st=$("modeStatus");
+  if(st) st.textContent=isCreation()
+    ? "当前：同人创作模式。进单聊可代发任意角色、长按编辑/删除气泡；这些记录单独保存，不进入沉浸记忆。"
+    : "当前：梦向沉浸模式。角色按人设自主回复，你只能以自己身份发送，不能修改角色台词。";
+  const sel=$("creationSender");
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML='<option value="me">我自己</option>'+characterState.characters.map(c=>
+      `<option value="${esc(c.id)}">${esc(c.jaName)} / ${esc(c.zhName)}</option>`).join("");
+    if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+  }
+}
 function avatarHTML(character, cls="avatar"){
   return character.avatar
     ? `<span class="${cls}"><img src="${character.avatar}" alt=""></span>`
@@ -1064,8 +1170,11 @@ function closeRecallMenu(){
   if(menu) menu.hidden=true;
 }
 function openRecallMenu(m, x, y){
-  if(!canRecall(m)){ toast("已超过 2 分钟，不能撤回了"); return; }
   recallTarget=m;
+  $("recallBtn").style.display = canRecall(m) ? "" : "none";
+  $("favBtn").textContent = m.fav ? "取消收藏" : "收藏";
+  $("editMsgBtn").style.display = isCreation() && !m.recalled ? "" : "none";
+  $("deleteMsgBtn").style.display = isCreation() ? "" : "none";
   const menu=$("recallMenu");
   menu.hidden=false;
   const w=menu.offsetWidth || 114, h=menu.offsetHeight || 52;
@@ -1086,13 +1195,41 @@ $("recallBtn").addEventListener("click", e=>{
   e.stopPropagation();
   if(recallTarget) recallMessage(recallTarget);
 });
+$("favBtn").addEventListener("click", e=>{
+  e.stopPropagation(); if(!recallTarget) return;
+  recallTarget.fav=!recallTarget.fav; closeRecallMenu();
+  renderMessages(); saveCharacterState();
+  toast(recallTarget.fav ? "已收藏到消息收藏夹" : "已取消收藏");
+});
+$("reactBtn").addEventListener("click", e=>{
+  e.stopPropagation(); if(!recallTarget) return;
+  const pool=["💗","😂","🥺","👍","🌸"];
+  const cur=pool.indexOf(recallTarget.reaction||"");
+  recallTarget.reaction=pool[(cur+1)%pool.length];
+  closeRecallMenu(); renderMessages(); saveCharacterState();
+});
+$("editMsgBtn").addEventListener("click", e=>{
+  e.stopPropagation(); if(!recallTarget || !isCreation()) return;
+  const m=recallTarget; closeRecallMenu();
+  const next=prompt("编辑这条消息（日语显示文本）", m.ja||m.zh||"");
+  if(next===null) return;
+  m.ja=next; if(!m.zh) m.zh=next;
+  renderMessages(); saveCharacterState(); toast("已编辑（仅创作模式）");
+});
+$("deleteMsgBtn").addEventListener("click", e=>{
+  e.stopPropagation(); if(!recallTarget || !isCreation()) return;
+  const list=activeMessages(); const i=list.indexOf(recallTarget);
+  if(i>=0) list.splice(i,1);
+  closeRecallMenu(); renderMessages(); saveCharacterState(); renderCharacterRows();
+  toast("已删除（仅创作模式）");
+});
 document.addEventListener("click", e=>{
   if(!$("recallMenu").hidden && !$("recallMenu").contains(e.target)) closeRecallMenu();
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeRecallMenu(); });
 /* 长按（移动端）/ 右键（桌面）打开撤回菜单；超时则不给撤回选项 */
 function attachRecallHandlers(el, m){
-  if(m.from!=="me" || m.recalled) return;
+  if(m.recalled && !isCreation()) return;
   let pressTimer=null, longPressed=false, startX=0, startY=0;
   const cancelPress=()=>{ clearTimeout(pressTimer); pressTimer=null; };
   el.addEventListener("pointerdown", e=>{
@@ -1125,26 +1262,37 @@ function bubbleEl(m){
     return wrap;
   }
   wrap.className="msg"+(m.from==="me"?" me":"");
-  const av = m.from==="me" ? "" : avatarHTML(activeCharacter(), "avatar sm");
+  const senderChar = m.senderId ? (characterState.characters.find(c=>c.id===m.senderId)||activeCharacter()) : activeCharacter();
+  const av = m.from==="me" ? "" : avatarHTML(senderChar, "avatar sm");
+  if(m.kind){
+    const icons={location:"📍 位置共享",gift:"🎁 礼物",voice:"🎙 语音消息",card:"💌 卡片",letter:"✉️ 手写信"};
+    wrap.innerHTML=`${av}<div class="special-card"><b>${icons[m.kind]||"卡片"}</b><br>${esc(m.ja||"")}${m.zh?`<br><span style="color:var(--muted);font-size:13px">${esc(m.zh)}</span>`:""}${m.fav?'<span class="fav-star">★</span>':""}</div><span class="stamp">${m.time||""}</span>`;
+    attachRecallHandlers(wrap.querySelector(".special-card"), m);
+    if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
+    return wrap;
+  }
   if(m.sticker || m.emoji){
     const body = m.sticker
       ? `<div class="sticker-msg"><img src="${m.sticker}" alt="表情包"></div>`
       : `<div class="sticker-msg sticker-emoji" aria-label="表情">${esc(m.emoji)}</div>`;
-    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}</span>`;
+    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}${m.fav?" ★":""}</span>`;
     attachRecallHandlers(wrap.querySelector(".sticker-msg"), m);
+    if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
     return wrap;
   }
   let lang="ja";
   wrap.innerHTML = `${av}<div class="bubble">${esc(m.ja)}</div><span class="stamp">${m.time||""}</span>`;
   const bubble=wrap.querySelector(".bubble");
   bubble.title = m.from==="me" ? "点按切换中日；2 分钟内长按 / 右键可撤回" : "点按切换中日";
-  bubble.onclick=()=>{ lang = lang==="ja" ? "zh" : "ja"; bubble.textContent = m[lang]; };
+  if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>';
+  bubble.onclick=()=>{ lang = lang==="ja" ? "zh" : "ja"; bubble.textContent = m[lang]; if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>'; };
   attachRecallHandlers(bubble, m);
+  if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
   return wrap;
 }
 function renderMessages(){
   const box=$("messages");
-  box.innerHTML=`<div class="date-pill">今日</div><div class="hint">点一下气泡切换中文 / 日语 · 自己 2 分钟内的消息长按可撤回</div>`;
+  box.innerHTML=`<div class="date-pill">今日</div><div class="hint">${isCreation()?"✎ 同人创作模式：可代发任意角色，长按气泡编辑/删除/收藏/回应":"点一下气泡切换中文 / 日语 · 长按可收藏/回应 · 自己 2 分钟内可撤回"}</div>`;
   activeMessages().forEach(m=>box.appendChild(bubbleEl(m)));
 }
 function scrollBottom(){
@@ -1238,12 +1386,14 @@ function sendMessage(){
   const ja = preTranslated.src===zh ? preTranslated.ja : translate(zh);
   input.value=""; preTranslated={src:"",ja:""};
   const character=activeCharacter();
-  const mine={from:"me", ja, zh, time:nowTime(), sentAt:Date.now()};
-  character.messages.push(mine);
+  if(extraState.blocked && !isCreation()){ toast("你已拉黑对方（剧情演示），解除后才能发送"); return; }
+  const senderId=isCreation() ? $("creationSender").value : "me";
+  const mine={from:senderId==="me"?"me":"them", senderId:senderId==="me"?"":senderId, ja, zh, time:nowTime(), sentAt:Date.now()};
+  activeMessages().push(mine);
   $("messages").appendChild(bubbleEl(mine));
   saveCharacterState(); renderCharacterRows();
   scrollBottom();
-  appendCharacterReply(character);
+  if(!isCreation()) appendCharacterReply(character);
 }
 
 /* ================= 加号菜单 ================= */
@@ -1382,12 +1532,12 @@ function renderStickers(){
 function sendSticker(payload){
   const character=activeCharacter();
   const mine={from:"me", ...payload, time:nowTime(), sentAt:Date.now()};
-  character.messages.push(mine);
+  activeMessages().push(mine);
   $("messages").appendChild(bubbleEl(mine));
   saveCharacterState(); renderCharacterRows();
   closeStickerPanel();
   scrollBottom();
-  appendCharacterReply(character);
+  if(!isCreation()) appendCharacterReply(character);
 }
 function readFileAsDataURL(file){
   return new Promise((resolve,reject)=>{
@@ -1842,7 +1992,8 @@ $("callSub").onclick=()=>{
 
 /* ================= 多角色管理 ================= */
 function characterPreview(character){
-  const last=character.messages[character.messages.length-1];
+  const list=isCreation() ? (character.creationMessages||[]) : character.messages;
+  const last=list[list.length-1];
   if(!last) return "还没有聊天记录";
   if(last.recalled) return "已撤回一条消息";
   if(last.sticker || last.emoji) return "[表情包]";
@@ -1855,7 +2006,7 @@ function renderCharacterRows(){
   characterState.characters.forEach(character=>{
     const row=document.createElement("button");
     row.type="button"; row.className="row";
-    const last=character.messages[character.messages.length-1];
+    const _list=isCreation()?(character.creationMessages||[]):character.messages; const last=_list[_list.length-1];
     row.innerHTML=`
       ${avatarHTML(character)}
       <span class="main">
@@ -2522,6 +2673,235 @@ function togglePlainMode(){
   toast(dreamState.plain ? "已切普通界面（预览已隐藏）" : "已切回梦向界面");
 }
 
+
+/* ================= 双模式扩展：陪伴 / 聊天进阶 / 社交圈 =================
+   原型演示：能本地跑的直接演示（收藏、反应、搜索、记事本、位置卡、
+   锁屏预览、拉黑、上帝视角等）；需要服务端/AI 的在 docs 里说明正式版，
+   不假装已实现。 */
+function pushSpecial(kind, ja, zh, from="them"){
+  const m={from, kind, ja, zh, time:nowTime(), sentAt:Date.now()};
+  activeMessages().push(m); saveCharacterState(); renderCharacterRows();
+  openChat(activeCharacter().id); scrollBottom(); return m;
+}
+function sendLocationCard(){ pushSpecial("location","駅前のカフェにいるよ","我在车站前的咖啡店（模拟位置，非真实定位）","me"); toast("位置卡已发送（虚构演示）"); }
+function sendGift(){ extraState.giftCount=(extraState.giftCount||0)+1; saveExtraState();
+  pushSpecial("gift","プレゼント、受け取って","送你一份小礼物：限定贴图主题（模拟赠送）","me"); }
+function playTone(kind){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const notes={chime:[880,1174],soft:[659,880],pop:[1046,784]}[kind]||[880,1174];
+    notes.forEach((f,i)=>{ const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=f; o.type="sine"; g.gain.setValueAtTime(.12,ctx.currentTime+i*.16);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.35);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime+i*.16); o.stop(ctx.currentTime+i*.16+.4); });
+  }catch(e){ toast("当前浏览器不支持播放提示音"); }
+}
+function allImmersionMessages(){ return characterState.characters.flatMap(c=>c.messages.map(m=>({...m,_char:c.zhName}))); }
+function openCompanion(){ renderCompanion(); show("companionView"); }
+function renderCompanion(){
+  const c=activeCharacter();
+  const favs=allImmersionMessages().filter(m=>m.fav && !m.recalled);
+  const total=allImmersionMessages().filter(m=>!m.recalled).length;
+  const callNames=["姓氏称呼（如：田中さん）","名字称呼","亲昵称呼 / 昵称"];
+  $("companionBody").innerHTML=`
+    <h2>专属通知音</h2>
+    <div class="tool-card"><p>听到铃声就知道是${esc(c.zhName)}。原型用 WebAudio 合成三种提示音；正式版可换音频文件并在收到消息时播放。</p>
+      <div class="tool-row">
+        <select id="toneSel"><option value="chime">清脆铃</option><option value="soft">柔和铃</option><option value="pop">气泡音</option></select>
+        <button class="send-btn" onclick="extraState.tone=document.getElementById('toneSel').value;saveExtraState();playTone(extraState.tone)">试听并设为专属</button>
+      </div></div>
+    <h2>双方备注 · 称呼进化</h2>
+    <div class="tool-card">
+      <p>他给你的备注：<b id="hisRemark">${esc(extraState.remark||"（还没设置，随着关系拉近会出现）")}</b></p>
+      <p>当前称呼阶段：<b>${callNames[extraState.callStage||0]}</b>（从姓氏 → 名字 → 亲昵称呼）</p>
+      <div class="tool-row">
+        <button class="ghost-btn" onclick="advanceCallStage()">关系拉近一点（演示进化）</button>
+        <button class="ghost-btn" onclick="toggleCoupleAvatar()">${extraState.coupleAvatar?"取消情侣头像关联":"关联情侣头像"}</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">${extraState.coupleAvatar?"情侣头像已关联：换头像时双方一起换（原型标记演示）。":"情侣头像未关联。"}</p>
+    </div>
+    <h2>消息收藏夹</h2>
+    <div class="tool-card">${favs.length?favs.map(m=>`<p>★ ${esc(m.ja||m.zh||"[表情包]")} <span style="color:var(--muted);font-size:12px">${esc(m._char)} · ${esc(m.time||"")}</span></p>`).join(""):"<p>还没有收藏。回单聊长按任意消息点「收藏」，告白、晚安、心动语音都能收进来。</p>"}</div>
+    <h2>回忆放映 · 去年今日</h2>
+    <div class="tool-card">
+      <div class="tool-row"><button class="send-btn" onclick="memoryReplay()">随机放映一天</button>
+      <button class="ghost-btn" onclick="lastYearToday()">去年今日</button></div>
+      <div id="memoryBox" style="margin-top:10px"></div>
+    </div>
+    <h2>年度恋爱报告</h2>
+    <div class="tool-card"><p>今年聊天 <b>${total}</b> 条 · 收藏 <b>${favs.length}</b> 条 · 送出礼物 <b>${extraState.giftCount||0}</b> 次 · 常用称呼「${callNames[extraState.callStage||0]}」</p>
+    <p style="font-size:13px;color:var(--muted)">原型按本机记录统计；正式版加通话时长、最常聊时段、关键词云。</p></div>
+    <h2>手写信件 · 节日贺卡</h2>
+    <div class="hand-letter" id="handLetter">拝啓<br>いつもありがとう。今日も、あなたのことを考えていました。<br>—— ${esc(c.jaName)}</div>
+    <div class="tool-row" style="margin:12px 0">
+      <select id="cardSel"><option value="xmas">圣诞节</option><option value="newyear">新年</option><option value="tanabata">七夕</option></select>
+      <button class="send-btn" onclick="sendFestivalCard()">发送节日贺卡到单聊</button>
+      <button class="ghost-btn" onclick="startSleepCall()">睡眠通话</button>
+    </div>
+    <h2>角色手账</h2>
+    <div id="journalList">${(extraState.journal||[]).map(j=>`<div class="diary-entry"><div class="d-date">${esc(j.date)}</div><div class="d-text">${esc(j.text)}</div></div>`).join("")||'<p class="sub">角色眼中值得纪念的事会记在这里。</p>'}</div>
+    <div class="tool-card"><textarea id="journalInput" placeholder="以角色视角记一件值得纪念的事……"></textarea>
+      <div class="tool-row" style="margin-top:10px"><button class="send-btn" onclick="addJournal()">记进手账</button></div></div>`;
+  $("toneSel").value=extraState.tone||"chime";
+}
+function advanceCallStage(){
+  extraState.callStage=Math.min(2,(extraState.callStage||0)+1);
+  if(!extraState.remark) extraState.remark="大切な人";
+  saveExtraState(); renderCompanion(); toast("称呼进化了");
+}
+function toggleCoupleAvatar(){ extraState.coupleAvatar=!extraState.coupleAvatar; saveExtraState(); renderCompanion(); }
+function memoryReplay(){
+  const msgs=allImmersionMessages().filter(m=>m.ja && !m.recalled);
+  const pick=msgs.length?msgs[Math.floor(Math.random()*msgs.length)]:null;
+  $("memoryBox").innerHTML=pick?`<p>🎞 回忆放映：<b>${esc(pick.ja)}</b><br><span style="color:var(--muted)">${esc(pick.zh||"")} · ${esc(pick._char)}</span></p>`:"<p>还没有可放映的记录。</p>";
+}
+function lastYearToday(){
+  const msgs=allImmersionMessages().filter(m=>m.ja && !m.recalled);
+  const pick=msgs[0];
+  $("memoryBox").innerHTML=pick?`<p>📅 去年今日（演示：正式版按日期精确匹配）：<b>${esc(pick.ja)}</b><br><span style="color:var(--muted)">${esc(pick.zh||"")}</span></p>`:"<p>一年前的今天还没有记录。</p>";
+}
+function sendFestivalCard(){
+  const kind=$("cardSel").value;
+  const lines={xmas:["メリークリスマス。今年も一緒にいられて嬉しい","圣诞快乐。今年也能在一起，很开心"],
+    newyear:["あけましておめでとう。今年もよろしくね","新年快乐。今年也请多关照"],
+    tanabata:["七夕の願い、叶いますように","愿七夕的愿望成真"]}[kind];
+  pushSpecial("card",lines[0],lines[1]); toast("贺卡已发到单聊");
+}
+function startSleepCall(){
+  startCall();
+  $("callGreetingJa").textContent="おやすみ……寝るまで、電話つないだままでいいよ";
+  $("callGreetingZh").textContent="晚安……睡着之前，电话就这样挂着吧（计时/静音见通话页，环境音正式版接入）";
+}
+function addJournal(){
+  const t=$("journalInput").value.trim(); if(!t){ toast("先写一句"); return; }
+  extraState.journal=extraState.journal||[];
+  extraState.journal.push({date:"今日",text:t});
+  if(!saveExtraState()){ extraState.journal.pop(); toast("保存失败：存储空间不足"); return; }
+  renderCompanion(); toast("记进手账了");
+}
+
+function openChatPlus(){ renderChatPlus(); show("chatPlusView"); }
+function renderChatPlus(){
+  const c=activeCharacter();
+  const album=[["🌸 春の桜","linear-gradient(150deg,#f7a8c4,#e75d92)"],["🌊 海","linear-gradient(150deg,#8ec5e8,#5b8fd6)"],
+    ["🍰 カフェ","linear-gradient(150deg,#f6c177,#e88ca0)"],["🌙 夜景","linear-gradient(150deg,#4a4a7a,#7f6fd6)"],
+    ["🐱 猫","linear-gradient(150deg,#b8a9e8,#7f6fd6)"],["🎆 花火","linear-gradient(150deg,#e75d92,#7a4a6b)"]];
+  $("chatPlusBody").innerHTML=`
+    <h2>聊天相册</h2><p class="sub">双方共同维护，点照片可评论（原型渐变占位，正式版上传真实照片）。</p>
+    <div class="album-grid">${album.map((a,i)=>`<button class="album-cell" style="background:${a[1]};border:0;cursor:pointer" onclick="commentAlbum(${i})">${a[0]}${extraState.albumComments[i]?" 💬":""}</button>`).join("")}</div>
+    <div id="albumCommentBox"></div>
+    <h2>聊天记事本</h2>
+    <div id="notebookList">${(extraState.notebook||[]).map(n=>`<div class="diary-entry"><div class="d-text">📌 ${esc(n.text)} <button class="ghost-btn" style="float:right" onclick="deleteNote('${n.id}')">删除</button></div></div>`).join("")}</div>
+    <div class="tool-card"><input id="noteInput" placeholder="约会计划 / 共同愿望 / 重要约定" style="width:100%;border:1px solid var(--theme-line);border-radius:10px;padding:9px">
+      <div class="tool-row" style="margin-top:10px"><button class="send-btn" onclick="addNote()">记下来</button></div></div>
+    <h2>限时动态</h2>
+    <div class="moment-card"><div class="m-meta">${esc(c.jaName)} · 限时动态 · 私密可见（仅你）</div>
+      <div class="m-text">今の空、見せたいな。24時間で消えるよ。</div>
+      <div class="moment-comments">👁 浏览：${(extraState.momentViewers||[]).join("、")||"暂无"} · ♡ ${extraState.momentLikes||0}
+      <br><button class="ghost-btn" onclick="extraState.momentLikes=(extraState.momentLikes||0)+1;saveExtraState();renderChatPlus()">点赞</button></div></div>
+    <h2>礼物 · 语音转文字 · 位置</h2>
+    <div class="tool-row">
+      <button class="send-btn" onclick="sendGift()">🎁 送礼物</button>
+      <button class="ghost-btn" onclick="sendVoiceDemo()">🎙 发语音（带转文字）</button>
+      <button class="ghost-btn" onclick="sendLocationCard()">📍 位置共享</button>
+    </div>
+    <h2>聊天记录搜索</h2>
+    <div class="tool-card">
+      <div class="tool-row"><input id="searchKw" placeholder="关键词" style="flex:1;border:1px solid var(--theme-line);border-radius:10px;padding:9px">
+      <select id="searchType"><option value="all">全部</option><option value="text">文字</option><option value="sticker">图片/表情</option><option value="fav">收藏</option></select>
+      <button class="send-btn" onclick="searchMessages()">搜索</button></div>
+      <div id="searchResult" style="margin-top:10px"></div>
+    </div>
+    <h2>好友添加过程</h2>
+    <div class="tool-card" style="text-align:center"><div class="qr-box" aria-label="二维码占位"></div>
+      <p>交换二维码 → 添加好友 → 发送第一条消息（原型流程演示，二维码为占位图案）</p>
+      <div class="tool-row" style="justify-content:center"><button class="send-btn" onclick="addFriendDemo()">模拟添加并打招呼</button></div></div>
+    <h2>拉黑（剧情）· 通知栏预览</h2>
+    <div class="tool-row">
+      <button class="ghost-btn" onclick="toggleBlock()">${extraState.blocked?"解除拉黑":"拉黑对方（剧情）"}</button>
+      <button class="ghost-btn" onclick="renderLockscreen()">锁屏通知预览</button>
+    </div>
+    <div id="lockscreenBox" style="margin-top:12px"></div>`;
+}
+function commentAlbum(i){
+  const cur=extraState.albumComments[i]||"";
+  const next=prompt("给这张照片写评论", cur);
+  if(next===null) return;
+  extraState.albumComments[i]=next; saveExtraState(); renderChatPlus();
+  $("albumCommentBox").innerHTML=`<p>💬 ${esc(next)}</p>`;
+}
+function addNote(){
+  const t=$("noteInput").value.trim(); if(!t){ toast("先写一句"); return; }
+  extraState.notebook=extraState.notebook||[];
+  extraState.notebook.push({id:"n"+Date.now(),text:t});
+  if(!saveExtraState()){ extraState.notebook.pop(); toast("保存失败"); return; }
+  renderChatPlus(); toast("记下来了");
+}
+function deleteNote(id){ extraState.notebook=(extraState.notebook||[]).filter(n=>n.id!==id); saveExtraState(); renderChatPlus(); }
+function sendVoiceDemo(){
+  pushSpecial("voice","🎙 0:06「今日もお疲れさま」","语音转文字：今天也辛苦了（原文与翻译都保留）");
+}
+function searchMessages(){
+  const kw=$("searchKw").value.trim(), type=$("searchType").value;
+  const pool=[...activeCharacter().messages.map(m=>({...m,_mode:"沉浸"})),
+              ...(activeCharacter().creationMessages||[]).map(m=>({...m,_mode:"创作"}))];
+  const hits=pool.filter(m=>{
+    if(m.recalled) return false;
+    if(type==="sticker" && !(m.sticker||m.emoji)) return false;
+    if(type==="text" && (m.sticker||m.emoji)) return false;
+    if(type==="fav" && !m.fav) return false;
+    if(kw && !((m.ja||"")+(m.zh||"")).includes(kw)) return false;
+    return true;
+  });
+  $("searchResult").innerHTML=hits.length
+    ? hits.map(m=>`<p>[${m._mode}] ${esc(m.ja||m.zh||"[表情包]")} <span style="color:var(--muted);font-size:12px">${esc(m.time||"")}</span></p>`).join("")
+    : "<p>没找到。换个关键词试试（正式版支持按日期范围查）。</p>";
+}
+function addFriendDemo(){
+  pushSpecial("card","はじめまして。これからよろしくね","初次见面，以后请多关照（添加好友后的第一条）");
+}
+function toggleBlock(){
+  extraState.blocked=!extraState.blocked; saveExtraState(); renderChatPlus();
+  toast(extraState.blocked?"已拉黑（剧情演示）：沉浸模式发不出消息":"已解除拉黑");
+}
+function renderLockscreen(){
+  const c=activeCharacter();
+  const last=[...c.messages].reverse().find(m=>m.from==="them" && m.ja);
+  $("lockscreenBox").innerHTML=`<div class="lockscreen">
+    <div style="text-align:center;opacity:.9">${new Date().toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"})}</div>
+    <div class="clock">${nowTime()}</div>
+    <div class="lock-notif"><b>${esc(c.jaName)}</b> · 现在<br>${esc(last?last.ja:"……来てくれたんだ")}</div>
+    <p style="text-align:center;font-size:12px;opacity:.8;margin-top:18px">锁屏通知预览（模拟效果，不是系统通知）</p></div>`;
+}
+
+function openSocial(){ renderSocial(); show("socialView"); }
+function renderSocial(){
+  const c=activeCharacter();
+  const others=characterState.characters.filter(x=>x.id!==c.id);
+  const friend=others[0]||c;
+  const relations=[
+    ["家人","母亲","偶尔问起你的近况"],["朋友",friend.zhName,"一起长大的朋友"],
+    ["同事","同僚の田中さん","工作上的搭档"],["同学","同級生","学生时代的同学"],
+    ["原作角色","（原作中的伙伴）","按原作时间线出现的角色"]];
+  $("socialBody").innerHTML=`
+    <h2>${esc(c.zhName)} 的社交圈</h2>
+    <p class="sub">角色有自己的家人、朋友、同事、同学与原作角色关系，他们之间也有独立聊天记录。正式版每段关系独立存记录与记忆。</p>
+    ${relations.map(r=>`<div class="diary-entry"><div class="d-date">${r[0]}</div><div class="d-text"><b>${esc(r[1])}</b> · ${esc(r[2])}</div></div>`).join("")}
+    <h2>信息差 · 上帝视角</h2>
+    <p class="sub">角色和朋友谈论梦设时，梦设本人并不知道；只有切到上帝视角才能看到。沉浸模式下默认关闭，保护代入感。</p>
+    <div class="tool-row"><button class="send-btn" onclick="extraState.godView=!extraState.godView;saveExtraState();renderSocial()">
+      ${extraState.godView?"关闭上帝视角":"开启上帝视角"}</button></div>
+    <div class="tool-card" style="margin-top:12px">
+      <p><b>${esc(c.jaName)} × ${esc(friend.jaName)}（独立记录）</b></p>
+      <div class="${extraState.godView?"":"god-hidden"}">
+        <p>${esc(friend.jaName)}：最近、あの子とどう？<br>
+        ${esc(c.jaName)}：……うん、笑ってくれるのが一番嬉しい。内緒だよ<br>
+        ${esc(friend.jaName)}：へえ、素直じゃん</p>
+      </div>
+      <p style="font-size:12px;color:var(--muted)">${extraState.godView?"上帝视角已开启：这是他们私下聊梦设的记录，本人不知道。":"上帝视角关闭：内容已模糊，梦设本人看不到。"}</p>
+    </div>`;
+}
+
 /* ================= 初始化 ================= */
 initTheme();
 $("calDate").value = calSelected;
@@ -2532,6 +2912,7 @@ saveCharacterState();
 renderCharacterSurfaces();
 renderRealismSettings();
 renderDream();
+renderModeSurfaces();
 </script>
 </body>
 </html>
