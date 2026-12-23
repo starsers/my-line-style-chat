@@ -515,6 +515,83 @@
   .lock-notif{background:rgba(255,255,255,.82);color:#222;border-radius:18px;padding:12px 14px;margin-top:26px;font-size:14px}
   .qr-box{width:150px;height:150px;margin:10px auto;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/22px 22px;border:10px solid #fff;outline:1px solid var(--theme-line);border-radius:8px}
   .god-hidden{filter:blur(5px);user-select:none}
+
+  /* 气泡特效：行内表情 / 发送失败 / 未读分隔线 / 分享卡片 */
+  .inline-emoji{display:inline-block;font-size:1.25em;line-height:1;vertical-align:-.18em;margin:0 1px}
+  .fail-btn{flex:none;width:20px;height:20px;border:none;border-radius:50%;background:#e53935;color:#fff;
+    font-size:13px;font-weight:800;line-height:20px;text-align:center;cursor:pointer;align-self:center;padding:0}
+  .unread-divider{display:flex;align-items:center;gap:10px;margin:14px 6px;color:var(--muted);font-size:11.5px;white-space:nowrap}
+  .unread-divider::before,.unread-divider::after{content:"";flex:1;height:1px;background:var(--theme-line);opacity:.75}
+  .share-card{max-width:78%;min-width:210px;background:#fff;border:1px solid var(--theme-line);border-radius:16px;
+    overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07);cursor:pointer}
+  .share-card .sc-top{display:flex;gap:11px;align-items:center;padding:12px 13px}
+  .share-card .sc-cover{flex:none;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:#fff;background:linear-gradient(150deg,var(--theme),var(--theme-deep))}
+  .share-card.music .sc-cover{background:linear-gradient(150deg,#5b5bd6,#e75d92)}
+  .share-card.map .sc-cover{background:linear-gradient(150deg,#7bc47f,#2e9e6b)}
+  .share-card.transfer .sc-cover{background:linear-gradient(150deg,#f6c177,#e8873a)}
+  .share-card.gift .sc-cover{background:linear-gradient(150deg,#06c755,#04a648)}
+  .share-card .sc-title{font-weight:700;font-size:14.5px;line-height:1.35}
+  .share-card .sc-sub{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+  .share-card .sc-foot{border-top:1px solid var(--theme-soft);padding:7px 13px;font-size:11.5px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:8px}
+  .share-card .sc-amount{font-size:19px;font-weight:800;color:#e8873a}
+  /* 锁屏通知模拟器 */
+  .lock-wrap{display:grid;gap:16px}
+  .phone{max-width:360px;margin:0 auto;width:100%;aspect-ratio:9/18.5;border-radius:40px;overflow:hidden;position:relative;
+    color:#fff;box-shadow:0 14px 38px rgba(0,0,0,.28);border:6px solid #1c1c22;background:#333}
+  .phone .wall{position:absolute;inset:-24px;background:linear-gradient(165deg,#3a2b55,#8a4a72 55%,#e88ca0);background-size:cover;background-position:center}
+  .phone .wall-shade{position:absolute;inset:0;background:rgba(20,12,30,.16)}
+  .phone .lock-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:14px 16px 20px;box-sizing:border-box}
+  .statusbar{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+  .statusbar .spacer{flex:1}
+  .lock-date{text-align:center;font-size:16px;font-weight:600;margin-top:26px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+  .lock-clock{text-align:center;font-size:76px;font-weight:700;line-height:1.05;letter-spacing:-1px;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+  .phone.android .lock-clock{font-size:56px;font-weight:300;letter-spacing:0}
+  .phone.android .lock-date{font-weight:400}
+  .now-playing{margin-top:16px;background:rgba(255,255,255,.24);backdrop-filter:blur(14px);border-radius:22px;padding:12px 14px}
+  .phone.android .now-playing{border-radius:14px;background:rgba(30,30,38,.55)}
+  .np-row{display:flex;gap:11px;align-items:center}
+  .np-cover{flex:none;width:46px;height:46px;border-radius:10px;background:linear-gradient(150deg,#5b5bd6,#e75d92);
+    display:flex;align-items:center;justify-content:center;font-size:22px}
+  .np-title{font-weight:700;font-size:14px}.np-artist{font-size:12px;opacity:.85}
+  .np-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.35);margin:10px 0 4px;overflow:hidden}
+  .np-bar i{display:block;height:100%;background:#fff;border-radius:99px}
+  .np-times{display:flex;justify-content:space-between;font-size:10.5px;opacity:.85}
+  .np-btns{display:flex;justify-content:center;gap:30px;font-size:19px;margin-top:4px}
+  .notif-list{margin-top:14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;scrollbar-width:none;padding-bottom:14px}
+  .notif-list::-webkit-scrollbar{display:none}
+  .notif{position:relative;background:rgba(245,245,247,.68);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);color:#1c1c22;border-radius:22px;
+    padding:11px 13px;cursor:grab;flex:none}
+  .phone.android .notif{border-radius:14px;background:rgba(255,255,255,.94)}
+  .notif.dragging{opacity:.45}
+  .notif.stacked{margin-bottom:16px}
+  .notif.stacked::before,.notif.stacked::after{content:"";position:absolute;inset:0;height:100%;
+    background:rgba(245,245,247,.5);backdrop-filter:blur(22px) saturate(180%);border-radius:22px;z-index:-1;transform-origin:top center}
+  .notif.stacked::before{transform:scale(.95) translateY(9px)}
+  .notif.stacked::after{transform:scale(.90) translateY(18px);background:rgba(245,245,247,.34)}
+  .notif-head{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#555}
+  .app-ic{flex:none;width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;color:#fff;font-weight:800}
+  .app-line{background:#06c755}.app-call{background:#34c759}.app-sms{background:#5ac8fa}.app-cal{background:#ff3b30}
+  .notif-time{margin-left:auto;color:#8a8a8e;font-size:12px}
+  .notif-main{display:flex;gap:10px;margin-top:6px;align-items:flex-start}
+  .notif-ava{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--theme);
+    color:var(--on-theme);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .notif-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .notif-ava .badge{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:5px;background:#06c755;
+    color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}
+  .notif-sender{font-weight:700;font-size:15px}
+  .notif-body{font-size:14px;line-height:1.45;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+  .notif-more{font-size:11.5px;color:#666;margin-top:5px}
+  .lock-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px}
+  .lock-round{width:48px;height:48px;border-radius:50%;background:rgba(30,30,38,.45);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;font-size:20px}
+  .home-bar{width:130px;height:5px;border-radius:99px;background:rgba(255,255,255,.9);margin:14px auto 0}
+  .fingerprint{text-align:center;font-size:26px;opacity:.9;margin-top:auto}
+  .lock-controls label{font-size:13px;display:flex;flex-direction:column;gap:5px}
+  .lock-controls select,.lock-controls input[type=text]{border:1px solid var(--theme-line);border-radius:10px;padding:8px;font-size:14px;background:#fff}
+  .notif-editor{border:1px solid var(--theme-line);border-radius:14px;padding:11px 12px;margin:0 0 9px;background:#fff}
 </style>
 </head>
 <body>
@@ -753,6 +830,7 @@
         <button class="ghost-btn" onclick="openChatPlus()">聊天进阶</button>
         <button class="ghost-btn" onclick="openSocial()">角色社交圈</button>
         <button class="ghost-btn" onclick="openGroup()">群聊与备注</button>
+        <button class="ghost-btn" onclick="openLockSim()">锁屏通知模拟</button>
       </div>
       <h2>拟真人格</h2>
       <p class="sub">回复速度、连发、已读不回、作息状态、情绪和语言习惯。原型按这些设置演示节奏；正式版把它们写进人设提示词与调度器，见 docs/拟真人格.md。</p>
@@ -987,6 +1065,65 @@
     <div class="tool-body" id="socialBody"></div>
   </section>
 
+
+  <!-- ============ 锁屏通知模拟器 ============ -->
+  <section class="view" id="lockSimView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('chatView')">‹</button>
+      <div class="chat-title"><span class="ja">ロック画面</span><span class="zh">锁屏通知模拟器</span></div>
+    </header>
+    <div class="tool-body">
+      <p class="sub">造糖用的锁屏预览：换皮肤、壁纸、时钟和通知卡片，拖动卡片可排序，点堆叠卡展开。状态存 localStorage；导出为 canvas 重绘的近似截图（壁纸图会带上，毛玻璃以半透明卡片近似）。</p>
+      <div class="lock-wrap">
+        <div class="phone" id="lockPhone">
+          <div class="wall" id="lockWall"></div><div class="wall-shade"></div>
+          <div class="lock-inner">
+            <div class="statusbar" id="lockStatusBar"></div>
+            <div class="lock-date" id="lockDateText"></div>
+            <div class="lock-clock" id="lockClockText">02:14</div>
+            <div id="lockMusicWrap"></div>
+            <div class="notif-list" id="lockNotifList"></div>
+            <div class="lock-bottom" id="lockBottom"></div>
+            <div class="home-bar" id="lockHomeBar"></div>
+          </div>
+        </div>
+        <div class="tool-card lock-controls">
+          <h3>外观</h3>
+          <div class="set-grid">
+            <label>手机皮肤<select id="lockSkin" onchange="updateLockSim()"><option value="ios">iOS 风格</option><option value="android">Android 风格</option></select></label>
+            <label>壁纸模糊 <span id="lockBlurVal"></span><input type="range" id="lockBlur" min="0" max="24" value="0" oninput="updateLockSim()"></label>
+            <label>大时钟<input type="text" id="lockClock" maxlength="5" placeholder="02:14" oninput="updateLockSim()"></label>
+            <label>日期 / 星期<input type="text" id="lockDate" placeholder="12月24日 星期三" oninput="updateLockSim()"></label>
+            <label>电量 %<input type="text" id="lockBattery" maxlength="3" placeholder="82" oninput="updateLockSim()"></label>
+            <label>网络<input type="text" id="lockNetwork" maxlength="8" placeholder="5G" oninput="updateLockSim()"></label>
+          </div>
+          <label class="set-check"><input type="checkbox" id="lockDnd" onchange="updateLockSim()"> 勿扰模式月亮图标</label>
+          <label class="set-check"><input type="checkbox" id="lockPrivacy" onchange="updateLockSim()"> 隐私模式（只留名字，正文变「您有一条新消息」）</label>
+          <label class="set-check"><input type="checkbox" id="lockMusicOn" onchange="updateLockSim()"> 正在播放音乐小组件</label>
+          <div class="set-grid">
+            <label>歌名<input type="text" id="lockSong" oninput="updateLockSim()"></label>
+            <label>歌手<input type="text" id="lockArtist" oninput="updateLockSim()"></label>
+            <label>播放进度<input type="range" id="lockProgress" min="0" max="100" value="36" oninput="updateLockSim()"></label>
+            <label>已播 / 总长<input type="text" id="lockSongTime" placeholder="1:12 / 3:24" oninput="updateLockSim()"></label>
+          </div>
+          <div class="tool-row">
+            <button class="ghost-btn" onclick="$('lockWallFile').click()">上传壁纸</button>
+            <input type="file" id="lockWallFile" accept="image/png,image/jpeg,image/webp" hidden>
+            <button class="ghost-btn" onclick="clearLockWallpaper()">恢复默认壁纸</button>
+            <button class="send-btn" onclick="exportLockScreenshot()">导出锁屏截图 PNG</button>
+          </div>
+          <p id="lockExportStatus" style="font-size:13px;color:var(--muted)"></p>
+        </div>
+        <div class="tool-card lock-controls">
+          <h3>通知卡片</h3>
+          <p class="sub">同一发送者的连续通知自动堆叠成一叠，点卡片展开 / 折叠；拖动卡片（或用 ↑↓）调整顺序。</p>
+          <div id="lockNotifEditors"></div>
+          <div class="tool-row"><button class="send-btn" onclick="addLockNotif()">＋ 添加一条通知</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="lock-overlay" id="lockOverlay">
     <div style="font-size:40px">🔒</div>
     <div>已上锁，输入密码继续</div>
@@ -1012,6 +1149,11 @@
       <button class="sheet-item" onclick="toggleSheet(false);sendLocationCard()"><span class="ic">📍</span>位置共享</button>
       <button class="sheet-item" onclick="toggleSheet(false);sendGift()"><span class="ic">🎁</span>送礼物</button>
       <button class="sheet-item" onclick="toggleSheet(false);openGroup()"><span class="ic">👥</span>群聊</button>
+      <button class="sheet-item" onclick="toggleSheet(false);insertInlineEmoji()"><span class="ic">🌸</span>行内表情</button>
+      <button class="sheet-item" onclick="toggleSheet(false);sendShareCardMenu()"><span class="ic">🎵</span>分享卡片</button>
+      <button class="sheet-item" onclick="toggleSheet(false);insertUnreadDivider()"><span class="ic">〰</span>未读分隔线</button>
+      <button class="sheet-item" onclick="toggleSheet(false);sendFailedDemo()"><span class="ic">❗</span>发送失败</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openLockSim()"><span class="ic">🔒</span>锁屏通知</button>
     </div>
   </div>
 
@@ -1022,6 +1164,8 @@
     <button type="button" id="reactBtn" role="menuitem">回应 💗</button>
     <button type="button" id="editMsgBtn" role="menuitem">编辑（创作）</button>
     <button type="button" id="deleteMsgBtn" role="menuitem">删除（创作）</button>
+    <button type="button" id="failToggleBtn" role="menuitem">标为发送失败</button>
+    <button type="button" id="resendBtn" role="menuitem">重新发送</button>
   </div>
 </div>
 
@@ -1208,7 +1352,8 @@ const $ = id => document.getElementById(id);
 function show(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id===id));
   if(id!=="chatView" && typeof closeStickerPanel==="function") closeStickerPanel();
-  if(id==="chatView") scrollBottom();
+  if(id==="chatView"){ const d=document.querySelector("#messages .unread-divider");
+    if(d) requestAnimationFrame(()=>d.scrollIntoView({block:"center"})); else scrollBottom(); }
 }
 let toastTimer;
 function toast(text){
@@ -1242,6 +1387,9 @@ function openRecallMenu(m, x, y){
   $("favBtn").textContent = m.fav ? "取消收藏" : "收藏";
   $("editMsgBtn").style.display = isCreation() && !m.recalled ? "" : "none";
   $("deleteMsgBtn").style.display = isCreation() ? "" : "none";
+  $("failToggleBtn").style.display = !m.recalled && m.kind!=="unread" ? "" : "none";
+  $("failToggleBtn").textContent = m.failed ? "取消发送失败标记" : "标为发送失败（剧情）";
+  $("resendBtn").style.display = m.failed ? "" : "none";
   const menu=$("recallMenu");
   menu.hidden=false;
   const w=menu.offsetWidth || 114, h=menu.offsetHeight || 52;
@@ -1251,7 +1399,7 @@ function openRecallMenu(m, x, y){
 function recallMessage(m){
   if(!canRecall(m)){ closeRecallMenu(); toast("已超过 2 分钟，不能撤回了"); return false; }
   m.recalled=true;
-  delete m.ja; delete m.zh; delete m.sticker; delete m.emoji;
+  delete m.ja; delete m.zh; delete m.sticker; delete m.emoji; delete m.card; delete m.failed; if(m.kind==="share") delete m.kind;
   closeRecallMenu();
   renderMessages();
   saveCharacterState(); renderCharacterRows();
@@ -1333,9 +1481,22 @@ function bubbleEl(m){
     wrap.innerHTML=`<span class="recalled-note">${esc(m.ja||"")}${m.zh?` · ${esc(m.zh)}`:""}</span>`;
     return wrap;
   }
+  if(m.kind==="unread"){
+    wrap.className="unread-divider";
+    wrap.innerHTML=`<span>以下为未读消息（ここから未読メッセージ）</span>`;
+    attachRecallHandlers(wrap, m);
+    return wrap;
+  }
   wrap.className="msg"+(m.from==="me"?" me":"");
   const senderChar = m.senderId ? (characterState.characters.find(c=>c.id===m.senderId)||activeCharacter()) : activeCharacter();
   const av = m.from==="me" ? "" : avatarHTML(senderChar, "avatar sm");
+  if(m.kind==="share" && m.card){
+    wrap.innerHTML=`${av}${shareCardHTML(m.card)}<span class="stamp">${m.time||""}</span>${failBtnHTML(m)}`;
+    attachRecallHandlers(wrap.querySelector(".share-card"), m);
+    bindFailBtn(wrap, m);
+    if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
+    return wrap;
+  }
   if(m.kind){
     const icons={location:"📍 位置共享",gift:"🎁 礼物",voice:"🎙 语音消息",card:"💌 卡片",letter:"✉️ 手写信"};
     wrap.innerHTML=`${av}<div class="special-card"><b>${icons[m.kind]||"卡片"}</b><br>${esc(m.ja||"")}${m.zh?`<br><span style="color:var(--muted);font-size:13px">${esc(m.zh)}</span>`:""}${m.fav?'<span class="fav-star">★</span>':""}</div><span class="stamp">${m.time||""}</span>`;
@@ -1347,18 +1508,20 @@ function bubbleEl(m){
     const body = m.sticker
       ? `<div class="sticker-msg"><img src="${m.sticker}" alt="表情包"></div>`
       : `<div class="sticker-msg sticker-emoji" aria-label="表情">${esc(m.emoji)}</div>`;
-    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}${m.fav?" ★":""}</span>`;
+    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}${m.fav?" ★":""}</span>${failBtnHTML(m)}`;
     attachRecallHandlers(wrap.querySelector(".sticker-msg"), m);
+    bindFailBtn(wrap, m);
     if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
     return wrap;
   }
   let lang="ja";
-  wrap.innerHTML = `${av}<div class="bubble">${esc(m.ja)}</div><span class="stamp">${m.time||""}</span>`;
+  wrap.innerHTML = `${av}<div class="bubble">${renderRich(m.ja)}</div><span class="stamp">${m.time||""}</span>${failBtnHTML(m)}`;
   const bubble=wrap.querySelector(".bubble");
   bubble.title = m.from==="me" ? "点按切换中日；2 分钟内长按 / 右键可撤回" : "点按切换中日";
   if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>';
-  bubble.onclick=()=>{ lang = lang==="ja" ? "zh" : "ja"; bubble.textContent = m[lang]; if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>'; };
+  bubble.onclick=()=>{ lang = lang==="ja" ? "zh" : "ja"; bubble.innerHTML = renderRich(m[lang]||""); if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>'; };
   attachRecallHandlers(bubble, m);
+  bindFailBtn(wrap, m);
   if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
   return wrap;
 }
@@ -3200,6 +3363,376 @@ function saveHistoryMode(){
   extraState.identity.historyMode=$("historyModeSelect").value==="snapshot" ? "snapshot" : "current";
   saveExtraState(); renderGroupMessages();
   toast(extraState.identity.historyMode==="snapshot" ? "历史消息保留发送当时的名字/头像" : "历史消息跟随现在的名字/头像");
+}
+
+
+/* ================= 气泡特效与分享卡片 =================
+   行内表情：正文里直接写 Emoji，或用短代码 :heart: :cat: :sakura: :moon: :star: :cry:，
+   渲染时放大成行内小表情；先 esc 再替换短代码，避免把用户输入当 HTML。
+   发送失败：m.failed=true 时气泡旁出现红色感叹号，点它重发（清除失败态）；
+   长按菜单可标为失败 / 取消标记，创作模式可给任意角色造「信号不好」剧情，
+   也可以保留失败态不重发。正式版失败态应由服务端消息状态驱动。
+   未读分隔线：m.kind="unread" 的特殊消息，打开聊天时定位到分隔线处。
+   分享卡片：m.kind="share"，m.card={type,title,sub,foot,emoji,amount}，
+   type 为 music/map/link/transfer/gift；创作模式可自定义标题与副标题。 */
+const INLINE_EMOJI={heart:"💗",cat:"🐱",sakura:"🌸",moon:"🌙",star:"⭐",cry:"🥺",laugh:"😂",cake:"🍰",paw:"🐾",sparkle:"✨"};
+function renderRich(text){
+  return esc(String(text||"")).replace(/:([a-z]+):/g,(all,k)=>
+    INLINE_EMOJI[k] ? `<span class="inline-emoji">${INLINE_EMOJI[k]}</span>` : all);
+}
+function failBtnHTML(m){
+  return m.failed ? `<button type="button" class="fail-btn" title="发送失败，点按重新发送" aria-label="发送失败，重新发送">!</button>` : "";
+}
+function bindFailBtn(wrap,m){
+  const b=wrap.querySelector(".fail-btn"); if(!b) return;
+  b.onclick=e=>{ e.stopPropagation(); resendMessage(m); };
+}
+function resendMessage(m){
+  if(!m || !m.failed) return;
+  delete m.failed; m.time=nowTime(); m.sentAt=Date.now();
+  renderMessages(); saveCharacterState(); renderCharacterRows(); scrollBottom();
+  toast("已重新发送");
+}
+$("failToggleBtn").addEventListener("click",e=>{
+  e.stopPropagation(); if(!recallTarget) return;
+  recallTarget.failed=!recallTarget.failed; if(!recallTarget.failed) delete recallTarget.failed;
+  closeRecallMenu(); renderMessages(); saveCharacterState();
+  toast(recallTarget.failed ? "已标为发送失败（红色感叹号）" : "已取消发送失败标记");
+});
+$("resendBtn").addEventListener("click",e=>{
+  e.stopPropagation(); const m=recallTarget; closeRecallMenu(); resendMessage(m);
+});
+function currentSender(){
+  if(isCreation()){ const v=$("creationSender").value; return v==="me" ? {from:"me",senderId:""} : {from:"them",senderId:v}; }
+  return {from:"me",senderId:""};
+}
+function pushChatMessage(m){
+  activeMessages().push(m);
+  renderMessages(); saveCharacterState(); renderCharacterRows(); scrollBottom();
+}
+function insertInlineEmoji(){
+  const input=$("chatInput");
+  const pool=[":heart:",":cat:",":sakura:","🥺","✨",":moon:"];
+  const token=pool[Math.floor(Math.random()*pool.length)];
+  const at=input.selectionStart==null ? input.value.length : input.selectionStart;
+  input.value=input.value.slice(0,at)+token+input.value.slice(at);
+  input.focus();
+  input.setSelectionRange(at+token.length,at+token.length);
+  toast("已插入行内表情 "+token+"，发送后会在气泡里显示");
+}
+function sendFailedDemo(){
+  const s=currentSender();
+  pushChatMessage({...s,ja:"……聞こえる？ 電波が悪くて :cry:",zh:"……听得见吗？信号好差 :cry:",
+    time:nowTime(),sentAt:Date.now(),failed:true});
+  toast("发送失败演示：点红色感叹号重发，或长按保留失败态写剧情");
+}
+function insertUnreadDivider(){
+  pushChatMessage({kind:"unread",from:"them",time:nowTime(),sentAt:Date.now()});
+  toast("已插入未读分隔线，之后打开聊天会定位到这里");
+}
+const SHARE_PRESETS={
+  music:{type:"music",emoji:"🎵",title:"夜のうた（演示曲）",sub:"架空歌手 · 深夜歌单",foot:"音乐分享"},
+  map:{type:"map",emoji:"📍",title:"もうすぐ着くよ",sub:"演示地点 · 车站前",foot:"位置共享"},
+  link:{type:"link",emoji:"🖼",title:"週末の写真まとめ",sub:"图文链接演示 · 点开看相册",foot:"链接卡片"},
+  transfer:{type:"transfer",emoji:"🧧",title:"お年玉だよ",sub:"演示转账，不涉及真实金额",foot:"转账 / 红包",amount:"¥520"},
+  gift:{type:"gift",emoji:"🎁",title:"LINE ギフト",sub:"演示礼物卡 · 咖啡券",foot:"LINE 礼物"}
+};
+function shareCardHTML(card){
+  const amount=card.amount ? `<div class="sc-amount">${esc(card.amount)}</div>` : "";
+  return `<div class="share-card ${esc(card.type||"link")}" title="分享卡片（演示）">
+    <div class="sc-top"><span class="sc-cover">${esc(card.emoji||"💌")}</span>
+      <span><span class="sc-title">${esc(card.title||"")}</span>
+      <div class="sc-sub">${esc(card.sub||"")}</div>${amount}</span></div>
+    <div class="sc-foot"><span>${esc(card.foot||"分享")}</span><span>›</span></div></div>`;
+}
+function sendShareCard(type,custom){
+  const card={...(SHARE_PRESETS[type]||SHARE_PRESETS.link),...(custom||{})};
+  const s=currentSender();
+  pushChatMessage({...s,kind:"share",card,ja:card.title,zh:card.sub,time:nowTime(),sentAt:Date.now()});
+}
+function sendShareCardMenu(){
+  const type=prompt("发哪种分享卡片？输入 music / map / link / transfer / gift","music");
+  if(type===null) return;
+  const key=type.trim().toLowerCase();
+  if(!SHARE_PRESETS[key]){ toast("没有这种卡片，请输入 music/map/link/transfer/gift"); return; }
+  let custom=null;
+  if(isCreation()){
+    const title=prompt("卡片标题（创作模式可自定义）",SHARE_PRESETS[key].title);
+    if(title===null) return;
+    const sub=prompt("卡片副标题",SHARE_PRESETS[key].sub);
+    if(sub===null) return;
+    custom={title:title||SHARE_PRESETS[key].title,sub};
+    if(key==="transfer"){
+      const amount=prompt("金额文字（演示）",SHARE_PRESETS[key].amount);
+      if(amount!==null) custom.amount=amount;
+    }
+  }
+  sendShareCard(key,custom);
+}
+
+/* ================= 锁屏通知模拟器 =================
+   iOS / Android 皮肤、壁纸上传 + 模糊、自定义时钟日期、状态栏、
+   通知卡（应用来源 / 头像+LINE角标 / 隐私模式 / 系统通知类型 / 相对时间）、
+   同发送者堆叠折叠、拖拽排序、正在播放小组件、canvas 导出近似截图。
+   状态存 extraState.lock（localStorage）；壁纸压缩后存 dataURL，存不下会提示。
+   正式版若要像素级还原，请用服务端无头浏览器截图或原生分享图模板。 */
+function defaultLockState(){
+  const c=activeCharacter();
+  return {skin:"ios",wallpaper:"",blur:0,clock:"02:14",date:"12月24日 星期三",
+    battery:"82",network:"5G",dnd:true,privacy:false,musicOn:true,
+    song:"夜のうた（演示曲）",artist:"架空歌手",progress:36,songTime:"1:12 / 3:24",
+    expanded:{},
+    notifs:[
+      {id:"lk1",app:"line",sender:c.jaName,body:"まだ起きてる？",type:"text",time:"现在"},
+      {id:"lk2",app:"line",sender:c.jaName,body:"さっきの写真、見た？",type:"text",time:"2分钟前"},
+      {id:"lk3",app:"line",sender:c.jaName,body:"",type:"sticker",time:"15分钟前"},
+      {id:"lk4",app:"call",sender:c.jaName,body:"",type:"missed",time:"01:42"}
+    ]};
+}
+function lockState(){
+  if(!extraState.lock || !Array.isArray(extraState.lock.notifs)) extraState.lock=defaultLockState();
+  return extraState.lock;
+}
+const LOCK_APPS={line:{name:"LINE",ic:"💬",cls:"app-line"},call:{name:"电话",ic:"📞",cls:"app-call"},
+  sms:{name:"短信",ic:"✉️",cls:"app-sms"},cal:{name:"日历",ic:"📅",cls:"app-cal"}};
+function lockNotifBody(n,privacy){
+  if(privacy) return "您有一条新消息";
+  if(n.type==="sticker") return `${n.sender} 发送了贴图`;
+  if(n.type==="photo") return `${n.sender} 发送了照片`;
+  if(n.type==="recalled") return `${n.sender} 取消了消息发送`;
+  if(n.type==="missed") return `未接来电 (${n.count||3})`;
+  return n.body||"";
+}
+function openLockSim(){ syncLockControls(); renderLockSim(); show("lockSimView"); }
+function syncLockControls(){
+  const L=lockState();
+  $("lockSkin").value=L.skin; $("lockBlur").value=L.blur; $("lockClock").value=L.clock;
+  $("lockDate").value=L.date; $("lockBattery").value=L.battery; $("lockNetwork").value=L.network;
+  $("lockDnd").checked=!!L.dnd; $("lockPrivacy").checked=!!L.privacy; $("lockMusicOn").checked=!!L.musicOn;
+  $("lockSong").value=L.song; $("lockArtist").value=L.artist;
+  $("lockProgress").value=L.progress; $("lockSongTime").value=L.songTime;
+}
+function updateLockSim(){
+  const L=lockState();
+  L.skin=$("lockSkin").value; L.blur=Number($("lockBlur").value)||0;
+  L.clock=$("lockClock").value||"02:14"; L.date=$("lockDate").value;
+  L.battery=$("lockBattery").value; L.network=$("lockNetwork").value;
+  L.dnd=$("lockDnd").checked; L.privacy=$("lockPrivacy").checked; L.musicOn=$("lockMusicOn").checked;
+  L.song=$("lockSong").value; L.artist=$("lockArtist").value;
+  L.progress=Number($("lockProgress").value)||0; L.songTime=$("lockSongTime").value;
+  if(!saveExtraState()) $("lockExportStatus").textContent="保存失败：壁纸可能太大，浏览器存储空间不足。";
+  renderLockSim();
+}
+function renderLockSim(){
+  const L=lockState();
+  $("lockBlurVal").textContent=L.blur+"px";
+  const phone=$("lockPhone");
+  phone.classList.toggle("android",L.skin==="android");
+  const wall=$("lockWall");
+  wall.style.backgroundImage=L.wallpaper ? `url(${L.wallpaper})` : "";
+  wall.style.filter=L.blur ? `blur(${L.blur}px)` : "";
+  $("lockStatusBar").innerHTML=
+    `<span>${esc(L.clock)}</span>${L.dnd?'<span title="勿扰">🌙</span>':""}<span class="spacer"></span>
+     <span>📶 ${esc(L.network)}</span><span>🛜</span><span>🔋 ${esc(L.battery)}%</span>`;
+  $("lockDateText").textContent=L.date;
+  $("lockClockText").textContent=L.clock;
+  $("lockMusicWrap").innerHTML=L.musicOn ? `<div class="now-playing">
+      <div class="np-row"><span class="np-cover">🎵</span>
+        <span><div class="np-title">${esc(L.song)}</div><div class="np-artist">${esc(L.artist)}</div></span></div>
+      <div class="np-bar"><i style="width:${Math.max(0,Math.min(100,L.progress))}%"></i></div>
+      <div class="np-times"><span>${esc((L.songTime||"").split("/")[0].trim())}</span><span>${esc((L.songTime||"").split("/")[1]?.trim()||"")}</span></div>
+      <div class="np-btns"><span>⏮</span><span>⏸</span><span>⏭</span></div></div>` : "";
+  renderLockNotifs(); renderLockEditors();
+  $("lockBottom").innerHTML=L.skin==="android"
+    ? `<div class="fingerprint">🫆</div>`
+    : `<span class="lock-round">🔦</span><span class="lock-round">📷</span>`;
+  $("lockHomeBar").style.display=L.skin==="android" ? "none" : "";
+}
+function lockGroups(){
+  const L=lockState(); const groups=[];
+  L.notifs.forEach(n=>{
+    const last=groups[groups.length-1];
+    if(last && last[0].sender===n.sender && last[0].app===n.app) last.push(n);
+    else groups.push([n]);
+  });
+  return groups;
+}
+function notifCardHTML(n,extra){
+  const L=lockState(); const app=LOCK_APPS[n.app]||LOCK_APPS.line;
+  const c=characterState.characters.find(x=>x.jaName===n.sender||x.zhName===n.sender);
+  const ava=c&&c.avatar ? `<img src="${c.avatar}" alt="">` : esc((n.sender||"?").slice(0,1));
+  const badge=n.app==="line" ? `<span class="badge">💬</span>` : "";
+  return `<div class="notif-head"><span class="app-ic ${app.cls}">${app.ic}</span><span>${app.name}</span>
+      <span class="notif-time">${esc(n.time||"现在")}</span></div>
+    <div class="notif-main"><span class="notif-ava">${ava}${badge}</span>
+      <span><div class="notif-sender">${esc(n.sender)}</div>
+      <div class="notif-body">${esc(lockNotifBody(n,L.privacy))}</div>${extra||""}</span></div>`;
+}
+function renderLockNotifs(){
+  const L=lockState(); const box=$("lockNotifList"); box.innerHTML="";
+  lockGroups().forEach(group=>{
+    const key=group[0].id;
+    const expanded=!!L.expanded[key] || group.length===1;
+    const items=expanded ? group : [group[0]];
+    items.forEach((n,idx)=>{
+      const el=document.createElement("div");
+      el.className="notif"+(!expanded&&group.length>1?" stacked":"");
+      el.draggable=true; el.dataset.notifId=n.id;
+      const more=!expanded&&group.length>1
+        ? `<div class="notif-more">还有 ${group.length-1} 条通知 · 点按展开</div>`
+        : (expanded&&group.length>1&&idx===0?`<div class="notif-more">点按折叠这一叠</div>`:"");
+      el.innerHTML=notifCardHTML(n,more);
+      el.onclick=()=>{
+        if(group.length>1){ L.expanded[key]=!expanded; saveExtraState(); renderLockNotifs(); }
+      };
+      el.addEventListener("dragstart",e=>{ el.classList.add("dragging"); e.dataTransfer.setData("text/plain",n.id); });
+      el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+      el.addEventListener("dragover",e=>e.preventDefault());
+      el.addEventListener("drop",e=>{
+        e.preventDefault();
+        moveLockNotif(e.dataTransfer.getData("text/plain"),n.id);
+      });
+      box.appendChild(el);
+    });
+  });
+}
+function moveLockNotif(fromId,toId){
+  const L=lockState();
+  const from=L.notifs.findIndex(n=>n.id===fromId), to=L.notifs.findIndex(n=>n.id===toId);
+  if(from<0||to<0||from===to) return;
+  const [item]=L.notifs.splice(from,1);
+  L.notifs.splice(to,0,item);
+  saveExtraState(); renderLockNotifs(); renderLockEditors();
+}
+function renderLockEditors(){
+  const L=lockState(); const box=$("lockNotifEditors"); if(!box) return;
+  box.innerHTML="";
+  L.notifs.forEach((n,i)=>{
+    const d=document.createElement("div"); d.className="notif-editor";
+    d.innerHTML=`<div class="set-grid">
+      <label>应用来源<select data-f="app">
+        ${Object.entries(LOCK_APPS).map(([k,v])=>`<option value="${k}" ${n.app===k?"selected":""}>${v.name}</option>`).join("")}</select></label>
+      <label>发送者<input type="text" data-f="sender" value="${esc(n.sender)}"></label>
+      <label>类型<select data-f="type">
+        ${[["text","普通文字"],["sticker","发送了贴图"],["photo","发送了照片"],["recalled","取消了消息发送"],["missed","未接来电"]].map(([k,v])=>`<option value="${k}" ${n.type===k?"selected":""}>${v}</option>`).join("")}</select></label>
+      <label>相对时间<input type="text" data-f="time" value="${esc(n.time||"")}" placeholder="现在 / 2分钟前 / 01:42"></label>
+      </div>
+      <label>正文<input type="text" data-f="body" value="${esc(n.body||"")}" placeholder="普通文字时显示"></label>
+      <div class="tool-row" style="margin-top:8px">
+        <button class="ghost-btn" data-act="up">↑ 上移</button>
+        <button class="ghost-btn" data-act="down">↓ 下移</button>
+        <button class="ghost-btn" data-act="del">删除</button>
+      </div>`;
+    d.querySelectorAll("[data-f]").forEach(inp=>{
+      inp.addEventListener("input",()=>{ n[inp.dataset.f]=inp.value; saveExtraState(); renderLockNotifs(); });
+      inp.addEventListener("change",()=>{ n[inp.dataset.f]=inp.value; saveExtraState(); renderLockNotifs(); });
+    });
+    d.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.act==="del"){ L.notifs.splice(i,1); }
+      if(b.dataset.act==="up"&&i>0){ [L.notifs[i-1],L.notifs[i]]=[L.notifs[i],L.notifs[i-1]]; }
+      if(b.dataset.act==="down"&&i<L.notifs.length-1){ [L.notifs[i+1],L.notifs[i]]=[L.notifs[i],L.notifs[i+1]]; }
+      saveExtraState(); renderLockNotifs(); renderLockEditors();
+    });
+    box.appendChild(d);
+  });
+}
+function addLockNotif(){
+  const L=lockState(); const c=activeCharacter();
+  L.notifs.unshift({id:"lk"+Date.now(),app:"line",sender:c.jaName,body:"ねえ、聞いて",type:"text",time:"现在"});
+  saveExtraState(); renderLockNotifs(); renderLockEditors();
+}
+function clearLockWallpaper(){
+  const L=lockState(); L.wallpaper=""; saveExtraState(); renderLockSim(); toast("已恢复默认壁纸");
+}
+$("lockWallFile").addEventListener("change",e=>{
+  const file=e.target.files[0]; e.target.value=""; if(!file) return;
+  const img=new Image(); const url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const scale=Math.min(1,800/Math.max(img.width,img.height));
+    const cv=document.createElement("canvas");
+    cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);
+    const L=lockState(); L.wallpaper=cv.toDataURL("image/jpeg",0.82);
+    if(!saveExtraState()){ L.wallpaper=""; $("lockExportStatus").textContent="壁纸太大存不下，换一张小一点的图。"; return; }
+    renderLockSim(); toast("壁纸已换上，拖模糊滑块调清晰度");
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); toast("这张图读不了，换一张试试"); };
+  img.src=url;
+});
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function exportLockScreenshot(){
+  const L=lockState(); const W=720,H=1480;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const ctx=cv.getContext("2d");
+  const finish=()=>{
+    ctx.fillStyle="rgba(20,12,30,.18)"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.font="600 26px sans-serif";
+    ctx.fillText(L.clock,36,52);
+    ctx.textAlign="right";
+    ctx.fillText(`${L.network}  🔋${L.battery}%`,W-36,52);
+    ctx.textAlign="center"; ctx.font="600 34px sans-serif";
+    ctx.fillText(L.date,W/2,170);
+    ctx.font=(L.skin==="android"?"300 ":"700 ")+"150px sans-serif";
+    ctx.fillText(L.clock,W/2,320);
+    let y=380;
+    if(L.musicOn){
+      ctx.fillStyle="rgba(255,255,255,.28)"; roundRectPath(ctx,36,y,W-72,170,36); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.font="700 32px sans-serif";
+      ctx.fillText("🎵 "+L.song,64,y+58);
+      ctx.font="26px sans-serif"; ctx.fillText(L.artist,64,y+100);
+      ctx.fillStyle="rgba(255,255,255,.4)"; roundRectPath(ctx,64,y+124,W-128,8,4); ctx.fill();
+      ctx.fillStyle="#fff"; roundRectPath(ctx,64,y+124,(W-128)*Math.max(0,Math.min(100,L.progress))/100,8,4); ctx.fill();
+      y+=196;
+    }
+    lockGroups().forEach(group=>{
+      const expanded=!!L.expanded[group[0].id]||group.length===1;
+      (expanded?group:[group[0]]).forEach(n=>{
+        if(y>H-190) return;
+        const app=LOCK_APPS[n.app]||LOCK_APPS.line;
+        ctx.fillStyle=L.skin==="android"?"rgba(255,255,255,.95)":"rgba(255,255,255,.68)";
+        roundRectPath(ctx,36,y,W-72,132,L.skin==="android"?26:40); ctx.fill();
+        ctx.fillStyle="#555"; ctx.textAlign="left"; ctx.font="24px sans-serif";
+        ctx.fillText(`${app.ic} ${app.name}`,60,y+40);
+        ctx.textAlign="right"; ctx.fillText(n.time||"现在",W-60,y+40);
+        ctx.textAlign="left"; ctx.fillStyle="#1c1c22"; ctx.font="700 30px sans-serif";
+        ctx.fillText(n.sender,60,y+84);
+        ctx.font="27px sans-serif"; ctx.fillStyle="#333";
+        const body=lockNotifBody(n,L.privacy);
+        ctx.fillText(body.length>24?body.slice(0,24)+"…":body,60,y+120);
+        if(!expanded&&group.length>1){
+          ctx.fillStyle="#666"; ctx.font="23px sans-serif";
+          ctx.fillText(`还有 ${group.length-1} 条通知`,W-260,y+84);
+        }
+        y+=152;
+      });
+    });
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    roundRectPath(ctx,W/2-130,H-56,260,10,5); ctx.fill();
+    const a=document.createElement("a");
+    a.download="lockscreen.png"; a.href=cv.toDataURL("image/png"); a.click();
+    $("lockExportStatus").textContent="已导出锁屏截图 PNG（canvas 重绘近似版，毛玻璃以半透明卡片呈现）。";
+  };
+  if(L.wallpaper){
+    const img=new Image();
+    img.onload=()=>{
+      const scale=Math.max(W/img.width,H/img.height);
+      ctx.filter=L.blur?`blur(${L.blur*2}px)`:"none";
+      ctx.drawImage(img,(W-img.width*scale)/2,(H-img.height*scale)/2,img.width*scale,img.height*scale);
+      ctx.filter="none"; finish();
+    };
+    img.onerror=()=>{ drawDefaultWall(); finish(); };
+    img.src=L.wallpaper;
+  }else{ drawDefaultWall(); finish(); }
+  function drawDefaultWall(){
+    const g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,"#3a2b55"); g.addColorStop(.55,"#8a4a72"); g.addColorStop(1,"#e88ca0");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
 }
 
 /* ================= 初始化 ================= */
