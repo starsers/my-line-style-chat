@@ -75,6 +75,10 @@
   .avatar.keep{background:var(--green)}
   .avatar.keep svg{width:26px;height:26px;fill:#fff}
   .avatar.sm{width:38px;height:38px;font-size:16px}
+  .avatar{overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .call-avatar{overflow:hidden}
+  .call-avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .row .main{flex:1;min-width:0}
   .row .name{font-size:16px;font-weight:600;color:#222}
   .row .desc{font-size:13px;color:var(--theme-muted);margin-top:2px;line-height:1.35;
@@ -117,6 +121,27 @@
   }
   .msg.me .bubble{background:var(--theme-bubble);border-bottom-left-radius:18px;border-bottom-right-radius:6px}
   .msg .stamp{font-size:10px;color:var(--theme-muted);flex:none}
+  .msg.me .bubble,.msg.me .sticker-msg{
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  }
+  .msg.me .sticker-msg{cursor:pointer}
+  .msg.me .sticker-msg img{-webkit-user-drag:none;pointer-events:none}
+  .msg.recalled{justify-content:center}
+  .recalled-note{
+    background:color-mix(in srgb, var(--theme-muted) 18%, transparent);color:var(--theme-muted);
+    font-size:11px;line-height:1.4;padding:4px 12px;border-radius:999px;
+  }
+  .recall-menu{
+    position:fixed;z-index:80;min-width:104px;background:#fff;border:1px solid var(--theme-line);
+    border-radius:14px;box-shadow:0 10px 28px color-mix(in srgb, var(--theme-deep) 24%, transparent);
+    padding:5px;
+  }
+  .recall-menu[hidden]{display:none}
+  .recall-menu button{
+    width:100%;border:0;background:none;color:#d64545;font-family:inherit;
+    font-size:14px;font-weight:700;text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;
+  }
+  .recall-menu button:active,.recall-menu button:hover{background:var(--theme-soft)}
   .hint{text-align:center;font-size:11px;color:var(--theme-muted);margin:4px 0 12px}
   .inputbar{
     flex:none;display:flex;align-items:center;gap:8px;background:#fff;
@@ -374,6 +399,37 @@
     border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;
     cursor:pointer;font-family:inherit;
   }
+  /* ---------- 多角色管理 ---------- */
+  .character-body{flex:1;overflow-y:auto;padding:18px 16px 28px;background:#fff;min-height:0}
+  .character-body h2{font-size:16px;margin:2px 0 8px;color:var(--ink)}
+  .character-body .sub{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 16px}
+  .character-card{border:1.5px solid var(--theme-line);border-radius:18px;padding:14px;margin-bottom:12px;background:#fff}
+  .character-card.active{border-color:var(--theme-deep);background:var(--theme-soft)}
+  .character-main{display:flex;gap:12px;align-items:flex-start}
+  .character-info{flex:1;min-width:0}
+  .character-name{font-size:16px;font-weight:800;color:var(--ink)}
+  .character-name .zh{font-size:12px;color:var(--theme-muted);font-weight:600;margin-left:5px}
+  .character-meta{font-size:13px;color:var(--muted);line-height:1.6;margin-top:4px;word-break:break-word}
+  .character-badge{display:inline-block;background:var(--theme-deep);color:#fff;border-radius:999px;
+    padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:2px}
+  .character-badge.default{background:var(--theme-muted)}
+  .character-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .character-actions button{border:1.5px solid var(--theme-line);background:#fff;color:var(--theme-deep);
+    border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .character-actions .primary{background:var(--theme-deep);border-color:var(--theme-deep);color:#fff}
+  .character-actions .danger{color:#d64545}
+  .character-actions button:disabled{opacity:.42;cursor:default}
+  .character-form{border:1.5px solid var(--theme-line);border-radius:18px;padding:16px;background:var(--theme-bg)}
+  .character-form label{display:block;font-size:13px;font-weight:800;color:var(--ink);margin:13px 0 6px}
+  .character-form label:first-child{margin-top:0}
+  .character-form input[type="text"],.character-form textarea{width:100%;border:1.5px solid var(--theme-line);
+    border-radius:12px;background:#fff;padding:10px 12px;font-size:15px;outline:none;color:var(--ink);font-family:inherit}
+  .character-form textarea{resize:vertical;min-height:78px;line-height:1.55}
+  .character-form input:focus,.character-form textarea:focus{border-color:var(--theme-deep)}
+  .avatar-picker{display:flex;align-items:center;gap:12px}
+  .avatar-picker .avatar{width:58px;height:58px;font-size:23px}
+  .avatar-picker-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .character-error{color:#d64545;font-size:13px;line-height:1.55;min-height:20px;margin:9px 0 0}
   .current-line{font-size:14px;color:var(--ink);margin-top:20px;display:flex;align-items:center;gap:9px}
   .current-line .swatch{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.08);background:var(--theme)}
   .toast{
@@ -414,14 +470,7 @@
           <span class="desc">发送任何您想要保存的文字、照片、视频和链接。</span>
         </span>
       </button>
-      <button class="row" onclick="openChat()">
-        <span class="avatar">光</span>
-        <span class="main">
-          <span class="name">ヒカリ</span>
-          <span class="preview" id="lastPreview">今日もお疲れさま ゆっくりしてね</span>
-        </span>
-        <span class="meta"><span class="time">21:46</span><br><span class="badge" id="unreadBadge">2</span></span>
-      </button>
+      <div id="characterRows"></div>
     </div>
     <nav class="tabbar">
       <button class="tab" onclick="toast('原型演示：主页')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>主页</button>
@@ -435,7 +484,7 @@
   <section class="view" id="chatView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
-      <div class="chat-title"><span class="ja">ヒカリ</span><span class="zh">小光</span></div>
+      <div class="chat-title"><span class="ja" id="chatJaName">ヒカリ</span><span class="zh" id="chatZhName">小光</span></div>
       <div class="spacer"></div>
       <button class="icon-btn" aria-label="语音通话" onclick="startCall()">
         <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
@@ -536,13 +585,13 @@
 
   <!-- ============ 语音通话 ============ -->
   <section class="view" id="callView">
-    <div class="call-avatar">光</div>
-    <div class="call-name">ヒカリ</div>
+    <div class="call-avatar" id="callAvatar">光</div>
+    <div class="call-name" id="callName">ヒカリ</div>
     <div class="call-time" id="callTime">00:00</div>
     <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="call-sub" id="callSub" title="点按切换">
-      <div class="ja">聞こえる？ 今日はゆっくり話そう</div>
-      <div class="zh">能听见吗？今天慢慢聊吧</div>
+      <div class="ja" id="callGreetingJa">聞こえる？ 今日はゆっくり話そう</div>
+      <div class="zh" id="callGreetingZh">能听见吗？今天慢慢聊吧</div>
     </div>
     <div class="call-btns">
       <button class="call-btn" aria-label="静音" onclick="toast('原型演示：静音')">🎙</button>
@@ -556,9 +605,18 @@
   <section class="view" id="themeView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
-      <div class="chat-title"><span class="ja">テーマカラー</span><span class="zh">主题色</span></div>
+      <div class="chat-title"><span class="ja">設定</span><span class="zh">设置</span></div>
     </header>
     <div class="theme-body">
+      <h2>多角色</h2>
+      <p class="sub">同一账号可以管理多个角色身份。每个角色有自己的聊天记录、性格和回复风格，切换后列表、单聊、通话和一起刷视频都会跟着换。</p>
+      <div class="current-line" style="margin:0 0 12px">
+        <span class="avatar sm" id="settingsCharacterAvatar">光</span>
+        <span>当前角色 <b id="settingsCharacterName">ヒカリ / 小光</b></span>
+      </div>
+      <div class="theme-actions" style="margin:0 0 24px">
+        <button class="send-btn" onclick="openCharacterManager()">管理 / 切换角色</button>
+      </div>
       <h2>选一个喜欢的颜色</h2>
       <p class="sub">顶栏、底栏、气泡、按钮、通话页都会跟着变。选择会记在这台设备上，刷新不丢。</p>
       <div class="preset-grid" id="presetGrid"></div>
@@ -581,6 +639,52 @@
     </div>
   </section>
 
+  <!-- ============ 多角色管理 ============ -->
+  <section class="view" id="charactersView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('themeView')">‹</button>
+      <div class="chat-title"><span class="ja">キャラクター</span><span class="zh">多角色管理</span></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" aria-label="新增角色" onclick="startCharacterForm()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </header>
+    <div class="character-body">
+      <h2>我的角色</h2>
+      <p class="sub">点「切换」换到这个角色；也可以直接在聊天列表点对应角色行进入。默认角色不能删除，删除其他角色会同时删掉它在本原型里的聊天记录。</p>
+      <div id="characterList"></div>
+      <button class="send-btn" style="width:100%;padding:12px" onclick="startCharacterForm()">＋ 新增角色</button>
+
+      <div id="characterFormWrap" hidden>
+        <h2 id="characterFormTitle" style="margin-top:24px">新增角色</h2>
+        <div class="character-form">
+          <label>头像</label>
+          <div class="avatar-picker">
+            <span class="avatar" id="characterAvatarPreview">新</span>
+            <span class="avatar-picker-actions">
+              <button class="ghost-btn" type="button" onclick="$('characterAvatarFile').click()">选图片</button>
+              <button class="ghost-btn" type="button" onclick="clearCharacterAvatar()">用首字</button>
+            </span>
+            <input type="file" id="characterAvatarFile" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+          </div>
+          <label for="characterJaName">日文名</label>
+          <input type="text" id="characterJaName" placeholder="例如：ソラ" autocomplete="off">
+          <label for="characterZhName">中文名</label>
+          <input type="text" id="characterZhName" placeholder="例如：小空" autocomplete="off">
+          <label for="characterInitial">头像首字</label>
+          <input type="text" id="characterInitial" placeholder="不填就用中文名 / 日文名第一个字" maxlength="2" autocomplete="off">
+          <label for="characterRelation">与玩家关系</label>
+          <input type="text" id="characterRelation" placeholder="例如：一起长大的朋友" autocomplete="off">
+          <label for="characterPersonality">性格设定</label>
+          <textarea id="characterPersonality" placeholder="性格、说话方式、情绪反应、口头禅、边界……写得越具体，正式版接 AI 时越不容易出戏。"></textarea>
+          <div class="character-error" id="characterFormError"></div>
+          <div class="theme-actions">
+            <button class="send-btn" onclick="saveCharacterForm()">保存角色</button>
+            <button class="ghost-btn" onclick="cancelCharacterForm()">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 加号菜单 ============ -->
   <div class="sheet-mask" id="sheetMask" onclick="toggleSheet(false)"></div>
   <div class="sheet" id="sheet">
@@ -594,45 +698,151 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <div class="recall-menu" id="recallMenu" hidden role="menu" aria-label="消息操作">
+    <button type="button" id="recallBtn" role="menuitem">撤回</button>
+  </div>
 </div>
 
 <script>
-/* ================= 数据（换成你的角色时改这里） ================= */
-const CHARACTER = { jaName:"ヒカリ", zhName:"小光", initial:"光" };
-
-const MESSAGES = [
-  { from:"them", ja:"……来てくれたんだ", zh:"……你来了啊", time:"21:40" },
-  { from:"them", ja:"ここでは ゆっくり話せるよ", zh:"在这里可以慢慢聊", time:"21:40" },
-  { from:"me",   ja:"今日はすき焼きを食べに行ったよ", zh:"今天去吃了寿喜烧", time:"21:42" },
-  { from:"them", ja:"いいな 卵につけて食べた？", zh:"真好，蘸鸡蛋吃了吗？", time:"21:43" },
-  { from:"me",   ja:"卵はあんまり好きじゃないんだ", zh:"我不太喜欢吃鸡蛋", time:"21:44" },
-  { from:"them", ja:"そっか じゃあ何をつけたの？", zh:"这样啊，那你蘸了什么？", time:"21:45" },
-  { from:"them", ja:"今日もお疲れさま ゆっくりしてね", zh:"今天也辛苦了，好好休息", time:"21:46" },
-];
-
-/* 原型小词典：正式版请接翻译 API / 大模型，并做打字预翻译（见 docs/制作方式.md） */
-const DICT = {
-  "你好":"こんにちは", "谢谢":"ありがとう", "晚安":"おやすみ",
-  "我好想你":"会いたいな", "今天好累":"今日は疲れた",
-  "你吃了吗":"ご飯食べた？", "哈哈":"笑", "好可爱":"かわいい",
-  "一起看视频吧":"一緒に動画見よう", "我想听你说话":"声が聞きたい",
-};
-const REPLIES = [
-  { ja:"うん 聞いてるよ", zh:"嗯，我在听" },
-  { ja:"そうなんだ もっと教えて", zh:"这样啊，再多告诉我一点" },
-  { ja:"……ちょっと照れるけど 嬉しい", zh:"……有点害羞，但是很开心" },
-  { ja:"無理しすぎないでね", zh:"不要太勉强自己哦" },
-];
+/* ================= 多角色数据 =================
+   同一账号管理多个角色：每个角色独立保存聊天记录、预置回复、
+   刷视频反应、性格与关系；原型存 localStorage，刷新不丢。
+   正式版请按 characterId 分表存消息 / 长期记忆 / 音色，并由服务端校验归属，
+   不要把不同角色的记忆混进同一个提示词。默认角色不可删除。 */
+const CHARACTER_KEY = "line-template-characters-v1";
+function seedCharacters(){
+  const now = Date.now();
+  return [
+    {
+      id:"hikari", jaName:"ヒカリ", zhName:"小光", initial:"光", avatar:"",
+      personality:"温和安静，心思细腻，有点害羞；说话是短句，停顿多，先共情再慢慢聊，被夸会慌乱，偶尔无意识直球。",
+      relation:"像家人一样亲近、彼此信任",
+      isDefault:true, unread:2, replyIdx:0,
+      greetingJa:"聞こえる？ 今日はゆっくり話そう",
+      greetingZh:"能听见吗？今天慢慢聊吧",
+      messages:[
+        { from:"them", ja:"……来てくれたんだ", zh:"……你来了啊", time:"21:40" },
+        { from:"them", ja:"ここでは ゆっくり話せるよ", zh:"在这里可以慢慢聊", time:"21:40" },
+        { from:"me",   ja:"今日はすき焼きを食べに行ったよ", zh:"今天去吃了寿喜烧", time:"21:42", sentAt:now-5*60*1000 },
+        { from:"them", ja:"いいな 卵につけて食べた？", zh:"真好，蘸鸡蛋吃了吗？", time:"21:43" },
+        { from:"me",   ja:"卵はあんまり好きじゃないんだ", zh:"我不太喜欢吃鸡蛋", time:"21:44", sentAt:now-20*1000 },
+        { from:"them", ja:"そっか じゃあ何をつけたの？", zh:"这样啊，那你蘸了什么？", time:"21:45" },
+        { from:"them", ja:"今日もお疲れさま ゆっくりしてね", zh:"今天也辛苦了，好好休息", time:"21:46" },
+      ],
+      replies:[
+        { ja:"うん 聞いてるよ", zh:"嗯，我在听" },
+        { ja:"そうなんだ もっと教えて", zh:"这样啊，再多告诉我一点" },
+        { ja:"……ちょっと照れるけど 嬉しい", zh:"……有点害羞，但是很开心" },
+        { ja:"無理しすぎないでね", zh:"不要太勉强自己哦" },
+      ],
+      watchReactions:[
+        { ja:"肉球って こんなにピンクなんだね", zh:"肉垫原来这么粉啊" },
+        { ja:"映画になるんだね 一緒に観に行きたい", zh:"要拍成电影了啊，想一起去看" },
+        { ja:"脚が短くて 鼻が隠れてない", zh:"腿太短，鼻子都没遮住" },
+        { ja:"写真が懐かしくなるね", zh:"照片一下子有怀旧感了" },
+      ],
+    },
+    {
+      id:"sora", jaName:"ソラ", zhName:"小空", initial:"空", avatar:"",
+      personality:"元气直球，语速快，爱调侃也护短；开心时句子连着蹦，认真时会突然放轻声音，口头禅是「まかせて」。",
+      relation:"一起长大的朋友，熟到不用客气",
+      isDefault:false, unread:1, replyIdx:0,
+      greetingJa:"おっ、来た来た！今日は何の話する？",
+      greetingZh:"哦，来了来了！今天聊什么？",
+      messages:[
+        { from:"them", ja:"ねえねえ、今日の空すごくきれいだったよ", zh:"喂喂，今天的天空超漂亮", time:"18:02" },
+        { from:"me",   ja:"写真撮った？", zh:"拍照片了吗？", time:"18:03", sentAt:now-10*60*1000 },
+        { from:"them", ja:"もちろん。まかせて、今度見せるね", zh:"当然。交给我，下次给你看", time:"18:03" },
+      ],
+      replies:[
+        { ja:"まかせて！それで、それで？", zh:"交给我！然后呢然后呢？" },
+        { ja:"へえ、面白そう。もっと聞かせて", zh:"欸，听起来很有意思。再多讲点" },
+        { ja:"大丈夫、私がついてるから", zh:"没事，我在呢" },
+        { ja:"今日は早く寝ようね、約束", zh:"今天早点睡哦，说好了" },
+      ],
+      watchReactions:[
+        { ja:"ぷにぷにじゃん！触りたい", zh:"软乎乎的！想摸" },
+        { ja:"これは観に行くしかないでしょ", zh:"这必须去看吧" },
+        { ja:"短い脚で一生懸命なの、ずるい", zh:"小短腿还这么努力，太犯规了" },
+        { ja:"この色、昔の写真みたいで好き", zh:"这个颜色像以前的照片，我喜欢" },
+      ],
+    },
+  ];
+}
+function normalizeCharacter(raw){
+  if(!raw || !raw.id || !raw.jaName || !raw.zhName) return null;
+  const fallbackReplies=[
+    { ja:"うん、聞いてるよ", zh:"嗯，我在听" },
+    { ja:"そうなんだ、もっと教えて", zh:"这样啊，再多告诉我一点" },
+  ];
+  return {
+    id:String(raw.id),
+    jaName:String(raw.jaName), zhName:String(raw.zhName),
+    initial:String(raw.initial || raw.zhName || raw.jaName).slice(0,2),
+    avatar:typeof raw.avatar==="string" && /^data:image\/(png|jpeg|webp);base64,/.test(raw.avatar) ? raw.avatar : "",
+    personality:String(raw.personality || ""),
+    relation:String(raw.relation || ""),
+    isDefault:!!raw.isDefault,
+    unread:Math.max(0, Number(raw.unread) || 0),
+    replyIdx:Math.max(0, Number(raw.replyIdx) || 0),
+    greetingJa:String(raw.greetingJa || "聞こえる？ ゆっくり話そう"),
+    greetingZh:String(raw.greetingZh || "能听见吗？慢慢聊吧"),
+    messages:Array.isArray(raw.messages) ? raw.messages.filter(m=>m && (m.from==="me" || m.from==="them")) : [],
+    replies:Array.isArray(raw.replies) && raw.replies.length ? raw.replies : fallbackReplies,
+    watchReactions:Array.isArray(raw.watchReactions) ? raw.watchReactions : [],
+  };
+}
+function loadCharacterState(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(CHARACTER_KEY) || "null");
+    if(saved && Array.isArray(saved.characters)){
+      const characters=saved.characters.map(normalizeCharacter).filter(Boolean);
+      if(characters.length){
+        if(!characters.some(c=>c.isDefault)) characters[0].isDefault=true;
+        const activeId=characters.some(c=>c.id===saved.activeId) ? saved.activeId : characters[0].id;
+        return { characters, activeId };
+      }
+    }
+  }catch(e){}
+  const characters=seedCharacters();
+  return { characters, activeId:characters[0].id };
+}
+let characterState=loadCharacterState();
+function saveCharacterState(){
+  try{
+    localStorage.setItem(CHARACTER_KEY, JSON.stringify(characterState));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+function activeCharacter(){
+  return characterState.characters.find(c=>c.id===characterState.activeId) || characterState.characters[0];
+}
+/* 兼容旧代码的只读别名：始终指向当前角色，切换时自动跟随。 */
+const CHARACTER=new Proxy({}, {
+  get(_, key){ return activeCharacter()[key]; }
+});
+function activeMessages(){ return activeCharacter().messages; }
+function avatarHTML(character, cls="avatar"){
+  return character.avatar
+    ? `<span class="${cls}"><img src="${character.avatar}" alt=""></span>`
+    : `<span class="${cls}">${esc(character.initial)}</span>`;
+}
+function setAvatarEl(el, character){
+  if(!el) return;
+  el.innerHTML=character.avatar ? `<img src="${character.avatar}" alt="">` : esc(character.initial);
+}
 
 const WATCH_CARDS = [
   { author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)",
-    reactionJa:"肉球って こんなにピンクなんだね", reactionZh:"肉垫原来这么粉啊" },
+},
   { author:"@game.news", title:"新作ゲームのトレーラー", grad:"linear-gradient(160deg,#8ec5e8,#5b8fd6)",
-    reactionJa:"映画になるんだね 一緒に観に行きたい", reactionZh:"要拍成电影了啊，想一起去看" },
+},
   { author:"@kitten.life", title:"短い脚の子猫", grad:"linear-gradient(160deg,#f6c177,#e88ca0)",
-    reactionJa:"脚が短くて 鼻が隠れてない", reactionZh:"腿太短，鼻子都没遮住" },
+},
   { author:"@photo.tips", title:"CCD風カメラの撮り方", grad:"linear-gradient(160deg,#b8a9e8,#7f6fd6)",
-    reactionJa:"写真が懐かしくなるね", reactionZh:"照片一下子有怀旧感了" },
+},
 ];
 
 /* ================= 工具 ================= */
@@ -654,34 +864,118 @@ function nowTime(){
 function esc(s){ return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* ================= 单聊 ================= */
+/* 消息撤回：自己发的消息（文字 / 表情包）2 分钟内可撤回。
+   原型在前端按 sentAt 时间戳判断；正式版必须由服务端用服务器时间再次校验，
+   不能只信前端时钟，也不能只把气泡藏起来——要真删 / 标记原内容。 */
+const RECALL_WINDOW_MS = 2 * 60 * 1000;
+function canRecall(m, now=Date.now()){
+  return !!m && m.from==="me" && !m.recalled &&
+    typeof m.sentAt==="number" && now - m.sentAt <= RECALL_WINDOW_MS;
+}
+let recallTarget=null;
+function closeRecallMenu(){
+  recallTarget=null;
+  const menu=$("recallMenu");
+  if(menu) menu.hidden=true;
+}
+function openRecallMenu(m, x, y){
+  if(!canRecall(m)){ toast("已超过 2 分钟，不能撤回了"); return; }
+  recallTarget=m;
+  const menu=$("recallMenu");
+  menu.hidden=false;
+  const w=menu.offsetWidth || 114, h=menu.offsetHeight || 52;
+  menu.style.left=Math.max(8, Math.min(x, window.innerWidth-w-8))+"px";
+  menu.style.top=Math.max(8, Math.min(y, window.innerHeight-h-8))+"px";
+}
+function recallMessage(m){
+  if(!canRecall(m)){ closeRecallMenu(); toast("已超过 2 分钟，不能撤回了"); return false; }
+  m.recalled=true;
+  delete m.ja; delete m.zh; delete m.sticker; delete m.emoji;
+  closeRecallMenu();
+  renderMessages();
+  saveCharacterState(); renderCharacterRows();
+  scrollBottom();
+  return true;
+}
+$("recallBtn").addEventListener("click", e=>{
+  e.stopPropagation();
+  if(recallTarget) recallMessage(recallTarget);
+});
+document.addEventListener("click", e=>{
+  if(!$("recallMenu").hidden && !$("recallMenu").contains(e.target)) closeRecallMenu();
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeRecallMenu(); });
+/* 长按（移动端）/ 右键（桌面）打开撤回菜单；超时则不给撤回选项 */
+function attachRecallHandlers(el, m){
+  if(m.from!=="me" || m.recalled) return;
+  let pressTimer=null, longPressed=false, startX=0, startY=0;
+  const cancelPress=()=>{ clearTimeout(pressTimer); pressTimer=null; };
+  el.addEventListener("pointerdown", e=>{
+    if(e.pointerType==="mouse" && e.button!==0) return;
+    longPressed=false; startX=e.clientX; startY=e.clientY;
+    cancelPress();
+    pressTimer=setTimeout(()=>{
+      longPressed=true;
+      openRecallMenu(m, e.clientX, e.clientY);
+      if(navigator.vibrate) navigator.vibrate(20);
+    }, 550);
+  });
+  el.addEventListener("pointermove", e=>{
+    if(Math.abs(e.clientX-startX)>10 || Math.abs(e.clientY-startY)>10) cancelPress();
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,cancelPress));
+  el.addEventListener("contextmenu", e=>{
+    e.preventDefault();
+    openRecallMenu(m, e.clientX, e.clientY);
+  });
+  el.addEventListener("click", e=>{
+    if(longPressed){ longPressed=false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
 function bubbleEl(m){
   const wrap=document.createElement("div");
+  if(m.recalled){
+    wrap.className="msg recalled";
+    wrap.innerHTML=`<span class="recalled-note">已撤回一条消息</span>`;
+    return wrap;
+  }
   wrap.className="msg"+(m.from==="me"?" me":"");
-  const av = m.from==="me" ? "" : `<span class="avatar sm">${CHARACTER.initial}</span>`;
+  const av = m.from==="me" ? "" : avatarHTML(activeCharacter(), "avatar sm");
   if(m.sticker || m.emoji){
     const body = m.sticker
       ? `<div class="sticker-msg"><img src="${m.sticker}" alt="表情包"></div>`
       : `<div class="sticker-msg sticker-emoji" aria-label="表情">${esc(m.emoji)}</div>`;
     wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}</span>`;
+    attachRecallHandlers(wrap.querySelector(".sticker-msg"), m);
     return wrap;
   }
   let lang="ja";
   wrap.innerHTML = `${av}<div class="bubble">${esc(m.ja)}</div><span class="stamp">${m.time||""}</span>`;
   const bubble=wrap.querySelector(".bubble");
-  bubble.title="点按切换中日";
+  bubble.title = m.from==="me" ? "点按切换中日；2 分钟内长按 / 右键可撤回" : "点按切换中日";
   bubble.onclick=()=>{ lang = lang==="ja" ? "zh" : "ja"; bubble.textContent = m[lang]; };
+  attachRecallHandlers(bubble, m);
   return wrap;
 }
 function renderMessages(){
   const box=$("messages");
-  box.innerHTML=`<div class="date-pill">今日</div><div class="hint">点一下气泡可以切换中文 / 日语</div>`;
-  MESSAGES.forEach(m=>box.appendChild(bubbleEl(m)));
+  box.innerHTML=`<div class="date-pill">今日</div><div class="hint">点一下气泡切换中文 / 日语 · 自己 2 分钟内的消息长按可撤回</div>`;
+  activeMessages().forEach(m=>box.appendChild(bubbleEl(m)));
 }
 function scrollBottom(){
   const box=$("messages");
   requestAnimationFrame(()=>{ box.scrollTop=box.scrollHeight; });
 }
-function openChat(){ $("unreadBadge").style.display="none"; show("chatView"); }
+function openChat(characterId){
+  if(characterId && characterState.characters.some(c=>c.id===characterId)){
+    characterState.activeId=characterId;
+  }
+  const character=activeCharacter();
+  character.unread=0;
+  saveCharacterState();
+  renderCharacterSurfaces();
+  show("chatView");
+}
 
 /* 预翻译演示：打字停顿后先译好缓存，发送时直接日语上屏 */
 let preTranslated={src:"", ja:""};
@@ -697,26 +991,39 @@ $("chatInput").addEventListener("input", e=>{
 });
 $("chatInput").addEventListener("keydown", e=>{ if(e.key==="Enter") sendMessage(); });
 
-let replyIdx=0;
+function nextReply(character){
+  const r=character.replies[character.replyIdx % character.replies.length];
+  character.replyIdx++;
+  return r;
+}
+function appendCharacterReply(character){
+  setTimeout(()=>{
+    const r=nextReply(character);
+    const msg={from:"them", ja:r.ja, zh:r.zh, time:nowTime()};
+    character.messages.push(msg);
+    if(character.id===characterState.activeId){
+      $("messages").appendChild(bubbleEl(msg));
+      scrollBottom();
+    }else{
+      character.unread=(character.unread||0)+1;
+    }
+    saveCharacterState();
+    renderCharacterRows();
+  }, 900);
+}
 function sendMessage(){
   const input=$("chatInput");
   const zh=input.value.trim();
   if(!zh) return;
   const ja = preTranslated.src===zh ? preTranslated.ja : translate(zh);
   input.value=""; preTranslated={src:"",ja:""};
-  const mine={from:"me", ja, zh, time:nowTime()};
-  MESSAGES.push(mine);
+  const character=activeCharacter();
+  const mine={from:"me", ja, zh, time:nowTime(), sentAt:Date.now()};
+  character.messages.push(mine);
   $("messages").appendChild(bubbleEl(mine));
-  $("lastPreview").textContent=ja;
+  saveCharacterState(); renderCharacterRows();
   scrollBottom();
-  setTimeout(()=>{
-    const r=REPLIES[replyIdx++ % REPLIES.length];
-    const msg={from:"them", ja:r.ja, zh:r.zh, time:nowTime()};
-    MESSAGES.push(msg);
-    $("messages").appendChild(bubbleEl(msg));
-    $("lastPreview").textContent=r.ja;
-    scrollBottom();
-  }, 900);
+  appendCharacterReply(character);
 }
 
 /* ================= 加号菜单 ================= */
@@ -853,20 +1160,14 @@ function renderStickers(){
   $("stickerManageBtn").disabled = !customStickers.length && !stickerManaging;
 }
 function sendSticker(payload){
-  const mine={from:"me", ...payload, time:nowTime()};
-  MESSAGES.push(mine);
+  const character=activeCharacter();
+  const mine={from:"me", ...payload, time:nowTime(), sentAt:Date.now()};
+  character.messages.push(mine);
   $("messages").appendChild(bubbleEl(mine));
-  $("lastPreview").textContent="[表情包]";
+  saveCharacterState(); renderCharacterRows();
   closeStickerPanel();
   scrollBottom();
-  setTimeout(()=>{
-    const r=REPLIES[replyIdx++ % REPLIES.length];
-    const msg={from:"them", ja:r.ja, zh:r.zh, time:nowTime()};
-    MESSAGES.push(msg);
-    $("messages").appendChild(bubbleEl(msg));
-    $("lastPreview").textContent=r.ja;
-    scrollBottom();
-  }, 900);
+  appendCharacterReply(character);
 }
 function readFileAsDataURL(file){
   return new Promise((resolve,reject)=>{
@@ -1242,7 +1543,9 @@ $("calIconNum").textContent = new Date().getDate();
 function renderWatch(){
   const feed=$("watchFeed");
   feed.innerHTML="";
+  const character=activeCharacter();
   WATCH_CARDS.forEach((c,i)=>{
+    const reaction=character.watchReactions[i] || {ja:"これ、気になる", zh:"这个，有点在意"};
     const card=document.createElement("div");
     card.className="watch-card";
     card.style.background=c.grad;
@@ -1253,8 +1556,8 @@ function renderWatch(){
         <div class="author">${esc(c.author)}</div>
         <div class="vtitle">${esc(c.title)}</div>
         <div class="reaction">
-          <span class="avatar sm">${CHARACTER.initial}</span>
-          <span><div class="who">${CHARACTER.jaName}</div><div class="txt">${esc(c.reactionJa)}</div></span>
+          ${avatarHTML(character, "avatar sm")}
+          <span><div class="who">${esc(character.jaName)}</div><div class="txt">${esc(reaction.ja)}</div></span>
         </div>
         <div class="watch-comments"></div>
         <div class="watch-actions">
@@ -1265,7 +1568,7 @@ function renderWatch(){
     const txt=card.querySelector(".reaction .txt");
     card.querySelector(".reaction").onclick=()=>{
       lang = lang==="ja" ? "zh" : "ja";
-      txt.textContent = lang==="ja" ? c.reactionJa : c.reactionZh;
+      txt.textContent = lang==="ja" ? reaction.ja : reaction.zh;
     };
     const like=card.querySelector(".like-btn");
     like.onclick=()=>{
@@ -1287,8 +1590,9 @@ function renderWatch(){
       comments.appendChild(mine);
       setTimeout(()=>{
         const r=document.createElement("div");
-        let l2="ja"; r.textContent=CHARACTER.jaName+"：うん、わかる";
-        r.onclick=()=>{ l2=l2==="ja"?"zh":"ja"; r.textContent=l2==="ja"?CHARACTER.jaName+"：うん、わかる":CHARACTER.zhName+"：嗯，我懂"; };
+        const reply=nextReply(character); saveCharacterState();
+        let l2="ja"; r.textContent=character.jaName+"："+reply.ja;
+        r.onclick=()=>{ l2=l2==="ja"?"zh":"ja"; r.textContent=l2==="ja"?character.jaName+"："+reply.ja:character.zhName+"："+reply.zh; };
         comments.appendChild(r);
       },700);
     });
@@ -1299,6 +1603,7 @@ function renderWatch(){
 /* ================= 语音通话 ================= */
 let callTimer=null, callSec=0;
 function startCall(){
+  renderCharacterSurfaces();
   show("callView");
   callSec=0; $("callTime").textContent="00:00";
   clearInterval(callTimer);
@@ -1314,6 +1619,229 @@ $("callSub").onclick=()=>{
   const swap=ja.textContent; ja.textContent=zh.textContent; zh.textContent=swap;
 };
 
+
+/* ================= 多角色管理 ================= */
+function characterPreview(character){
+  const last=character.messages[character.messages.length-1];
+  if(!last) return "还没有聊天记录";
+  if(last.recalled) return "已撤回一条消息";
+  if(last.sticker || last.emoji) return "[表情包]";
+  return last.ja || last.zh || "";
+}
+function renderCharacterRows(){
+  const box=$("characterRows");
+  if(!box) return;
+  box.innerHTML="";
+  characterState.characters.forEach(character=>{
+    const row=document.createElement("button");
+    row.type="button"; row.className="row";
+    const last=character.messages[character.messages.length-1];
+    row.innerHTML=`
+      ${avatarHTML(character)}
+      <span class="main">
+        <span class="name">${esc(character.jaName)}${character.id===characterState.activeId ? '<span class="character-badge">当前</span>' : ""}</span>
+        <span class="preview">${esc(characterPreview(character))}</span>
+      </span>
+      <span class="meta"><span class="time">${esc(last && last.time || "")}</span><br>
+      ${character.unread ? `<span class="badge">${character.unread}</span>` : ""}</span>`;
+    row.onclick=()=>openChat(character.id);
+    box.appendChild(row);
+  });
+}
+function renderCharacterSurfaces(){
+  const character=activeCharacter();
+  renderCharacterRows();
+  $("chatJaName").textContent=character.jaName;
+  $("chatZhName").textContent=character.zhName;
+  setAvatarEl($("callAvatar"), character);
+  $("callName").textContent=character.jaName;
+  $("callGreetingJa").textContent=character.greetingJa;
+  $("callGreetingZh").textContent=character.greetingZh;
+  setAvatarEl($("settingsCharacterAvatar"), character);
+  $("settingsCharacterName").textContent=character.jaName+" / "+character.zhName;
+  renderMessages();
+  renderWatch();
+  renderCharacterList();
+}
+function switchCharacter(id){
+  if(!characterState.characters.some(c=>c.id===id)) return;
+  characterState.activeId=id;
+  saveCharacterState();
+  renderCharacterSurfaces();
+  toast("已切换到 " + activeCharacter().zhName);
+}
+function renderCharacterList(){
+  const box=$("characterList");
+  if(!box) return;
+  box.innerHTML="";
+  characterState.characters.forEach(character=>{
+    const card=document.createElement("div");
+    card.className="character-card"+(character.id===characterState.activeId ? " active" : "");
+    card.innerHTML=`
+      <div class="character-main">
+        ${avatarHTML(character)}
+        <div class="character-info">
+          <div class="character-name">${esc(character.jaName)}<span class="zh">${esc(character.zhName)}</span>
+            ${character.id===characterState.activeId ? '<span class="character-badge">当前角色</span>' : ""}
+            ${character.isDefault ? '<span class="character-badge default">默认</span>' : ""}
+          </div>
+          <div class="character-meta">${character.relation ? "关系：" + esc(character.relation) + "<br>" : ""}${esc(character.personality || "还没有写性格设定")}</div>
+        </div>
+      </div>
+      <div class="character-actions">
+        <button class="primary" data-act="switch" ${character.id===characterState.activeId ? "disabled" : ""}>切换</button>
+        <button data-act="chat">打开聊天</button>
+        <button data-act="edit">编辑</button>
+        <button class="danger" data-act="delete" ${character.isDefault ? "disabled title='默认角色不能删除'" : ""}>删除</button>
+      </div>`;
+    card.querySelector('[data-act="switch"]').onclick=()=>switchCharacter(character.id);
+    card.querySelector('[data-act="chat"]').onclick=()=>openChat(character.id);
+    card.querySelector('[data-act="edit"]').onclick=()=>startCharacterForm(character.id);
+    card.querySelector('[data-act="delete"]').onclick=()=>deleteCharacter(character.id);
+    box.appendChild(card);
+  });
+}
+function openCharacterManager(){
+  cancelCharacterForm();
+  renderCharacterList();
+  show("charactersView");
+}
+let editingCharacterId=null;
+let characterAvatarDraft="";
+function updateCharacterAvatarPreview(){
+  const initial=($("characterInitial").value.trim() ||
+    $("characterZhName").value.trim().slice(0,1) ||
+    $("characterJaName").value.trim().slice(0,1) || "新");
+  const el=$("characterAvatarPreview");
+  el.innerHTML=characterAvatarDraft ? `<img src="${characterAvatarDraft}" alt="">` : esc(initial);
+}
+function startCharacterForm(id){
+  const character=id ? characterState.characters.find(c=>c.id===id) : null;
+  editingCharacterId=character ? character.id : null;
+  characterAvatarDraft=character ? character.avatar : "";
+  $("characterFormTitle").textContent=character ? "编辑角色" : "新增角色";
+  $("characterJaName").value=character ? character.jaName : "";
+  $("characterZhName").value=character ? character.zhName : "";
+  $("characterInitial").value=character ? character.initial : "";
+  $("characterRelation").value=character ? character.relation : "";
+  $("characterPersonality").value=character ? character.personality : "";
+  $("characterFormError").textContent="";
+  $("characterFormWrap").hidden=false;
+  updateCharacterAvatarPreview();
+  $("characterFormWrap").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function cancelCharacterForm(){
+  editingCharacterId=null;
+  characterAvatarDraft="";
+  const wrap=$("characterFormWrap");
+  if(wrap) wrap.hidden=true;
+}
+function clearCharacterAvatar(){
+  characterAvatarDraft="";
+  updateCharacterAvatarPreview();
+}
+["characterJaName","characterZhName","characterInitial"].forEach(id=>{
+  $(id).addEventListener("input", updateCharacterAvatarPreview);
+});
+$("characterAvatarFile").addEventListener("change", async e=>{
+  const file=e.target.files[0];
+  e.target.value="";
+  if(!file) return;
+  try{
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)) throw new Error("头像只支持 PNG / JPG / WebP");
+    if(file.size > 8*1024*1024) throw new Error("头像原图不能超过 8 MB");
+    const dataUrl=await readFileAsDataURL(file);
+    const img=await loadImage(dataUrl);
+    const size=256;
+    const canvas=document.createElement("canvas");
+    canvas.width=size; canvas.height=size;
+    const ctx=canvas.getContext("2d");
+    const scale=Math.max(size/img.naturalWidth, size/img.naturalHeight);
+    const w=img.naturalWidth*scale, h=img.naturalHeight*scale;
+    ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+    let out=canvas.toDataURL("image/webp",.86);
+    if(!out.startsWith("data:image/webp")) out=canvas.toDataURL("image/png");
+    characterAvatarDraft=out;
+    $("characterFormError").textContent="";
+    updateCharacterAvatarPreview();
+  }catch(err){
+    $("characterFormError").textContent=err.message || "头像读取失败";
+  }
+});
+function defaultRepliesFor(personality){
+  if(/元气|活泼|直球|开朗/.test(personality)){
+    return [
+      {ja:"まかせて！それで、それで？", zh:"交给我！然后呢然后呢？"},
+      {ja:"へえ、面白そう。もっと聞かせて", zh:"欸，听起来很有意思。再多讲点"},
+      {ja:"大丈夫、私がついてるから", zh:"没事，我在呢"},
+    ];
+  }
+  if(/冷静|清冷|安静|细腻|害羞/.test(personality)){
+    return [
+      {ja:"うん、聞いてるよ", zh:"嗯，我在听"},
+      {ja:"そうなんだ、もっと教えて", zh:"这样啊，再多告诉我一点"},
+      {ja:"無理しすぎないでね", zh:"不要太勉强自己哦"},
+    ];
+  }
+  return [
+    {ja:"うん、聞いてるよ", zh:"嗯，我在听"},
+    {ja:"そうなんだ。もっと教えて", zh:"这样啊。再多告诉我一点"},
+    {ja:"今日もゆっくり話そう", zh:"今天也慢慢聊吧"},
+  ];
+}
+function saveCharacterForm(){
+  const jaName=$("characterJaName").value.trim();
+  const zhName=$("characterZhName").value.trim();
+  const personality=$("characterPersonality").value.trim();
+  const relation=$("characterRelation").value.trim();
+  if(!jaName || !zhName){
+    $("characterFormError").textContent="日文名和中文名都要填。";
+    return;
+  }
+  const initial=($("characterInitial").value.trim() || zhName.slice(0,1) || jaName.slice(0,1)).slice(0,2);
+  let character=editingCharacterId
+    ? characterState.characters.find(c=>c.id===editingCharacterId)
+    : null;
+  const isNew=!character;
+  if(isNew){
+    character={
+      id:"char-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      isDefault:false, unread:0, replyIdx:0,
+      greetingJa:"聞こえる？ ゆっくり話そう",
+      greetingZh:"能听见吗？慢慢聊吧",
+      messages:[{from:"them", ja:"はじめまして。これからよろしくね", zh:"初次见面，以后请多关照", time:nowTime()}],
+      replies:defaultRepliesFor(personality),
+      watchReactions:[],
+    };
+    characterState.characters.push(character);
+  }
+  Object.assign(character,{jaName,zhName,initial,avatar:characterAvatarDraft,personality,relation});
+  if(!saveCharacterState()){
+    if(isNew) characterState.characters=characterState.characters.filter(c=>c.id!==character.id);
+    $("characterFormError").textContent="保存失败：浏览器 localStorage 空间不足。头像小一点，或先删一些表情包 / 角色。";
+    return;
+  }
+  cancelCharacterForm();
+  renderCharacterSurfaces();
+  toast(isNew ? "角色建好了" : "角色已更新");
+}
+function deleteCharacter(id){
+  const character=characterState.characters.find(c=>c.id===id);
+  if(!character || character.isDefault){
+    toast("默认角色不能删除");
+    return;
+  }
+  if(!confirm("删除「" + character.zhName + "」？它在本原型里的聊天记录也会一起删除。")) return;
+  characterState.characters=characterState.characters.filter(c=>c.id!==id);
+  if(characterState.activeId===id){
+    const fallback=characterState.characters.find(c=>c.isDefault) || characterState.characters[0];
+    characterState.activeId=fallback.id;
+  }
+  saveCharacterState();
+  cancelCharacterForm();
+  renderCharacterSurfaces();
+  toast("已删除这个角色");
+}
 
 /* ================= 主题色 =================
    玩家可选预设色，或导入自己的十六进制色号；选择存 localStorage。
@@ -1431,10 +1959,10 @@ function initTheme(){
 initTheme();
 $("calDate").value = calSelected;
 renderCalendar();
-renderMessages();
 renderStickers();
 renderKeeps();
-renderWatch();
+saveCharacterState();
+renderCharacterSurfaces();
 </script>
 </body>
 </html>
