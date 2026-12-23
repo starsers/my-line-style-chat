@@ -137,6 +137,50 @@
     padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
   }
   .send-btn:disabled{opacity:.45}
+  .round-btn.on{background:var(--theme);color:var(--on-theme)}
+
+  /* ---------- 表情包 ---------- */
+  .sticker-msg{max-width:150px;cursor:default}
+  .sticker-msg img{display:block;width:132px;height:132px;object-fit:contain;border-radius:16px}
+  .sticker-emoji{font-size:76px;line-height:1.15;padding:2px 4px}
+  .sticker-panel{
+    flex:none;display:none;background:#fff;border-top:1px solid var(--theme-line);
+    padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);
+  }
+  .sticker-panel.open{display:block}
+  .sticker-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .sticker-head h3{font-size:14px;margin:0;color:var(--ink)}
+  .sticker-head .count{font-size:11px;color:var(--muted)}
+  .sticker-head .spacer{flex:1}
+  .sticker-action{
+    border:1.5px solid var(--theme-line);background:#fff;color:var(--theme-deep);
+    border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;
+    cursor:pointer;font-family:inherit;
+  }
+  .sticker-action.primary{background:var(--theme-deep);border-color:var(--theme-deep);color:#fff}
+  .sticker-action:disabled{opacity:.45;cursor:default}
+  .sticker-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:9px;
+    max-height:238px;overflow-y:auto;padding:2px;
+  }
+  .sticker-item{
+    position:relative;aspect-ratio:1;border:0;border-radius:16px;cursor:pointer;
+    background:var(--theme-soft);display:flex;align-items:center;justify-content:center;
+    font-size:40px;padding:5px;font-family:inherit;overflow:visible;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  }
+  .sticker-item img{width:100%;height:100%;object-fit:contain;border-radius:12px;pointer-events:none}
+  .sticker-item:active{transform:scale(.96)}
+  .sticker-del{
+    position:absolute;top:-6px;right:-6px;width:23px;height:23px;border-radius:50%;
+    border:2px solid #fff;background:#e23b3b;color:#fff;font-size:15px;line-height:1;
+    display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2;
+  }
+  .sticker-panel.managing .sticker-del{display:flex}
+  .sticker-panel.managing .sticker-item.custom{animation:sticker-wiggle .18s ease-in-out infinite alternate}
+  @keyframes sticker-wiggle{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+  .sticker-status{font-size:12px;line-height:1.55;color:var(--muted);margin-top:9px;min-height:18px}
+  .sticker-status.error{color:#d64545}
 
   /* ---------- 加号菜单 ---------- */
   .sheet-mask{
@@ -401,8 +445,20 @@
     <div class="inputbar">
       <button class="round-btn" aria-label="更多功能" onclick="toggleSheet(true)">＋</button>
       <input id="chatInput" autocomplete="off" aria-label="输入消息">
-      <button class="round-btn" aria-label="表情" onclick="toast('原型演示：表情')">☺</button>
+      <button class="round-btn" id="stickerBtn" aria-label="表情包" aria-expanded="false" onclick="toggleStickerPanel()">☺</button>
       <button class="send-btn" id="sendBtn" onclick="sendMessage()">发送</button>
+    </div>
+    <div class="sticker-panel" id="stickerPanel" aria-label="表情包面板">
+      <div class="sticker-head">
+        <h3>表情包</h3>
+        <span class="count" id="stickerCount"></span>
+        <span class="spacer"></span>
+        <button class="sticker-action" id="stickerManageBtn" onclick="toggleStickerManage()">管理</button>
+        <button class="sticker-action primary" id="stickerImportBtn" onclick="$('stickerFile').click()">＋ 导入</button>
+        <input type="file" id="stickerFile" accept="image/png,image/jpeg,image/gif,image/webp,.png,.jpg,.jpeg,.gif,.webp" multiple hidden>
+      </div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="sticker-status" id="stickerStatus">可一次导入多张 PNG / JPG / GIF / WebP。静态图会自动压缩；GIF 保留动图。长按自己导入的表情可删除。</div>
     </div>
   </section>
 
@@ -583,6 +639,7 @@ const WATCH_CARDS = [
 const $ = id => document.getElementById(id);
 function show(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id===id));
+  if(id!=="chatView" && typeof closeStickerPanel==="function") closeStickerPanel();
   if(id==="chatView") scrollBottom();
 }
 let toastTimer;
@@ -600,8 +657,15 @@ function esc(s){ return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 function bubbleEl(m){
   const wrap=document.createElement("div");
   wrap.className="msg"+(m.from==="me"?" me":"");
-  let lang="ja";
   const av = m.from==="me" ? "" : `<span class="avatar sm">${CHARACTER.initial}</span>`;
+  if(m.sticker || m.emoji){
+    const body = m.sticker
+      ? `<div class="sticker-msg"><img src="${m.sticker}" alt="表情包"></div>`
+      : `<div class="sticker-msg sticker-emoji" aria-label="表情">${esc(m.emoji)}</div>`;
+    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}</span>`;
+    return wrap;
+  }
+  let lang="ja";
   wrap.innerHTML = `${av}<div class="bubble">${esc(m.ja)}</div><span class="stamp">${m.time||""}</span>`;
   const bubble=wrap.querySelector(".bubble");
   bubble.title="点按切换中日";
@@ -657,9 +721,264 @@ function sendMessage(){
 
 /* ================= 加号菜单 ================= */
 function toggleSheet(open){
+  if(open && typeof closeStickerPanel==="function") closeStickerPanel();
   $("sheet").classList.toggle("open", open);
   $("sheetMask").classList.toggle("open", open);
 }
+
+
+/* ================= 表情包 =================
+   使用者可一次导入多张 PNG / JPG / GIF / WebP，存 localStorage。
+   静态图导入时缩放压缩；GIF 为保留动画不经 canvas，按原文件存，
+   因此 GIF 的单张上限更严。表情素材版权请使用者自备授权。 */
+const STICKER_KEY = "line-template-stickers";
+const STICKER_PRESETS = ["😊","🥺","😂","🥰","😴","🐱","🌸","🍰","💗","👍"];
+const STICKER_MAX_COUNT = 60;
+const STICKER_MAX_ORIGINAL_BYTES = 8 * 1024 * 1024;
+const STICKER_MAX_STORED_BYTES = 700 * 1024;
+const STICKER_MAX_GIF_BYTES = 700 * 1024;
+const STICKER_MAX_TOTAL_CHARS = 4 * 1024 * 1024;
+let customStickers = loadStickers();
+let stickerManaging = false;
+let stickerImporting = false;
+
+function loadStickers(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STICKER_KEY) || "[]");
+    if(Array.isArray(saved)){
+      return saved.filter(x=>x && typeof x.src==="string" &&
+        /^data:image\/(png|jpeg|gif|webp);base64,/.test(x.src))
+        .slice(0, STICKER_MAX_COUNT)
+        .map(x=>({id:String(x.id || Date.now()+Math.random()), src:x.src, name:String(x.name || "表情包")}));
+    }
+  }catch(e){}
+  return [];
+}
+function stickerTotalChars(list=customStickers){
+  return list.reduce((sum,x)=>sum+x.src.length, 0);
+}
+function saveStickers(next){
+  if(stickerTotalChars(next) > STICKER_MAX_TOTAL_CHARS) return false;
+  try{
+    localStorage.setItem(STICKER_KEY, JSON.stringify(next));
+    customStickers = next;
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+function formatBytes(bytes){
+  if(bytes < 1024) return bytes + " B";
+  if(bytes < 1024*1024) return Math.round(bytes/1024) + " KB";
+  return (bytes/1024/1024).toFixed(1) + " MB";
+}
+function setStickerStatus(text, isError=false){
+  const el=$("stickerStatus");
+  el.textContent=text;
+  el.classList.toggle("error", isError);
+}
+function closeStickerPanel(){
+  const panel=$("stickerPanel");
+  if(!panel) return;
+  panel.classList.remove("open");
+  $("stickerBtn").classList.remove("on");
+  $("stickerBtn").setAttribute("aria-expanded","false");
+  if(stickerManaging) toggleStickerManage(false);
+}
+function toggleStickerPanel(force){
+  const panel=$("stickerPanel");
+  const open = typeof force==="boolean" ? force : !panel.classList.contains("open");
+  panel.classList.toggle("open", open);
+  $("stickerBtn").classList.toggle("on", open);
+  $("stickerBtn").setAttribute("aria-expanded", String(open));
+  if(open){ toggleSheet(false); renderStickers(); scrollBottom(); }
+  else if(stickerManaging) toggleStickerManage(false);
+}
+function toggleStickerManage(force){
+  stickerManaging = typeof force==="boolean" ? force : !stickerManaging;
+  $("stickerPanel").classList.toggle("managing", stickerManaging);
+  $("stickerManageBtn").textContent = stickerManaging ? "完成" : "管理";
+  $("stickerManageBtn").disabled = !customStickers.length && !stickerManaging;
+  if(stickerManaging) setStickerStatus("点红色 × 删除自己导入的表情；预置表情不能删除。");
+}
+function renderStickers(){
+  const grid=$("stickerGrid");
+  grid.innerHTML="";
+  STICKER_PRESETS.forEach(emoji=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="sticker-item preset"; b.textContent=emoji;
+    b.setAttribute("aria-label","发送表情 " + emoji);
+    b.onclick=()=>{ if(!stickerManaging) sendSticker({emoji}); };
+    grid.appendChild(b);
+  });
+  customStickers.forEach(sticker=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="sticker-item custom";
+    b.setAttribute("aria-label","发送表情包 " + sticker.name);
+    b.innerHTML=`<img src="${sticker.src}" alt="">` +
+      `<span class="sticker-del" role="button" aria-label="删除这个表情包">×</span>`;
+    let pressTimer=null, longPressed=false;
+    const cancelPress=()=>{ clearTimeout(pressTimer); pressTimer=null; };
+    b.addEventListener("pointerdown", ()=>{
+      longPressed=false;
+      cancelPress();
+      pressTimer=setTimeout(()=>{
+        longPressed=true;
+        if(!stickerManaging) toggleStickerManage(true);
+        if(navigator.vibrate) navigator.vibrate(20);
+      }, 550);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,cancelPress));
+    b.addEventListener("contextmenu", e=>e.preventDefault());
+    b.onclick=e=>{
+      if(longPressed){ longPressed=false; return; }
+      if(stickerManaging) return;
+      sendSticker({sticker:sticker.src});
+    };
+    b.querySelector(".sticker-del").onclick=e=>{
+      e.stopPropagation();
+      const next=customStickers.filter(x=>x.id!==sticker.id);
+      if(saveStickers(next)){
+        renderStickers();
+        setStickerStatus("已删除一个表情包。");
+        if(!customStickers.length) toggleStickerManage(false);
+      }else{
+        setStickerStatus("删除失败，浏览器存储可能不可用。", true);
+      }
+    };
+    grid.appendChild(b);
+  });
+  $("stickerCount").textContent =
+    `自己导入 ${customStickers.length}/${STICKER_MAX_COUNT} · 约 ${formatBytes(stickerTotalChars())}`;
+  $("stickerManageBtn").disabled = !customStickers.length && !stickerManaging;
+}
+function sendSticker(payload){
+  const mine={from:"me", ...payload, time:nowTime()};
+  MESSAGES.push(mine);
+  $("messages").appendChild(bubbleEl(mine));
+  $("lastPreview").textContent="[表情包]";
+  closeStickerPanel();
+  scrollBottom();
+  setTimeout(()=>{
+    const r=REPLIES[replyIdx++ % REPLIES.length];
+    const msg={from:"them", ja:r.ja, zh:r.zh, time:nowTime()};
+    MESSAGES.push(msg);
+    $("messages").appendChild(bubbleEl(msg));
+    $("lastPreview").textContent=r.ja;
+    scrollBottom();
+  }, 900);
+}
+function readFileAsDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result));
+    reader.onerror=()=>reject(new Error("读取失败"));
+    reader.readAsDataURL(file);
+  });
+}
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error("图片无法解析"));
+    img.src=src;
+  });
+}
+async function compressStaticSticker(file, dataUrl){
+  const img=await loadImage(dataUrl);
+  const attempts=[
+    {max:512, quality:.86},
+    {max:384, quality:.8},
+    {max:256, quality:.72},
+    {max:192, quality:.66},
+  ];
+  let smallest="";
+  for(const attempt of attempts){
+    const scale=Math.min(1, attempt.max/Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1, Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1, Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext("2d");
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    /* WebP 能保留透明度且体积小；个别浏览器不支持时会自动回退 PNG。 */
+    let out=canvas.toDataURL("image/webp", attempt.quality);
+    if(!out.startsWith("data:image/webp")) out=canvas.toDataURL("image/png");
+    if(!smallest || out.length<smallest.length) smallest=out;
+    if(out.length <= STICKER_MAX_STORED_BYTES) return out;
+  }
+  return smallest;
+}
+async function prepareSticker(file){
+  const allowed=["image/png","image/jpeg","image/gif","image/webp"];
+  if(!allowed.includes(file.type)) throw new Error("格式不支持");
+  if(file.size > STICKER_MAX_ORIGINAL_BYTES){
+    throw new Error("原图超过 " + formatBytes(STICKER_MAX_ORIGINAL_BYTES));
+  }
+  if(file.type==="image/gif" && file.size > STICKER_MAX_GIF_BYTES){
+    throw new Error("GIF 超过 " + formatBytes(STICKER_MAX_GIF_BYTES) + "，为保留动图没有压缩");
+  }
+  const dataUrl=await readFileAsDataURL(file);
+  if(file.type==="image/gif"){
+    await loadImage(dataUrl);
+    return dataUrl;
+  }
+  const compressed=await compressStaticSticker(file, dataUrl);
+  if(compressed.length > STICKER_MAX_STORED_BYTES){
+    throw new Error("压缩后仍超过 " + formatBytes(STICKER_MAX_STORED_BYTES));
+  }
+  return compressed;
+}
+async function importStickers(files){
+  if(stickerImporting || !files.length) return;
+  stickerImporting=true;
+  $("stickerImportBtn").disabled=true;
+  $("stickerImportBtn").textContent="导入中…";
+  const next=[...customStickers];
+  const failures=[];
+  let added=0;
+  for(const file of files){
+    if(next.length >= STICKER_MAX_COUNT){
+      failures.push(file.name + "：已达到 " + STICKER_MAX_COUNT + " 张上限");
+      continue;
+    }
+    try{
+      const src=await prepareSticker(file);
+      if(stickerTotalChars(next)+src.length > STICKER_MAX_TOTAL_CHARS){
+        throw new Error("表情包总存储已满，请先删一些");
+      }
+      next.push({
+        id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        src,
+        name:file.name
+      });
+      added++;
+    }catch(err){
+      failures.push(file.name + "：" + (err.message || "导入失败"));
+    }
+  }
+  if(added && !saveStickers(next)){
+    failures.push("浏览器 localStorage 空间不足，导入没有保存");
+    added=0;
+  }
+  renderStickers();
+  if(added && !failures.length){
+    setStickerStatus("导入了 " + added + " 张表情包，点一张就能发。");
+    toast("导入了 " + added + " 张表情包");
+  }else if(added){
+    setStickerStatus("导入 " + added + " 张；没导入的：" + failures.join("；"), true);
+  }else{
+    setStickerStatus("没有导入成功：" + failures.join("；"), true);
+  }
+  stickerImporting=false;
+  $("stickerImportBtn").disabled=false;
+  $("stickerImportBtn").textContent="＋ 导入";
+}
+$("stickerFile").addEventListener("change", e=>{
+  const files=[...e.target.files];
+  e.target.value=""; /* 清空后同一批文件下次还能再选 */
+  importStickers(files);
+});
 
 /* ================= Keep 备忘录 ================= */
 let keeps=["周末去买猫粮和新的逗猫棒"];
@@ -1113,6 +1432,7 @@ initTheme();
 $("calDate").value = calSelected;
 renderCalendar();
 renderMessages();
+renderStickers();
 renderKeeps();
 renderWatch();
 </script>
