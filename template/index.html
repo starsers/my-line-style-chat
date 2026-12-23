@@ -438,6 +438,43 @@
     border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap;
   }
   .toast.show{opacity:1;transform:translateX(-50%)}
+
+  /* ---------- 同人工具 / 拟真 / 梦向 ---------- */
+  .tool-body{flex:1;overflow-y:auto;padding:18px 16px 28px;background:#fff}
+  .tool-body h2{font-size:17px;margin:22px 0 6px;color:var(--ink)}
+  .tool-body h2:first-child{margin-top:0}
+  .tool-body .sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 12px}
+  .tool-card{border:1px solid var(--theme-line);border-radius:16px;padding:14px;margin:0 0 12px;background:var(--theme-bg)}
+  .tool-card h3{margin:0 0 6px;font-size:15px}
+  .tool-card p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.6}
+  .tool-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-row select,.tool-row input[type=text],.tool-row input[type=password]{
+    border:1px solid var(--theme-line);border-radius:10px;padding:9px 10px;font-size:14px;background:#fff;color:var(--ink)}
+  .tool-body textarea{width:100%;border:1px solid var(--theme-line);border-radius:12px;padding:10px;font-size:14px;min-height:76px;font-family:inherit}
+  .ooc-result{font-size:13px;line-height:1.7;margin-top:10px;white-space:pre-wrap}
+  .anim-preview{min-height:150px;border-radius:14px;background:var(--theme-bg);padding:14px;margin-top:10px;overflow:hidden}
+  .typing{display:flex;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--theme-deep);display:inline-block;animation:tblink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes tblink{0%,100%{opacity:.25}50%{opacity:1}}
+  .read-note{text-align:right;font-size:11px;color:var(--muted);margin:-6px 2px 10px}
+  .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0 0 8px}
+  .set-grid label{font-size:13px;color:var(--ink);display:flex;flex-direction:column;gap:5px}
+  .set-grid select,.set-grid input{border:1px solid var(--theme-line);border-radius:10px;padding:8px;font-size:14px;background:#fff}
+  .set-check{font-size:13px;display:flex;gap:7px;align-items:center;margin:6px 0}
+  .diary-entry,.moment-card{border:1px solid var(--theme-line);border-radius:16px;padding:13px 14px;margin:0 0 11px;background:#fff}
+  .diary-entry .d-date,.moment-card .m-meta{font-size:12px;color:var(--theme-muted);margin-bottom:5px}
+  .diary-entry .d-text,.moment-card .m-text{font-size:14px;line-height:1.65;white-space:pre-wrap}
+  .moment-comments{margin-top:9px;border-top:1px solid var(--theme-soft);padding-top:8px;font-size:13px;line-height:1.7;color:#555}
+  .invite-card{background:linear-gradient(150deg,var(--theme-light),var(--theme-soft));border-radius:18px;padding:16px;margin:0 0 12px}
+  .invite-card h3{margin:0 0 6px;font-size:16px}
+  .lock-overlay{position:absolute;inset:0;background:var(--theme-bg);z-index:60;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+  .lock-overlay.on{display:flex}
+  .lock-overlay input{border:1px solid var(--theme-line);border-radius:12px;padding:11px 14px;font-size:16px;text-align:center;width:200px}
+  .profile-card{text-align:center}
+  .profile-card img.art{max-width:100%;border-radius:16px;margin:8px 0}
+  body.plain-mode .row .preview{visibility:hidden}
 </style>
 </head>
 <body>
@@ -475,7 +512,7 @@
     <nav class="tabbar">
       <button class="tab" onclick="toast('原型演示：主页')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>主页</button>
       <button class="tab on"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>聊天</button>
-      <button class="tab" onclick="toast('原型演示：动态（完整版见制作指南）')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>动态</button>
+      <button class="tab" onclick="openDream('moments')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>动态</button>
       <button class="tab" onclick="show('themeView')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>设置</button>
     </nav>
   </section>
@@ -617,6 +654,26 @@
       <div class="theme-actions" style="margin:0 0 24px">
         <button class="send-btn" onclick="openCharacterManager()">管理 / 切换角色</button>
       </div>
+      <h2>拟真人格</h2>
+      <p class="sub">回复速度、连发、已读不回、作息状态、情绪和语言习惯。原型按这些设置演示节奏；正式版把它们写进人设提示词与调度器，见 docs/拟真人格.md。</p>
+      <div class="set-grid">
+        <label>回复速度<select id="rsSpeed"><option value="slow">慢热</option><option value="natural">自然</option><option value="fast">秒回型</option></select></label>
+        <label>当前活动<select id="rsActivity"><option value="free">休息中</option><option value="class">上课中</option><option value="work">工作中</option><option value="eat">吃饭中</option><option value="sleep">睡觉中</option></select></label>
+        <label>当前情绪<select id="rsMood"><option value="calm">平静</option><option value="happy">开心</option><option value="shy">害羞</option><option value="upset">闹别扭</option><option value="tired">疲惫</option></select></label>
+        <label>日语语体<select id="rsRegister"><option value="tame">タメ口（随意）</option><option value="keigo">敬语（です・ます）</option><option value="mix">混用</option></select></label>
+        <label>颜文字频率<select id="rsKaomoji"><option value="none">不用</option><option value="rare">偶尔</option><option value="often">经常</option></select></label>
+        <label>标点习惯<select id="rsPunct"><option value="space">空格停顿、少句号</option><option value="normal">正常标点</option><option value="ellipsis">爱用省略号……</option></select></label>
+        <label>语音语速<input type="range" id="rsVoiceRate" min="70" max="130" value="100"></label>
+        <label>口癖<input type="text" id="rsCatchphrase" placeholder="例如：まかせて" autocomplete="off"></label>
+      </div>
+      <label class="set-check"><input type="checkbox" id="rsBurst"> 连续短消息（拆成几条气泡连发，不写小作文）</label>
+      <label class="set-check"><input type="checkbox" id="rsReadSkip"> 已读不回演示（偶尔已读后隔一会儿才回）</label>
+      <label class="set-check"><input type="checkbox" id="rsRecallResend"> 撤回再发送演示（害羞犹豫时撤回重发）</label>
+      <div class="theme-actions" style="margin:8px 0 24px">
+        <button class="send-btn" onclick="saveRealismSettings()">保存拟真设置</button>
+        <button class="ghost-btn" onclick="openDream()">梦向小屋</button>
+        <button class="ghost-btn" onclick="openTools()">同人导出 / OOC</button>
+      </div>
       <h2>选一个喜欢的颜色</h2>
       <p class="sub">顶栏、底栏、气泡、按钮、通话页都会跟着变。选择会记在这台设备上，刷新不丢。</p>
       <div class="preset-grid" id="presetGrid"></div>
@@ -685,6 +742,131 @@
     </div>
   </section>
 
+
+  <!-- ============ 同人素材导出 + OOC 检查 ============ -->
+  <section class="view" id="toolsView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('chatView')">‹</button>
+      <div class="chat-title"><span class="ja">同人ツール</span><span class="zh">同人素材导出 · OOC 检查</span></div>
+    </header>
+    <div class="tool-body">
+      <h2>导出聊天图</h2>
+      <p class="sub">选最近几条消息，用 canvas 按当前主题色绘制。原型可直接下载高清 PNG（2 倍图）与长图；正式版可换服务端渲染并带头像图片。</p>
+      <div class="tool-card">
+        <div class="tool-row">
+          <label>最近 <select id="exportCount"><option>4</option><option selected>8</option><option>16</option><option>30</option></select> 条</label>
+          <button class="send-btn" onclick="exportChatImage(false)">导出高清截图 PNG</button>
+          <button class="ghost-btn" onclick="exportChatImage(true)">导出长图 PNG</button>
+        </div>
+        <p id="exportStatus" style="margin-top:10px">导出的图不带输入栏和按钮，只有聊天本身。分享前请确认内容适合公开。</p>
+      </div>
+      <h2>聊天动画</h2>
+      <p class="sub">逐条出现的动画预览。浏览器支持时可录成 WebM 下载；不支持时只提供预览并如实标注，不假装导出了 GIF。</p>
+      <div class="tool-card">
+        <div class="tool-row">
+          <button class="send-btn" onclick="playChatAnimation()">播放动画预览</button>
+          <button class="ghost-btn" onclick="exportChatAnimation()">导出动画 WebM</button>
+        </div>
+        <div class="anim-preview" id="animPreview"><span style="color:var(--muted);font-size:13px">点「播放动画预览」，消息会一条一条出现。</span></div>
+        <p id="animStatus" style="margin-top:10px"></p>
+      </div>
+      <h2 id="oocTitle">OOC 检查</h2>
+      <p class="sub">把一句台词贴进来，按当前角色的性格设定与语言习惯做规则化检查（原型演示）。正式版把角色卡 + 台词发给 AI 做语义判断，提示词见 docs/同人素材与OOC检查.md。</p>
+      <div class="tool-card">
+        <textarea id="oocInput" placeholder="例如：……ちょっと待って、恥ずかしいってば"></textarea>
+        <div class="tool-row" style="margin-top:10px">
+          <button class="send-btn" onclick="runOocCheck()">检查这句台词</button>
+          <button class="ghost-btn" onclick="fillLastReplyForOoc()">用角色上一句试</button>
+        </div>
+        <div class="ooc-result" id="oocResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 梦向小屋 ============ -->
+  <section class="view" id="dreamView">
+    <header class="topbar">
+      <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
+      <div class="chat-title"><span class="ja">夢小屋</span><span class="zh">梦向小屋</span></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" aria-label="隐私锁" onclick="lockNow()" title="隐私锁">🔒</button>
+    </header>
+    <div class="tool-body" id="dreamBody">
+      <h2>角色日记</h2>
+      <p class="sub">从角色视角记录两人的相处。原型是预置 + 手动添加，存 localStorage；正式版由 AI 按当天聊天自动写。</p>
+      <div id="diaryList"></div>
+      <div class="tool-card">
+        <textarea id="diaryInput" placeholder="以角色的口吻写一句今天的事……"></textarea>
+        <div class="tool-row" style="margin-top:10px"><button class="send-btn" onclick="addDiaryEntry()">记进日记</button></div>
+      </div>
+
+      <h2 id="momentsTitle">LINE 动态</h2>
+      <p class="sub">角色发布日常，其他角色可以评论。原型预置两条演示多角色评论；正式版动态与评论都带 characterId 并遵循双语规则。</p>
+      <div id="momentList"></div>
+
+      <h2>约会行程</h2>
+      <div class="invite-card" id="inviteCard"></div>
+
+      <h2>睡前陪伴</h2>
+      <div class="tool-card">
+        <h3>晚安语音 · 挂着电话睡觉</h3>
+        <p>原型进入通话界面演示计时与字幕；正式版接 TTS 晚安语音、轻声呼吸感字幕与定时自动挂断。</p>
+        <div class="tool-row"><button class="send-btn" onclick="startBedtimeCall()">开始睡前通话</button></div>
+      </div>
+
+      <h2>过去的聊天</h2>
+      <p class="sub">相识初期 / 暧昧期的补写记录，明确标注为回忆补写，不冒充真实存档，可删除。原型为只读演示。</p>
+      <div class="tool-card" id="pastChatCard"></div>
+
+      <h2>特殊剧情触发</h2>
+      <p class="sub">点一个场景，角色会在单聊里发来对应的剧情消息（原型演示触发；正式版按天气 / 日期自动触发）。</p>
+      <div class="tool-row">
+        <button class="ghost-btn" onclick="triggerStory('rain')">🌧 下雨</button>
+        <button class="ghost-btn" onclick="triggerStory('birthday')">🎂 生日</button>
+        <button class="ghost-btn" onclick="triggerStory('xmas')">🎄 圣诞节</button>
+        <button class="ghost-btn" onclick="triggerStory('valentine')">💝 情人节</button>
+      </div>
+
+      <h2>原作时间线同步</h2>
+      <p class="sub">手动选角色所处的原作阶段，状态与话题随之变化；不自动剧透，阶段由你确认。</p>
+      <div class="tool-row">
+        <select id="timelineStage" onchange="saveTimelineStage()">
+          <option value="early">相识初期</option>
+          <option value="close">关系拉近</option>
+          <option value="after">重要事件之后</option>
+        </select>
+        <span id="timelineNote" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+
+      <h2>梦设资料卡</h2>
+      <div class="tool-card profile-card">
+        <div id="profileArtWrap"><span class="avatar" style="margin:0 auto" id="profileInitial">夢</span></div>
+        <p id="profileText" style="margin-top:10px">梦设名字、设定、关系图与约稿作品放在这里。原型可上传一张立绘预览（只存本机 localStorage）。</p>
+        <div class="tool-row" style="justify-content:center">
+          <button class="ghost-btn" onclick="$('profileArtFile').click()">上传立绘 / 约稿</button>
+          <input type="file" id="profileArtFile" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+      </div>
+
+      <h2>梦向隐私锁</h2>
+      <p class="sub">设置 4 位数字密码后可一键上锁；「普通界面」会隐藏聊天预览。原型密码只存本机且为演示强度，正式版请用服务端校验与加密存储。</p>
+      <div class="tool-row">
+        <input type="password" id="lockPin" inputmode="numeric" maxlength="4" placeholder="4 位密码" aria-label="隐私锁密码">
+        <button class="send-btn" onclick="setLockPin()">设置密码</button>
+        <button class="ghost-btn" onclick="togglePlainMode()">切换普通界面</button>
+      </div>
+      <p id="lockStatus" style="font-size:13px;color:var(--muted)"></p>
+    </div>
+  </section>
+
+  <div class="lock-overlay" id="lockOverlay">
+    <div style="font-size:40px">🔒</div>
+    <div>已上锁，输入密码继续</div>
+    <input type="password" id="unlockPin" inputmode="numeric" maxlength="4" placeholder="密码" aria-label="解锁密码">
+    <button class="send-btn" onclick="unlockNow()">解锁</button>
+    <div id="unlockErr" style="color:#c0392b;font-size:13px"></div>
+  </div>
+
   <!-- ============ 加号菜单 ============ -->
   <div class="sheet-mask" id="sheetMask" onclick="toggleSheet(false)"></div>
   <div class="sheet" id="sheet">
@@ -694,6 +876,9 @@
       <button class="sheet-item" onclick="toggleSheet(false);show('watchView')"><span class="ic">▶</span>一起刷视频</button>
       <button class="sheet-item" onclick="toggleSheet(false);startCall()"><span class="ic">📞</span>语音通话</button>
       <button class="sheet-item" onclick="toggleSheet(false);show('keepView')"><span class="ic">🔖</span>Keep备忘录</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openTools()"><span class="ic">🖼</span>同人导出</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openTools('ooc')"><span class="ic">✎</span>OOC 检查</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openDream()"><span class="ic">🌙</span>梦向小屋</button>
     </div>
   </div>
 
@@ -997,19 +1182,54 @@ function nextReply(character){
   return r;
 }
 function appendCharacterReply(character){
-  setTimeout(()=>{
-    const r=nextReply(character);
-    const msg={from:"them", ja:r.ja, zh:r.zh, time:nowTime()};
-    character.messages.push(msg);
-    if(character.id===characterState.activeId){
-      $("messages").appendChild(bubbleEl(msg));
-      scrollBottom();
-    }else{
-      character.unread=(character.unread||0)+1;
+  /* 拟真节奏：延迟由性格速度、当前活动与情绪共同决定；
+     已读不回、撤回重发、连续短消息都在这里演示（设置见「拟真人格」）。
+     正式版应由服务端调度器按作息表与情绪状态决定，不要在前端写死概率。 */
+  const settings=loadRealismSettings();
+  const delay=computeReplyDelay(settings, character);
+  const isActive=()=>character.id===characterState.activeId;
+  let typingEl=null, readEl=null;
+  if(isActive()){
+    if(settings.readSkip && Math.random()<0.35){
+      readEl=document.createElement("div");
+      readEl.className="read-note"; readEl.textContent="既読 · 已读";
+      $("messages").appendChild(readEl); scrollBottom();
     }
-    saveCharacterState();
-    renderCharacterRows();
-  }, 900);
+    typingEl=document.createElement("div");
+    typingEl.className="typing";
+    typingEl.innerHTML=avatarHTML(character,"avatar sm")+"<span><i></i> <i></i> <i></i></span>";
+    setTimeout(()=>{ if(isActive() && typingEl.isConnected===false){ $("messages").appendChild(typingEl); scrollBottom(); } },
+      Math.max(250, delay-700));
+  }
+  const finishTyping=()=>{ if(typingEl) typingEl.remove(); };
+  setTimeout(()=>{
+    finishTyping();
+    const r=nextReply(character);
+    const parts=settings.burst ? splitReply(r) : [r];
+    const sendPart=(idx)=>{
+      const part=parts[idx];
+      const msg={from:"them", ja:applyLanguageHabits(part.ja, settings), zh:part.zh, time:nowTime()};
+      character.messages.push(msg);
+      if(isActive()){ $("messages").appendChild(bubbleEl(msg)); scrollBottom(); }
+      else character.unread=(character.unread||0)+1;
+      saveCharacterState(); renderCharacterRows();
+      if(idx+1<parts.length) setTimeout(()=>sendPart(idx+1), 650);
+    };
+    if(settings.recallResend && Math.random()<0.3){
+      /* 害羞犹豫：先发一句，马上撤回，再发改过的版本 */
+      const draft={from:"them", ja:"……あのね", zh:"……那个", time:nowTime()};
+      character.messages.push(draft);
+      if(isActive()){ $("messages").appendChild(bubbleEl(draft)); scrollBottom(); }
+      setTimeout(()=>{
+        draft.recalled=true; delete draft.ja; delete draft.zh;
+        if(isActive()){ renderMessages(); scrollBottom(); }
+        saveCharacterState();
+        setTimeout(()=>sendPart(0), 600);
+      }, 900);
+    }else{
+      sendPart(0);
+    }
+  }, delay);
 }
 function sendMessage(){
   const input=$("chatInput");
@@ -1955,6 +2175,353 @@ function initTheme(){
   applyTheme(normalizeHex(saved) || DEFAULT_THEME, false);
 }
 
+
+/* ================= 拟真人格（原型演示） =================
+   设置存 localStorage；正式版把作息表、情绪状态、长期记忆存服务端，
+   由调度器决定何时回、回多快，并把语言习惯写进系统提示词。 */
+const REALISM_KEY="line-template-realism-v1";
+const REALISM_DEFAULTS={speed:"natural",activity:"free",mood:"calm",register:"tame",
+  kaomoji:"rare",punct:"space",voiceRate:100,catchphrase:"",
+  burst:true,readSkip:false,recallResend:false};
+function loadRealismSettings(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(REALISM_KEY)||"null");
+    if(saved && typeof saved==="object") return {...REALISM_DEFAULTS, ...saved};
+  }catch(e){}
+  return {...REALISM_DEFAULTS};
+}
+function computeReplyDelay(settings, character){
+  const base={slow:2600,natural:1300,fast:500}[settings.speed]||1300;
+  const act={free:1,eat:1.6,class:2.6,work:3,sleep:6}[settings.activity]||1;
+  const mood={calm:1,happy:.8,shy:1.4,tired:1.8,upset:2.2}[settings.mood]||1;
+  const shy=/害羞|安静|细腻/.test(character && character.personality||"") ? 1.2 : 1;
+  const jitter=0.75+Math.random()*0.6;
+  return Math.round(base*act*mood*shy*jitter);
+}
+function splitReply(r){
+  /* 连续短消息：按空格/标点把一句拆成两条短气泡，避免小作文 */
+  const jaParts=String(r.ja).split(/(?<=[。！？…])\s*|\s+/).filter(Boolean);
+  const zhParts=String(r.zh).split(/(?<=[。！？…])\s*|，/).filter(Boolean);
+  if(jaParts.length<2) return [r, {ja:"……ね", zh:"……对吧"}].slice(0,1).concat(
+    String(r.ja).length>10 ? [{ja:"うん", zh:"嗯"}] : []);
+  return jaParts.slice(0,3).map((ja,i)=>({ja, zh:zhParts[i]||r.zh}));
+}
+function applyLanguageHabits(ja, settings){
+  let out=String(ja);
+  if(settings.register==="keigo" && !/(です|ます|ください)[。！？]?$/.test(out)){
+    out=out.replace(/[。！？]?$/,"")+"です";
+  }
+  if(settings.punct==="space") out=out.replace(/。/g," ");
+  if(settings.punct==="ellipsis" && !out.endsWith("……")) out=out.replace(/[。！？]?$/,"")+"……";
+  if(settings.kaomoji==="often" && Math.random()<0.6) out+=" (´▽`)";
+  else if(settings.kaomoji==="rare" && Math.random()<0.18) out+=" (´-`)";
+  return out;
+}
+function renderRealismSettings(){
+  const st=loadRealismSettings();
+  const map={rsSpeed:"speed",rsActivity:"activity",rsMood:"mood",rsRegister:"register",
+    rsKaomoji:"kaomoji",rsPunct:"punct",rsVoiceRate:"voiceRate",rsCatchphrase:"catchphrase"};
+  Object.keys(map).forEach(id=>{ const el=$(id); if(el) el.value=st[map[id]]; });
+  $("rsBurst").checked=!!st.burst;
+  $("rsReadSkip").checked=!!st.readSkip;
+  $("rsRecallResend").checked=!!st.recallResend;
+}
+function saveRealismSettings(){
+  const st={speed:$("rsSpeed").value,activity:$("rsActivity").value,mood:$("rsMood").value,
+    register:$("rsRegister").value,kaomoji:$("rsKaomoji").value,punct:$("rsPunct").value,
+    voiceRate:Number($("rsVoiceRate").value)||100,catchphrase:$("rsCatchphrase").value.trim(),
+    burst:$("rsBurst").checked,readSkip:$("rsReadSkip").checked,recallResend:$("rsRecallResend").checked};
+  try{ localStorage.setItem(REALISM_KEY, JSON.stringify(st)); toast("拟真设置已保存"); }
+  catch(e){ toast("保存失败：本机存储空间不足"); }
+}
+
+/* ================= 同人素材导出 + OOC 检查 ================= */
+function openTools(anchor){
+  show("toolsView");
+  if(anchor==="ooc") setTimeout(()=>$("oocTitle").scrollIntoView({behavior:"smooth"}),60);
+}
+function exportableMessages(){
+  const n=Number($("exportCount").value)||8;
+  return activeMessages().filter(m=>!m.recalled).slice(-n);
+}
+function wrapCanvasText(ctx, text, maxWidth){
+  const lines=[]; let line="";
+  for(const ch of String(text)){
+    if(ctx.measureText(line+ch).width>maxWidth && line){ lines.push(line); line=ch; }
+    else line+=ch;
+  }
+  if(line) lines.push(line);
+  return lines.length?lines:[""];
+}
+function drawChatCanvas(messages, scale){
+  const W=430, pad=18, bubbleMax=270, lineH=23;
+  const measure=document.createElement("canvas").getContext("2d");
+  measure.font="15px sans-serif";
+  const items=messages.map(m=>{
+    const text=m.sticker||m.emoji ? "[表情包]" : (m.ja||m.zh||"");
+    const lines=wrapCanvasText(measure, text, bubbleMax-26);
+    return {m, lines, h:Math.max(42, lines.length*lineH+18)};
+  });
+  const headerH=64;
+  const H=headerH+items.reduce((a,i)=>a+i.h+14,0)+pad;
+  const canvas=document.createElement("canvas");
+  canvas.width=W*scale; canvas.height=H*scale;
+  const ctx=canvas.getContext("2d"); ctx.scale(scale,scale);
+  const cs=getComputedStyle(document.documentElement);
+  const theme=cs.getPropertyValue("--theme").trim()||"#f7a8c4";
+  const bg=cs.getPropertyValue("--theme-bg").trim()||"#fdf3f7";
+  const bubbleMe=cs.getPropertyValue("--theme-bubble").trim()||"#ffd3e2";
+  const onTheme=cs.getPropertyValue("--on-theme").trim()||"#fff";
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=theme; ctx.fillRect(0,0,W,headerH);
+  ctx.fillStyle=onTheme; ctx.font="bold 18px sans-serif";
+  ctx.fillText(activeCharacter().jaName, pad, 30);
+  ctx.font="12px sans-serif"; ctx.fillText(activeCharacter().zhName, pad, 50);
+  let y=headerH+16;
+  items.forEach(({m,lines,h})=>{
+    const textW=Math.max(...lines.map(l=>measure.measureText(l).width));
+    const bw=Math.min(bubbleMax, textW+26);
+    const x=m.from==="me" ? W-pad-bw : pad+44;
+    if(m.from!=="me"){
+      ctx.fillStyle=theme; ctx.beginPath();
+      ctx.arc(pad+17, y+17, 17, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle=onTheme; ctx.font="bold 14px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(activeCharacter().initial, pad+17, y+22); ctx.textAlign="left";
+    }
+    ctx.fillStyle=m.from==="me" ? bubbleMe : "#ffffff";
+    ctx.beginPath(); ctx.roundRect(x, y, bw, h, 16); ctx.fill();
+    ctx.fillStyle="#333"; ctx.font="15px sans-serif";
+    lines.forEach((l,i)=>ctx.fillText(l, x+13, y+26+i*lineH));
+    ctx.fillStyle="#9a8a91"; ctx.font="11px sans-serif";
+    const stamp=m.time||"";
+    ctx.fillText(stamp, m.from==="me" ? x-38 : x+bw+6, y+h-6);
+    y+=h+14;
+  });
+  return canvas;
+}
+function downloadCanvas(canvas, name){
+  const a=document.createElement("a");
+  a.href=canvas.toDataURL("image/png"); a.download=name; a.click();
+}
+function exportChatImage(longImage){
+  const msgs=exportableMessages();
+  if(!msgs.length){ $("exportStatus").textContent="没有可导出的消息。"; return; }
+  const canvas=drawChatCanvas(msgs, longImage?2:2);
+  downloadCanvas(canvas, longImage?"chat-long.png":"chat-hd.png");
+  $("exportStatus").textContent=(longImage?"长图":"高清截图")+"已生成 PNG（2 倍图，"+canvas.width+"×"+canvas.height+"）。";
+}
+let animTimers=[];
+function playChatAnimation(done){
+  animTimers.forEach(clearTimeout); animTimers=[];
+  const box=$("animPreview"); box.innerHTML="";
+  const msgs=exportableMessages();
+  msgs.forEach((m,i)=>{
+    animTimers.push(setTimeout(()=>{
+      box.appendChild(bubbleEl(m)); box.scrollTop=box.scrollHeight;
+      if(i===msgs.length-1 && done) done();
+    }, 500*(i+1)));
+  });
+  $("animStatus").textContent="动画预览播放中（逐条出现）。";
+}
+function exportChatAnimation(){
+  const msgs=exportableMessages();
+  if(!window.MediaRecorder || !document.createElement("canvas").captureStream){
+    $("animStatus").textContent="当前浏览器不支持录制 WebM，这里只能预览动画；正式版可用服务端渲染 GIF/MP4。";
+    playChatAnimation(); return;
+  }
+  const canvas=drawChatCanvas([],1); canvas.width=430; canvas.height=640;
+  const stream=canvas.captureStream(30);
+  let recorder;
+  try{ recorder=new MediaRecorder(stream,{mimeType:"video/webm"}); }
+  catch(e){ $("animStatus").textContent="当前浏览器不支持 WebM 录制，只能预览。"; playChatAnimation(); return; }
+  const chunks=[]; recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:"video/webm"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="chat-animation.webm"; a.click();
+    $("animStatus").textContent="聊天动画已导出 WebM。";
+  };
+  recorder.start();
+  let shown=0;
+  const step=()=>{
+    shown++;
+    const frame=drawChatCanvas(msgs.slice(0,shown),1);
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fdf3f7"; ctx.fillRect(0,0,430,640);
+    ctx.drawImage(frame,0,Math.max(0,640-frame.height));
+    if(shown<msgs.length) setTimeout(step,650);
+    else setTimeout(()=>recorder.stop(),700);
+  };
+  step();
+  playChatAnimation();
+}
+function oocCheck(text, character, settings){
+  const issues=[]; const t=String(text||"").trim();
+  if(!t) return {ok:false, issues:["台词是空的，先写一句再检查。"], suggestion:""};
+  const personality=character.personality||"";
+  if(t.length>90) issues.push("太长了，像小作文。这个角色更适合拆成几条短气泡连发。");
+  if(/(为您|请问有什么|很高兴为您|客服|亲亲|么么哒)/.test(t)) issues.push("有客服腔 / 营销腔，不像角色本人说话。");
+  const exclaim=(t.match(/[！!]/g)||[]).length;
+  if(/安静|害羞|细腻|清冷/.test(personality) && exclaim>=2)
+    issues.push("感叹号太多：安静害羞型角色很少连着喊，留一个或换成省略号更贴。");
+  if(/元气|直球|活泼/.test(personality) && t.length<6 && !/[！!？?]/.test(t))
+    issues.push("太闷了：元气型角色这句显得没精神，可以加一点劲儿。");
+  const keigo=/(です|ます|ください|ございます)/.test(t);
+  if(settings.register==="tame" && keigo) issues.push("语体对不上：设定是タメ口，这句却用了敬语（です/ます）。");
+  if(settings.register==="keigo" && !keigo && /[ぁ-んァ-ヶ]/.test(t))
+    issues.push("语体对不上：设定是敬语，这句没有です/ます结尾。");
+  const kaomoji=(t.match(/\([^)]*[´ω・][^)]*\)/g)||[]).length;
+  if(settings.kaomoji==="none" && kaomoji) issues.push("设定不用颜文字，这句带了颜文字。");
+  if(settings.catchphrase && t.length>30 && !t.includes(settings.catchphrase))
+    issues.push("长台词里没带口癖「"+settings.catchphrase+"」，可以自然地塞一次，不要每句都塞。");
+  if(/(俺様|拙者|吾輩)/.test(t) && !/俺|拙者|吾輩/.test(personality))
+    issues.push("第一人称很特殊，但角色卡里没写这个自称，容易出戏。");
+  const suggestion=issues.length
+    ? t.replace(/！{2,}/g,"……").slice(0,90)
+    : t;
+  return {ok:issues.length===0, issues, suggestion};
+}
+function runOocCheck(){
+  const result=oocCheck($("oocInput").value, activeCharacter(), loadRealismSettings());
+  $("oocResult").textContent=result.ok
+    ? "✓ 没查出明显 OOC：长度、语体、标点都贴合「"+activeCharacter().zhName+"」的设定。\n（原型规则检查；正式版 AI 还会看语义与关系分寸。）"
+    : "可能出戏的地方：\n"+result.issues.map(i=>"・"+i).join("\n")+"\n\n改法参考："+result.suggestion;
+}
+function fillLastReplyForOoc(){
+  const last=[...activeMessages()].reverse().find(m=>m.from==="them" && m.ja);
+  if(last){ $("oocInput").value=last.ja; runOocCheck(); }
+  else toast("还没有角色的消息");
+}
+
+/* ================= 梦向小屋 ================= */
+const DREAM_KEY="line-template-dream-v1";
+function loadDreamState(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(DREAM_KEY)||"null");
+    if(saved && typeof saved==="object") return saved;
+  }catch(e){}
+  return {diary:[],pin:"",plain:false,timeline:"early",profileArt:"",inviteState:""};
+}
+let dreamState=loadDreamState();
+function saveDreamState(){
+  try{ localStorage.setItem(DREAM_KEY, JSON.stringify(dreamState)); return true; }
+  catch(e){ return false; }
+}
+function openDream(anchor){
+  renderDream();
+  show("dreamView");
+  if(anchor==="moments") setTimeout(()=>$("momentsTitle").scrollIntoView({behavior:"smooth"}),60);
+}
+function renderDream(){
+  const character=activeCharacter();
+  const seedDiary=[
+    {date:"昨日", text:"今日、"+character.zhName+"视角：她说起今天吃的东西时眼睛亮亮的。……そういう顔、ずるいと思う。"},
+  ];
+  const entries=[...seedDiary, ...dreamState.diary];
+  $("diaryList").innerHTML=entries.map(e=>
+    `<div class="diary-entry"><div class="d-date">${esc(e.date)} · ${esc(character.jaName)}の日記</div><div class="d-text">${esc(e.text)}</div></div>`).join("");
+  const others=characterState.characters.filter(c=>c.id!==character.id);
+  const commenter=others[0];
+  $("momentList").innerHTML=`
+    <div class="moment-card">
+      <div class="m-meta">${esc(character.jaName)} · 2時間前</div>
+      <div class="m-text">帰り道、夕焼けがきれいだった。次は一緒に見たいな。</div>
+      <div class="moment-comments">♡ 3${commenter?`<br><b>${esc(commenter.jaName)}</b>：いいなあ、今度誘ってよ`:""}<br><b>あなた</b>：今度一緒に見よう</div>
+    </div>
+    <div class="moment-card">
+      <div class="m-meta">${esc(commenter?commenter.jaName:character.jaName)} · 昨日</div>
+      <div class="m-text">新しいカフェ見つけた。あの子、絶対好きな味だと思う。</div>
+      <div class="moment-comments">♡ 5<br><b>${esc(character.jaName)}</b>：……連れて行くなら、僕も行く</div>
+    </div>`;
+  const inviteState=dreamState.inviteState;
+  $("inviteCard").innerHTML=`
+    <h3>💌 ${esc(character.jaName)} からのお誘い</h3>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.7">今週末、駅前のカフェに行かない？<br>土曜 14:00 · 駅前カフェ「そら」</p>
+    <div class="tool-row">
+      <button class="send-btn" onclick="answerInvite('yes')" ${inviteState==="yes"?"disabled":""}>${inviteState==="yes"?"行く約束した ✓":"行く"}</button>
+      <button class="ghost-btn" onclick="answerInvite('later')">別の日にする</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">${inviteState==="yes"?"已接受：正式版会自动写进共同日历并提前提醒。":inviteState==="later"?"已改期：正式版会让角色重新提一个时间。":"接受后正式版会写进共同日历。"}</p>`;
+  $("pastChatCard").innerHTML=`
+    <p style="margin:0 0 8px"><b>相识初期（补写）</b></p>
+    <p style="margin:0 0 6px;font-size:14px;line-height:1.7">${esc(character.jaName)}：……はじめまして。緊張してる？<br>あなた：ちょっとだけ<br>${esc(character.jaName)}：僕も。……同じだね</p>
+    <p style="margin:0;font-size:12px;color:var(--muted)">这是回忆补写演示，不是真实聊天存档。</p>`;
+  $("timelineStage").value=dreamState.timeline||"early";
+  renderTimelineNote();
+  if(dreamState.profileArt){
+    $("profileArtWrap").innerHTML=`<img class="art" src="${dreamState.profileArt}" alt="梦设立绘">`;
+  }
+  $("lockStatus").textContent=dreamState.pin ? "已设置密码，点右上角锁图标上锁。" : "还没设置密码。";
+  document.body.classList.toggle("plain-mode", !!dreamState.plain);
+}
+function addDiaryEntry(){
+  const text=$("diaryInput").value.trim();
+  if(!text){ toast("先写一句"); return; }
+  dreamState.diary.push({date:"今日", text});
+  if(!saveDreamState()){ dreamState.diary.pop(); toast("保存失败：本机存储空间不足"); return; }
+  $("diaryInput").value=""; renderDream(); toast("记进日记了");
+}
+function answerInvite(answer){
+  dreamState.inviteState=answer; saveDreamState(); renderDream();
+  toast(answer==="yes" ? "约好了，周六见" : "改天再约");
+}
+function startBedtimeCall(){
+  startCall();
+  $("callGreetingJa").textContent="おやすみ。寝るまで、ここにいるよ";
+  $("callGreetingZh").textContent="晚安。睡着之前，我都在这里";
+}
+const STORY_LINES={
+  rain:{ja:"雨、降ってきたね。傘、持ってる？迎えに行こうか",zh:"下雨了。你带伞了吗？要不要我去接你"},
+  birthday:{ja:"お誕生日おめでとう。今年も隣で祝えて、嬉しい",zh:"生日快乐。今年也能在你身边庆祝，很开心"},
+  xmas:{ja:"メリークリスマス。プレゼント、渡したいものがあるんだ",zh:"圣诞快乐。有份礼物想亲手给你"},
+  valentine:{ja:"……はい、これ。受け取ってくれる？",zh:"……给，这个。你愿意收下吗"},
+};
+function triggerStory(kind){
+  const line=STORY_LINES[kind]; if(!line) return;
+  const character=activeCharacter();
+  character.messages.push({from:"them", ja:line.ja, zh:line.zh, time:nowTime()});
+  saveCharacterState(); renderCharacterRows();
+  openChat(character.id);
+  toast("剧情消息已发到单聊");
+}
+function renderTimelineNote(){
+  const notes={early:"刚认识不久，称呼还带一点距离感。",
+    close:"关系拉近，话题更随意，偶尔直球。",
+    after:"经历过重要事件，情绪与称呼都有变化。"};
+  $("timelineNote").textContent=notes[$("timelineStage").value]||"";
+}
+function saveTimelineStage(){
+  dreamState.timeline=$("timelineStage").value; saveDreamState(); renderTimelineNote();
+  toast("时间线阶段已保存");
+}
+$("profileArtFile").addEventListener("change", async e=>{
+  const file=e.target.files[0]; e.target.value="";
+  if(!file) return;
+  if(file.size>2*1024*1024){ toast("图片太大了，换 2 MB 以内的"); return; }
+  dreamState.profileArt=await readFileAsDataURL(file);
+  if(!saveDreamState()){ dreamState.profileArt=""; toast("保存失败：本机存储空间不足"); return; }
+  renderDream(); toast("立绘已放进资料卡");
+});
+function setLockPin(){
+  const pin=$("lockPin").value.trim();
+  if(!/^\d{4}$/.test(pin)){ toast("密码要 4 位数字"); return; }
+  dreamState.pin=pin; saveDreamState(); $("lockPin").value=""; renderDream();
+  toast("密码设置好了");
+}
+function lockNow(){
+  if(!dreamState.pin){ toast("先在下面设置 4 位密码"); return; }
+  $("lockOverlay").classList.add("on"); $("unlockErr").textContent="";
+}
+function unlockNow(){
+  if($("unlockPin").value===dreamState.pin){
+    $("lockOverlay").classList.remove("on"); $("unlockPin").value="";
+  }else $("unlockErr").textContent="密码不对";
+}
+function togglePlainMode(){
+  dreamState.plain=!dreamState.plain; saveDreamState(); renderDream();
+  toast(dreamState.plain ? "已切普通界面（预览已隐藏）" : "已切回梦向界面");
+}
+
 /* ================= 初始化 ================= */
 initTheme();
 $("calDate").value = calSelected;
@@ -1963,6 +2530,8 @@ renderStickers();
 renderKeeps();
 saveCharacterState();
 renderCharacterSurfaces();
+renderRealismSettings();
+renderDream();
 </script>
 </body>
 </html>
