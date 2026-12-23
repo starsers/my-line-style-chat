@@ -232,6 +232,10 @@
   .group-col{display:flex;flex-direction:column;max-width:76%}
   .group-col .bubble{max-width:100%}
   .msg.me .group-col{align-items:flex-end}
+  .group-photo{display:block;max-width:220px;border-radius:16px;overflow:hidden;background:#fff}
+  .group-photo img{display:block;width:100%;max-height:280px;object-fit:cover}
+  .group-col .bubble{margin-top:4px}
+  .watch-cat{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 9px;font-size:12px;margin-bottom:6px}
   .mention{color:var(--theme-deep);font-weight:700}
   .sys-note{justify-content:center}
   .group-panel{flex:none;background:#fff;border-top:1px solid var(--theme-line);
@@ -1324,7 +1328,7 @@ function renderModeSurfaces(){
   if(sel){
     const cur=sel.value;
     sel.innerHTML='<option value="me">我自己</option>'+characterState.characters.map(c=>
-      `<option value="${esc(c.id)}">${esc(c.jaName)} / ${esc(c.zhName)}</option>`).join("");
+      `<option value="${esc(c.id)}">${esc(c.jaName)}</option>`).join("");
     if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
   }
 }
@@ -1338,16 +1342,18 @@ function setAvatarEl(el, character){
   el.innerHTML=character.avatar ? `<img src="${character.avatar}" alt="">` : esc(character.initial);
 }
 
-/* 每条可加 url:"https://www.instagram.com/reel/..."；只有点「在 IG 打开」按钮才跳转，不自动跳。 */
+/* 一起刷视频随机抽：萌宠 / 颜值 / 搞笑 / 宅舞都可以，不要只盯一个类别，也不要有数量上限。
+   每条可加 url:"https://www.instagram.com/reel/..."；只有点「在 IG 打开」按钮才跳转，不自动跳。
+   正式版按这四类随机抽取（来源取完前持续补池、去重），原型每批先洗牌再渲染。 */
 const WATCH_CARDS = [
-  { author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)",
-},
-  { author:"@game.news", title:"新作ゲームのトレーラー", grad:"linear-gradient(160deg,#8ec5e8,#5b8fd6)",
-},
-  { author:"@kitten.life", title:"短い脚の子猫", grad:"linear-gradient(160deg,#f6c177,#e88ca0)",
-},
-  { author:"@photo.tips", title:"CCD風カメラの撮り方", grad:"linear-gradient(160deg,#b8a9e8,#7f6fd6)",
-},
+  { cat:"萌宠", author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)" },
+  { cat:"萌宠", author:"@kitten.life", title:"短い脚の子猫", grad:"linear-gradient(160deg,#f6c177,#e88ca0)" },
+  { cat:"颜值", author:"@portrait.daily", title:"夕方の光と横顔", grad:"linear-gradient(160deg,#e8b4c8,#9b6dd6)" },
+  { cat:"颜值", author:"@style.note", title:"今日のコーデ", grad:"linear-gradient(160deg,#a8c8ec,#6d8fd6)" },
+  { cat:"搞笑", author:"@funny.clip", title:"思わず笑っちゃう瞬間", grad:"linear-gradient(160deg,#f6d177,#e88c5a)" },
+  { cat:"搞笑", author:"@daily.laugh", title:"予想外のオチ", grad:"linear-gradient(160deg,#9be0c3,#4fae8c)" },
+  { cat:"宅舞", author:"@dance.cover", title:"踊ってみた", grad:"linear-gradient(160deg,#f2a6d8,#8c6de8)" },
+  { cat:"宅舞", author:"@otaku.dance", title:"サビだけ踊ってみた", grad:"linear-gradient(160deg,#8ec5e8,#e86da8)" },
 ];
 
 /* ================= 工具 ================= */
@@ -2169,7 +2175,9 @@ function appendWatchBatch(){
   const feed=$("watchFeed");
   const character=activeCharacter();
   if(!WATCH_CARDS.length) return;
-  WATCH_CARDS.forEach(c=>{
+  const batch=[...WATCH_CARDS]; // 每批随机抽取顺序：萌宠/颜值/搞笑/宅舞混着来
+  for(let k=batch.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [batch[k],batch[j]]=[batch[j],batch[k]]; }
+  batch.forEach(c=>{
     const i=watchCursor++;
     const reactions=character.watchReactions||[];
     const reaction=reactions[i % Math.max(reactions.length,1)] || {ja:"これ、気になる", zh:"这个，有点在意"};
@@ -2180,6 +2188,7 @@ function appendWatchBatch(){
     card.innerHTML=`
       ${watchMediaHTML(c)}
       <div class="watch-meta">
+        <div class="watch-cat">${esc(c.cat||"随机")}</div>
         <div class="author">${esc(c.author)}</div>
         <div class="vtitle">${esc(c.title)}</div>
         <div class="reaction">
@@ -3203,6 +3212,15 @@ function resolveDisplayName(senderId, msg, identity, characters){
   if(snap && msg && msg.nameSnapshot) return msg.nameSnapshot;
   return c ? c.jaName : "？";
 }
+/* 群聊图片消息：成员发的图片要在群里真显示（<img>），不能只在单聊能发图、
+   群里只剩文字/占位。消息形如 {kind:"image", image:"https://…或 data:image/…", ja:"配文", zh:"译文"}，
+   图片与配文分开：图片一块、配文单独一个气泡（点按切中日）。正式版图片须为有授权的真实图，
+   来源可追溯；原型用一张内嵌 SVG 占位图演示渲染。 */
+const GROUP_DEMO_IMAGE="data:image/svg+xml;utf8,"+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="330"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a8c4"/><stop offset="1" stop-color="#8ec5e8"/></linearGradient></defs><rect width="440" height="330" fill="url(#g)"/><circle cx="330" cy="80" r="42" fill="#fff7d6"/><path d="M0 330 L150 180 L260 270 L340 200 L440 330 Z" fill="#ffffff" opacity="0.55"/></svg>');
+function validGroupImage(src){
+  return typeof src==="string" && (/^data:image\/(png|jpeg|gif|webp|svg\+xml);/.test(src) || /^https:\/\//.test(src));
+}
 function ensureGroupState(){
   if(!extraState.identity || typeof extraState.identity!=="object")
     extraState.identity={myName:"わたし", myInitial:"私", historyMode:"current", remarks:{}};
@@ -3214,6 +3232,7 @@ function ensureGroupState(){
       {senderId:a.id, ja:"みんな、今日もお疲れさま", zh:"大家，今天也辛苦了", time:"21:00", nameSnapshot:a.jaName, initialSnapshot:a.initial},
       {senderId:b.id, ja:"お疲れ！ねえ、週末どこ行く？", zh:"辛苦啦！喂，周末去哪？", time:"21:01", nameSnapshot:b.jaName, initialSnapshot:b.initial},
       {senderId:a.id, ja:"……まだ決めてない。みんなの意見聞きたい", zh:"……还没决定，想听听大家的意见", time:"21:02", nameSnapshot:a.jaName, initialSnapshot:a.initial},
+      {senderId:b.id, kind:"image", image:GROUP_DEMO_IMAGE, ja:"今日の空、きれいだった", zh:"今天的天空，很好看", time:"21:03", nameSnapshot:b.jaName, initialSnapshot:b.initial},
     ]};
   }
   extraState.group.memberIds=(extraState.group.memberIds||[]).filter(id=>ids.includes(id));
@@ -3262,9 +3281,11 @@ function groupBubbleEl(m){
   const remark=!mine && extraState.identity.remarks[m.senderId]
     ? `（他给我的备注：${esc(extraState.identity.remarks[m.senderId])}）` : "";
   let lang="ja";
+  const photo=(m.kind==="image" && validGroupImage(m.image))
+    ? `<span class="group-photo"><img src="${esc(m.image)}" alt="群聊图片" loading="lazy"></span>` : "";
   wrap.innerHTML=`${mine?"":groupAvatarHTML(m.senderId,m)}
     <div class="group-col"><div class="group-sender">${esc(name)}${remark}</div>
-    <div class="bubble">${highlightMentions(m.ja||"")}</div></div>
+    ${photo}<div class="bubble">${highlightMentions(m.ja||"")}</div></div>
     <span class="stamp">${esc(m.time||"")}</span>`;
   const bubble=wrap.querySelector(".bubble");
   bubble.title="点按切换中日";
@@ -3286,7 +3307,7 @@ function renderGroupRow(box){
   const stack=groupMembers().slice(0,3).map(c=>avatarHTML(c,"avatar sm")).join("");
   row.innerHTML=`<span class="group-avatar-stack">${stack}</span>
     <span class="main"><span class="name">${esc(g.name)}<span class="character-badge">群聊 ${g.memberIds.length+1}人</span></span>
-    <span class="preview">${esc(last ? (last.ja||last.zh||"") : "")}</span></span>
+    <span class="preview">${esc(last ? (last.kind==="image" ? "[图片] "+(last.ja||"") : (last.ja||last.zh||"")) : "")}</span></span>
     <span class="meta"><span class="time">${esc(last && last.time || "")}</span></span>`;
   row.onclick=()=>openGroup();
   box.appendChild(row);
@@ -3294,13 +3315,13 @@ function renderGroupRow(box){
 function syncGroupPanel(){
   const g=ensureGroupState();
   $("groupTitle").textContent=g.name;
-  $("groupMembersLine").textContent="群聊 · "+(g.memberIds.length+1)+"人 · "+groupMembers().map(c=>c.zhName).join("、");
+  $("groupMembersLine").textContent="群聊 · "+(g.memberIds.length+1)+"人 · "+groupMembers().map(c=>c.jaName).join("、");
   $("groupNameInput").value=g.name;
   $("groupMemberChecks").innerHTML=characterState.characters.map(c=>
     `<label class="member-check"><input type="checkbox" ${g.memberIds.includes(c.id)?"checked":""}
-      onchange="toggleGroupMember('${esc(c.id)}',this.checked)"> ${esc(c.jaName)} / ${esc(c.zhName)}</label>`).join("");
+      onchange="toggleGroupMember('${esc(c.id)}',this.checked)"> ${esc(c.jaName)}</label>`).join("");
   const sel=$("remarkCharSelect"); const cur=sel.value;
-  sel.innerHTML=characterState.characters.map(c=>`<option value="${esc(c.id)}">${esc(c.jaName)} / ${esc(c.zhName)}</option>`).join("");
+  sel.innerHTML=characterState.characters.map(c=>`<option value="${esc(c.id)}">${esc(c.jaName)}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
   $("remarkInput").value=extraState.identity.remarks[sel.value]||"";
   $("myNameInput").value=extraState.identity.myName;
@@ -3320,12 +3341,12 @@ function toggleGroupMember(id, checked){
   if(!c) return;
   if(checked && !g.memberIds.includes(id)){ g.memberIds.push(id);
     saveExtraState(); syncGroupPanel(); renderCharacterRows();
-    pushSysNote(`${c.jaName}がグループに入った`, `${c.zhName}加入了群聊`); }
+    pushSysNote(`${c.jaName}がグループに入った`, `${c.jaName}加入了群聊`); }
   else if(!checked){
     if(g.memberIds.length<=1){ toast("群里至少保留一位角色"); syncGroupPanel(); return; }
     g.memberIds=g.memberIds.filter(x=>x!==id);
     saveExtraState(); syncGroupPanel(); renderCharacterRows();
-    pushSysNote(`${c.jaName}がグループを出た`, `${c.zhName}退出了群聊`); }
+    pushSysNote(`${c.jaName}がグループを出た`, `${c.jaName}退出了群聊`); }
 }
 let mentionIdx=0;
 function insertMention(){
@@ -3354,10 +3375,17 @@ function sendGroupMessage(){
     setTimeout(()=>{
       const c=characterState.characters.find(x=>x.id===id); if(!c) return;
       const mentioned=mentions.includes(id);
-      const line=mentioned
-        ? {ja:"呼ばれた？ どうしたの", zh:"叫我？怎么啦"}
-        : GROUP_WATER[(c.replyIdx+idx) % GROUP_WATER.length];
-      g.messages.push({senderId:id, ja:line.ja, zh:line.zh, time:nowTime(), ...snapshotFor(id)});
+      const wantsImage=/图片|照片|发图|看图/.test(zh);
+      if(idx===0 && wantsImage){
+        // 成员在群里发图片：真图消息（kind:"image"），图片与配文分开渲染
+        g.messages.push({senderId:id, kind:"image", image:GROUP_DEMO_IMAGE,
+          ja:"これ、さっき撮ったやつ", zh:"这个，刚才拍的", time:nowTime(), ...snapshotFor(id)});
+      } else {
+        const line=mentioned
+          ? {ja:"呼ばれた？ どうしたの", zh:"叫我？怎么啦"}
+          : GROUP_WATER[(c.replyIdx+idx) % GROUP_WATER.length];
+        g.messages.push({senderId:id, ja:line.ja, zh:line.zh, time:nowTime(), ...snapshotFor(id)});
+      }
       saveExtraState();
       if($("groupView").classList.contains("active")) renderGroupMessages();
       renderCharacterRows();
@@ -3372,7 +3400,7 @@ function saveRemark(){
   if(c.id===activeCharacter().id) extraState.remark=remark;
   saveExtraState(); renderGroupMessages();
   pushSysNote(remark ? `${c.jaName}があなたの備考を「${remark}」に変えた` : `${c.jaName}があなたの備考を消した`,
-              remark ? `${c.zhName}把给你的备注改成了「${remark}」` : `${c.zhName}删掉了给你的备注`);
+              remark ? `${c.jaName}把给你的备注改成了「${remark}」` : `${c.jaName}删掉了给你的备注`);
   toast("备注已切换");
 }
 function saveMyIdentity(){
@@ -3389,7 +3417,7 @@ function saveCharNickname(){
   const nick=$("charNickInput").value.trim(); if(!nick) return;
   const old=c.zhName; c.zhName=nick;
   saveCharacterState(); renderCharacterSurfaces(); syncGroupPanel(); renderGroupMessages();
-  pushSysNote(`${c.jaName}の名前が「${nick}」になった`, `${old}的昵称改成了「${nick}」`);
+  pushSysNote(`${c.jaName}の名前が「${nick}」になった`, `${c.jaName}的昵称改成了「${nick}」`);
 }
 function applyCoupleAvatar(){
   const pairs=[["🌙","⭐"],["🐱","🐾"],["🌸","🍡"]];
@@ -3398,7 +3426,7 @@ function applyCoupleAvatar(){
   extraState.identity.myInitial=pair[0]; c.initial=pair[1]; c.avatar="";
   extraState.coupleAvatar=true;
   saveExtraState(); saveCharacterState(); renderCharacterSurfaces(); syncGroupPanel(); renderGroupMessages();
-  pushSysNote(`${c.jaName}とおそろいのアイコンになった`, `和${c.zhName}换上了情侣头像 ${pair[0]}${pair[1]}`);
+  pushSysNote(`${c.jaName}とおそろいのアイコンになった`, `和${c.jaName}换上了情侣头像 ${pair[0]}${pair[1]}`);
 }
 function saveHistoryMode(){
   extraState.identity.historyMode=$("historyModeSelect").value==="snapshot" ? "snapshot" : "current";
