@@ -1,0 +1,25 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+
+# 环境变量与密钥（切勿提交）
+.env
+.env.*
+*.key
+*.pem
+credentials*
+*secret*
+
+# 本地素材与私人文件（角色图片、语音样本等请自行确认授权后再决定是否公开）
+assets/private/
+*.local.*
