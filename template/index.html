@@ -308,6 +308,9 @@
     background:rgba(255,255,255,.18);color:#fff;outline:none;
   }
   .watch-actions input::placeholder{color:rgba(255,255,255,.65)}
+  .watch-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+  .watch-cover .dur{background:rgba(0,0,0,.35);border-radius:999px;padding:3px 12px;font-size:13px}
+  .watch-cover .hint{font-size:13px;opacity:.9;line-height:1.6}
   .watch-comments{margin-top:10px;font-size:13px;line-height:1.6}
   .watch-comments div{background:rgba(0,0,0,.25);border-radius:12px;padding:7px 11px;margin-top:6px;cursor:pointer}
 
@@ -1239,6 +1242,25 @@ function seedCharacters(){
         { ja:"この色、昔の写真みたいで好き", zh:"这个颜色像以前的照片，我喜欢" },
       ],
     },
+    {
+      id:"aoi", jaName:"アオイ", zhName:"小葵", initial:"葵", avatar:"",
+      personality:"冷静毒舌但靠谱，句子短、结论先行；嘴上嫌麻烦，手上已经把事情办完了。",
+      relation:"群里最靠谱的那个",
+      isDefault:false, unread:0, replyIdx:0,
+      greetingJa:"アオイだよ。困ったら声かけて",
+      greetingZh:"我是小葵。有麻烦就喊我",
+      messages:[
+        { from:"them", ja:"アオイだよ。困ったら声かけて", zh:"我是小葵。有麻烦就喊我", time:"20:30" },
+      ],
+      replies:[
+        { ja:"結論から言うと、大丈夫", zh:"先说结论，没事的" },
+        { ja:"……しょうがないな。手伝うよ", zh:"……真拿你没办法。我来帮忙" },
+      ],
+      watchReactions:[
+        { ja:"……かわいい。認める", zh:"……可爱。我承认" },
+        { ja:"これ、保存した", zh:"这个，我保存了" },
+      ],
+    },
   ];
 }
 function normalizeCharacter(raw){
@@ -1346,14 +1368,14 @@ function setAvatarEl(el, character){
    每条可加 url:"https://www.instagram.com/reel/..."；只有点「在 IG 打开」按钮才跳转，不自动跳。
    正式版按这四类随机抽取（来源取完前持续补池、去重），原型每批先洗牌再渲染。 */
 const WATCH_CARDS = [
-  { cat:"萌宠", author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)" },
-  { cat:"萌宠", author:"@kitten.life", title:"短い脚の子猫", grad:"linear-gradient(160deg,#f6c177,#e88ca0)" },
-  { cat:"颜值", author:"@portrait.daily", title:"夕方の光と横顔", grad:"linear-gradient(160deg,#e8b4c8,#9b6dd6)" },
-  { cat:"颜值", author:"@style.note", title:"今日のコーデ", grad:"linear-gradient(160deg,#a8c8ec,#6d8fd6)" },
-  { cat:"搞笑", author:"@funny.clip", title:"思わず笑っちゃう瞬間", grad:"linear-gradient(160deg,#f6d177,#e88c5a)" },
-  { cat:"搞笑", author:"@daily.laugh", title:"予想外のオチ", grad:"linear-gradient(160deg,#9be0c3,#4fae8c)" },
-  { cat:"宅舞", author:"@dance.cover", title:"踊ってみた", grad:"linear-gradient(160deg,#f2a6d8,#8c6de8)" },
-  { cat:"宅舞", author:"@otaku.dance", title:"サビだけ踊ってみた", grad:"linear-gradient(160deg,#8ec5e8,#e86da8)" },
+  { cat:"萌宠", author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", duration:"0:09", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)" },
+  { cat:"萌宠", author:"@kitten.life", title:"短い脚の子猫", duration:"0:12", grad:"linear-gradient(160deg,#f6c177,#e88ca0)" },
+  { cat:"颜值", author:"@portrait.daily", title:"夕方の光と横顔", duration:"0:15", grad:"linear-gradient(160deg,#e8b4c8,#9b6dd6)" },
+  { cat:"颜值", author:"@style.note", title:"今日のコーデ", duration:"0:11", grad:"linear-gradient(160deg,#a8c8ec,#6d8fd6)" },
+  { cat:"搞笑", author:"@funny.clip", title:"思わず笑っちゃう瞬間", duration:"0:08", grad:"linear-gradient(160deg,#f6d177,#e88c5a)" },
+  { cat:"搞笑", author:"@daily.laugh", title:"予想外のオチ", duration:"0:14", grad:"linear-gradient(160deg,#9be0c3,#4fae8c)" },
+  { cat:"宅舞", author:"@dance.cover", title:"踊ってみた", duration:"0:30", grad:"linear-gradient(160deg,#f2a6d8,#8c6de8)" },
+  { cat:"宅舞", author:"@otaku.dance", title:"サビだけ踊ってみた", duration:"0:18", grad:"linear-gradient(160deg,#8ec5e8,#e86da8)" },
 ];
 
 /* ================= 工具 ================= */
@@ -2154,22 +2176,87 @@ function addCalendarEvent(){
 $("calIconNum").textContent = new Date().getDate();
 
 /* ================= 一起刷视频 ================= */
+/* 关键修复（别退回去）：全程只保留当前一条的 1 个 embed iframe。
+   - 不做列表提前渲染、不预加载左右条目：连刷时后台批量请求会触发平台对匿名
+     embed 的限流/登录墙（302 到 accounts/login，iframe 里报 ERR_BLOCKED_BY_RESPONSE）。
+   - 切下一条/重播：先卸载旧 iframe，隔一小会儿再挂新的。
+   - 只认 IG embed 自己 postMessage 回来的 MOUNTED 信号才揭示播放器；没收到信号
+     一直显示封面（标题/时长/@作者/「在 IG 打开」按钮），绝不把错误页露出来。
+     探针猜测（服务端/客户端 fetch）不可靠，不要用探针决定揭示，更不要 fail-open。
+   - 连续 2 条没 MOUNTED 就熔断：暂停自动连跳，封面提示稍后再试，避免在限流期
+     把后面整池刷成封面；手动点「再试一次」或滑到新条目才恢复。
+   - 跳转 IG 只能由「在 IG 打开」按钮触发，不点不跳。 */
 let watchCursor=0; // 已渲染条数；不设上限，滑到底继续追加下一批
-function watchMediaHTML(c){
-  if(c.videoUrl) return `<video class="watch-media" src="${esc(c.videoUrl)}" loop autoplay muted playsinline></video>`;
-  const m=(c.url||"").match(/instagram\.com\/(?:reel|p)\/([\w-]+)/);
-  if(m) return `<iframe class="watch-media" src="https://www.instagram.com/reel/${m[1]}/embed/" allow="autoplay; encrypted-media" sandbox="allow-scripts allow-same-origin" loading="lazy" title="Instagram embed"></iframe>`;
-  return `<div class="play"><div class="tri">▶</div><small>占位演示 · 正式版用官方 embed 在空间内播放，不自动跳转 IG</small></div>`;
+let watchActiveCard=null, watchFailStreak=0, watchCircuitOpen=false, watchMountTimer=null, watchSeq=0;
+function watchEmbedCode(c){ const m=(c.url||"").match(/instagram\.com\/(?:reel|p)\/([\w-]+)/); return m?m[1]:""; }
+function watchCoverHTML(c, hint){
+  return `<div class="watch-cover"><div class="play"><div class="tri">▶</div></div>
+    <div>${esc(c.title||"")}</div>${c.duration?`<span class="dur">${esc(c.duration)}</span>`:""}
+    <div class="hint">${esc(hint||"")}</div></div>`;
+}
+function unmountWatchMedia(){
+  clearTimeout(watchMountTimer);
+  document.querySelectorAll("#watchFeed iframe.watch-media, #watchFeed video.watch-media").forEach(el=>el.remove());
+}
+window.addEventListener("message", e=>{
+  if(!/(^|\.)instagram\.com$/.test(new URL(e.origin).hostname)) return;
+  let d=e.data; try{ if(typeof d==="string") d=JSON.parse(d); }catch(_){ return; }
+  if(!d || d.type!=="MOUNTED" || !watchActiveCard) return;
+  const f=watchActiveCard.querySelector("iframe.watch-media");
+  if(f && e.source===f.contentWindow){
+    clearTimeout(watchMountTimer); watchFailStreak=0;
+    f.style.visibility="visible";
+    const cover=watchActiveCard.querySelector(".watch-cover"); if(cover) cover.remove();
+  }
+});
+function activateWatchCard(card, c){
+  if(watchActiveCard===card && card.querySelector(".watch-media")) return;
+  watchActiveCard=card;
+  const seq=++watchSeq;
+  unmountWatchMedia(); // 切条先卸载旧 iframe，全程只有 1 个 embed
+  const slot=card.querySelector(".watch-slot"); if(!slot) return;
+  if(watchCircuitOpen){ slot.innerHTML=watchCoverHTML(c,"Instagramに一時的に制限されてるみたい しばらくしてからもう一度試してね"); return; }
+  if(c.videoUrl){ // 自有/已授权直链：单实例、放完自动重播
+    slot.innerHTML=`<video class="watch-media" src="${esc(c.videoUrl)}" loop autoplay muted playsinline></video>`; return;
+  }
+  const code=watchEmbedCode(c);
+  if(!code){ slot.innerHTML=watchCoverHTML(c,"占位演示 · 正式版填原帖链接后用官方 embed 在空间内播放"); return; }
+  slot.innerHTML=watchCoverHTML(c,"読み込み中…");
+  setTimeout(()=>{ // 卸载后隔 450ms 再挂新 iframe，避免连刷瞬间堆请求
+    if(seq!==watchSeq || watchActiveCard!==card || watchCircuitOpen) return;
+    const f=document.createElement("iframe");
+    f.className="watch-media"; f.title="Instagram embed";
+    f.allow="autoplay; encrypted-media"; f.setAttribute("sandbox","allow-scripts allow-same-origin");
+    f.style.visibility="hidden"; // MOUNTED 前不揭示，登录墙错误页永远看不见
+    f.src=`https://www.instagram.com/reel/${code}/embed/?cr=1`;
+    slot.appendChild(f);
+    watchMountTimer=setTimeout(()=>{
+      if(seq!==watchSeq) return;
+      f.remove(); watchFailStreak++;
+      if(watchFailStreak>=2){ watchCircuitOpen=true; // 熔断：停在封面，不再自动连跳
+        slot.innerHTML=watchCoverHTML(c,"Instagramに一時的に制限されてるみたい しばらくしてからもう一度試してね"); return; }
+      slot.innerHTML=watchCoverHTML(c,"この動画は今見れないみたい 次へどうぞ");
+      const feed=$("watchFeed"); if(feed) feed.scrollBy({top:feed.clientHeight,behavior:"smooth"}); // 自动跳过被拦的一条
+    },6000);
+  },450);
 }
 function renderWatch(){
   const feed=$("watchFeed");
-  feed.innerHTML="";
-  watchCursor=0;
+  unmountWatchMedia(); watchActiveCard=null; watchFailStreak=0; watchCircuitOpen=false;
+  feed.innerHTML=""; watchCursor=0;
   appendWatchBatch();
-  // 不限数量：接近底部就继续加载下一批（正式版换成分页接口的下一页游标，直到来源真的没有为止，不要写死总数）
+  let scrollTimer=null;
   feed.onscroll=()=>{
     if(feed.scrollTop + feed.clientHeight >= feed.scrollHeight - feed.clientHeight) appendWatchBatch();
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{
+      const idx=Math.round(feed.scrollTop/feed.clientHeight);
+      const card=feed.children[idx];
+      if(card && card._watchCard) activateWatchCard(card, card._watchCard);
+    },180);
   };
+  const first=feed.children[0];
+  if(first && first._watchCard) activateWatchCard(first, first._watchCard);
 }
 function appendWatchBatch(){
   const feed=$("watchFeed");
@@ -2182,15 +2269,15 @@ function appendWatchBatch(){
     const reactions=character.watchReactions||[];
     const reaction=reactions[i % Math.max(reactions.length,1)] || {ja:"これ、気になる", zh:"这个，有点在意"};
     const card=document.createElement("div");
-    card.className="watch-card";
-    card.style.background=c.grad;
+    card.className="watch-card"; card.style.background=c.grad; card._watchCard=c;
     let lang="ja", liked=false;
+    // 卡片只渲染封面（标题/时长），不提前渲染 iframe——只有当前条才挂 1 个 embed
     card.innerHTML=`
-      ${watchMediaHTML(c)}
+      <div class="watch-slot">${watchCoverHTML(c,"")}</div>
       <div class="watch-meta">
         <div class="watch-cat">${esc(c.cat||"随机")}</div>
         <div class="author">${esc(c.author)}</div>
-        <div class="vtitle">${esc(c.title)}</div>
+        <div class="vtitle">${esc(c.title)}${c.duration?` · ${esc(c.duration)}`:""}</div>
         <div class="reaction">
           ${avatarHTML(character, "avatar sm")}
           <span><div class="who">${esc(character.jaName)}</div><div class="txt">${esc(reaction.ja)}</div></span>
@@ -2215,16 +2302,11 @@ function appendWatchBatch(){
       like.textContent = liked ? "♥ 喜欢" : "♡ 喜欢";
       if(liked) toast("记下了，以后多挑这类");
     };
-    // 重播：直链 <video loop> 本就放完自动重播，按钮可随时从头播；
-    // IG 官方 embed 是跨域 iframe，页面读不到播放进度/结束事件，也控制不了它循环，
-    // 所以 embed 放完停在暂停画面时，点「重播」重新加载 embed 从头播放（不跳转 IG）。
+    // 重播：先卸载再重新挂当前条（仍只有 1 个 embed）；熔断时点重播=手动再试一次
     card.querySelector(".replay-btn").onclick=e=>{
       e.stopPropagation();
-      const v=card.querySelector("video.watch-media");
-      const f=card.querySelector("iframe.watch-media");
-      if(v){ v.currentTime=0; v.play(); }
-      else if(f){ const base=f.src.split("?")[0]; f.src=base+"?replay="+Date.now(); }
-      else toast("占位演示：正式版点重播会从头播放这条");
+      watchCircuitOpen=false; watchFailStreak=0; watchActiveCard=null;
+      activateWatchCard(card, c);
     };
     // 跳转 IG 只能由这个按钮触发：滑动、点卡片、点播放区、embed 加载失败都不许自动跳转。
     card.querySelector(".ig-btn").onclick=e=>{
@@ -2247,7 +2329,7 @@ function appendWatchBatch(){
         const r=document.createElement("div");
         const reply=nextReply(character); saveCharacterState();
         let l2="ja"; r.textContent=character.jaName+"："+reply.ja;
-        r.onclick=()=>{ l2=l2==="ja"?"zh":"ja"; r.textContent=l2==="ja"?character.jaName+"："+reply.ja:character.zhName+"："+reply.zh; };
+        r.onclick=()=>{ l2=l2==="ja"?"zh":"ja"; r.textContent=l2==="ja"?character.jaName+"："+reply.ja:character.jaName+"："+reply.zh; };
         comments.appendChild(r);
       },700);
     });
@@ -2309,13 +2391,13 @@ function renderCharacterSurfaces(){
   const character=activeCharacter();
   renderCharacterRows();
   $("chatJaName").textContent=character.jaName;
-  $("chatZhName").textContent=character.zhName;
+  $("chatZhName").textContent=""; // 名字只显示日文，顶栏不带中文副标题
   setAvatarEl($("callAvatar"), character);
   $("callName").textContent=character.jaName;
   $("callGreetingJa").textContent=character.greetingJa;
   $("callGreetingZh").textContent=character.greetingZh;
   setAvatarEl($("settingsCharacterAvatar"), character);
-  $("settingsCharacterName").textContent=character.jaName+" / "+character.zhName;
+  $("settingsCharacterName").textContent=character.jaName;
   renderMessages();
   renderWatch();
   renderCharacterList();
@@ -2325,7 +2407,7 @@ function switchCharacter(id){
   characterState.activeId=id;
   saveCharacterState();
   renderCharacterSurfaces();
-  toast("已切换到 " + activeCharacter().zhName);
+  toast("已切换到 " + activeCharacter().jaName);
 }
 function renderCharacterList(){
   const box=$("characterList");
@@ -2852,18 +2934,27 @@ function openDream(anchor){
 function renderDream(){
   const character=activeCharacter();
   const seedDiary=[
-    {date:"昨日", text:"今日、"+character.zhName+"视角：她说起今天吃的东西时眼睛亮亮的。……そういう顔、ずるいと思う。"},
+    {date:"昨日", text:"今日、"+character.jaName+"視点：她说起今天吃的东西时眼睛亮亮的。……そういう顔、ずるいと思う。"},
   ];
   const entries=[...seedDiary, ...dreamState.diary];
   $("diaryList").innerHTML=entries.map(e=>
     `<div class="diary-entry"><div class="d-date">${esc(e.date)} · ${esc(character.jaName)}の日記</div><div class="d-text">${esc(e.text)}</div></div>`).join("");
   const others=characterState.characters.filter(c=>c.id!==character.id);
   const commenter=others[0];
+  // 动态不只有主角色互动：其他成员都会点赞、评论（私密动态才只给主角色），点赞名单直接显示、名字只日文
+  const momentLines=["いいなあ、今度誘ってよ","写真うまいね","……保存した","次は私も連れてって"];
+  const likeLine=others.length?`♡ ${others.length+2} · ${others.map(c=>esc(c.jaName)).join("、")}、あなた`:"♡ 1 · あなた";
+  const otherComments=others.map((c,i)=>`<br><b>${esc(c.jaName)}</b>：${momentLines[i%momentLines.length]}`).join("");
   $("momentList").innerHTML=`
     <div class="moment-card">
       <div class="m-meta">${esc(character.jaName)} · 2時間前</div>
       <div class="m-text">帰り道、夕焼けがきれいだった。次は一緒に見たいな。</div>
-      <div class="moment-comments">♡ 3${commenter?`<br><b>${esc(commenter.jaName)}</b>：いいなあ、今度誘ってよ`:""}<br><b>あなた</b>：今度一緒に見よう</div>
+      <div class="moment-comments">${likeLine}${otherComments}<br><b>あなた</b>：今度一緒に見よう</div>
+    </div>
+    <div class="moment-card">
+      <div class="m-meta">あなた · 昨日</div>
+      <div class="m-text">今日のごはん、うまくいった。</div>
+      <div class="moment-comments">♡ ${characterState.characters.length} · ${characterState.characters.map(c=>esc(c.jaName)).join("、")}${characterState.characters.map((c,i)=>`<br><b>${esc(c.jaName)}</b>：${["……食べたい","次は一緒に作ろう","写真だけでお腹すいた"][i%3]}`).join("")}</div>
     </div>
     <div class="moment-card">
       <div class="m-meta">${esc(commenter?commenter.jaName:character.jaName)} · 昨日</div>
@@ -3166,15 +3257,15 @@ function renderSocial(){
   const others=characterState.characters.filter(x=>x.id!==c.id);
   const friend=others[0]||c;
   const relations=[
-    ["家人","母亲","偶尔问起你的近况"],["朋友",friend.zhName,"一起长大的朋友"],
+    ["家人","母亲","偶尔问起你的近况"],["朋友",friend.jaName,"一起长大的朋友"],
     ["同事","同僚の田中さん","工作上的搭档"],["同学","同級生","学生时代的同学"],
     ["原作角色","（原作中的伙伴）","按原作时间线出现的角色"]];
   $("socialBody").innerHTML=`
-    <h2>${esc(c.zhName)} 的社交圈</h2>
+    <h2>${esc(c.jaName)} 的社交圈</h2>
     <p class="sub">角色有自己的家人、朋友、同事、同学与原作角色关系，他们之间也有独立聊天记录。正式版每段关系独立存记录与记忆。</p>
     ${relations.map(r=>`<div class="diary-entry"><div class="d-date">${r[0]}</div><div class="d-text"><b>${esc(r[1])}</b> · ${esc(r[2])}</div></div>`).join("")}
     <h2>信息差 · 上帝视角</h2>
-    <p class="sub">角色和朋友谈论梦设时，梦设本人并不知道；只有切到上帝视角才能看到。沉浸模式下默认关闭，保护代入感。</p>
+    <p class="sub">角色和朋友谈论梦设时，梦设本人并不知道；只有切到上帝视角才能看到。沉浸模式下默认关闭，保护代入感。防 OOC：上帝视角里两个人都要有完整人设（性格、说话习惯、与彼此的关系），不能只给主角色人设、对面空白；每段先按人设生成、再自检重写（语气、称呼、时间线对不上就重写），梦设只偶尔自然带到，不要每段硬聊梦设；旧记录 OOC 时可一键清空重聊。</p>
     <div class="tool-row"><button class="send-btn" onclick="extraState.godView=!extraState.godView;saveExtraState();renderSocial()">
       ${extraState.godView?"关闭上帝视角":"开启上帝视角"}</button></div>
     <div class="tool-card" style="margin-top:12px">
@@ -3371,6 +3462,12 @@ function sendGroupMessage(){
   g.messages.push({senderId:"me", ja:prefix+ja, zh, time:nowTime(), ...snapshotFor("me")});
   input.value=""; saveExtraState(); renderGroupMessages(); renderCharacterRows();
   const plan=groupReplyPlan(g.memberIds, mentions);
+  // 不用点名、不用开口要图：隔一轮就有一位成员轮流主动发图（固定轮换保证发得出来，
+  // 不要只靠角色自觉、也不要加长冷却把主动发图挡没了）；点名/要图时仍由被点的人立刻发。
+  g.round=(g.round||0)+1;
+  const wantsImageNow=/图片|照片|发图|看图/.test(zh);
+  const proactive=!wantsImageNow && g.round%2===0 && g.memberIds.length;
+  const proactiveId=proactive ? g.memberIds[(g.round/2-1)%g.memberIds.length] : null;
   plan.forEach((id,idx)=>{
     setTimeout(()=>{
       const c=characterState.characters.find(x=>x.id===id); if(!c) return;
@@ -3391,6 +3488,16 @@ function sendGroupMessage(){
       renderCharacterRows();
     }, 900+idx*1200);
   });
+  if(proactiveId){
+    setTimeout(()=>{
+      const c=characterState.characters.find(x=>x.id===proactiveId); if(!c) return;
+      g.messages.push({senderId:proactiveId, kind:"image", image:GROUP_DEMO_IMAGE,
+        ja:"ねえ、これ見て。さっきの", zh:"喂，看这个。刚才的", time:nowTime(), ...snapshotFor(proactiveId)});
+      saveExtraState();
+      if($("groupView").classList.contains("active")) renderGroupMessages();
+      renderCharacterRows();
+    }, 900+plan.length*1200+600);
+  }
 }
 function saveRemark(){
   const id=$("remarkCharSelect").value;
