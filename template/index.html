@@ -598,6 +598,33 @@
     display:flex;align-items:center;justify-content:center;font-size:20px}
   .home-bar{width:130px;height:5px;border-radius:99px;background:rgba(255,255,255,.9);margin:14px auto 0}
   .fingerprint{text-align:center;font-size:26px;opacity:.9;margin-top:auto}
+  /* 启动加载画面：脚本没下完 / 没跑完时先给主题色画面，不要白屏 */
+  .boot-splash{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;color:var(--on-theme);
+    background:linear-gradient(165deg,var(--theme-light),var(--theme) 55%,var(--theme-dark));
+    transition:opacity .4s ease}
+  .boot-splash.done{opacity:0;pointer-events:none}
+  .boot-splash .boot-logo{font-size:30px;font-weight:800;letter-spacing:.14em}
+  .boot-splash .boot-dots{display:flex;gap:7px}
+  .boot-splash .boot-dots i{width:9px;height:9px;border-radius:50%;background:#fff;
+    animation:tblink 1s infinite}
+  .boot-splash .boot-dots i:nth-child(2){animation-delay:.18s}
+  .boot-splash .boot-dots i:nth-child(3){animation-delay:.36s}
+  /* 主动消息通知条：能认出是谁发的，点开进对的会话 */
+  .proactive-notice{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);
+    left:12px;right:12px;z-index:55;border:none;border-radius:16px;padding:12px 14px;
+    background:rgba(255,255,255,.96);color:var(--ink);font-size:14px;text-align:left;
+    box-shadow:0 8px 28px rgba(0,0,0,.18);cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 发送失败的具体原因，写在气泡下面，不要只弹一句「发送失败」 */
+  .msg{flex-wrap:wrap}
+  .fail-reason{flex-basis:100%;text-align:right;color:#c62828;font-size:11.5px;
+    line-height:1.4;padding:2px 2px 0}
+  .msg:not(.me) .fail-reason{text-align:left;padding-left:42px}
+  .chat-photo{display:block;max-width:220px;border-radius:16px;overflow:hidden;background:#fff}
+  .chat-photo img{display:block;width:100%;max-height:300px;object-fit:cover}
+  .chat-photo.sending{width:180px;height:135px;display:flex;align-items:center;
+    justify-content:center;color:var(--muted);font-size:13px;background:var(--theme-soft)}
   .lock-controls label{font-size:13px;display:flex;flex-direction:column;gap:5px}
   .lock-controls select,.lock-controls input[type=text]{border:1px solid var(--theme-line);border-radius:10px;padding:8px;font-size:14px;background:#fff}
   .notif-editor{border:1px solid var(--theme-line);border-radius:14px;padding:11px 12px;margin:0 0 9px;background:#fff}
@@ -605,6 +632,12 @@
 </head>
 <body>
 <div id="app">
+  <div class="boot-splash" id="bootSplash" aria-hidden="true">
+    <div class="boot-logo">LINE</div>
+    <div class="boot-dots"><i></i><i></i><i></i></div>
+  </div>
+  <button type="button" class="proactive-notice" id="proactiveNotice" hidden></button>
+  <input type="file" id="chatPhotoFile" accept="image/*,.heic,.heif" hidden>
 
   <!-- ============ 聊天列表 ============ -->
   <section class="view active" id="listView">
@@ -1146,7 +1179,7 @@
   <div class="sheet" id="sheet">
     <h3>发送</h3>
     <div class="sheet-grid">
-      <button class="sheet-item" onclick="toggleSheet(false);toast('原型演示：照片')"><span class="ic">🖼</span>照片</button>
+      <button class="sheet-item" onclick="toggleSheet(false);$('chatPhotoFile').click()"><span class="ic">🖼</span>照片</button>
       <button class="sheet-item" onclick="toggleSheet(false);show('watchView')"><span class="ic">▶</span>一起刷视频</button>
       <button class="sheet-item" onclick="toggleSheet(false);startCall()"><span class="ic">📞</span>语音通话</button>
       <button class="sheet-item" onclick="toggleSheet(false);show('keepView')"><span class="ic">🔖</span>Keep备忘录</button>
@@ -1521,6 +1554,15 @@ function bubbleEl(m){
   wrap.className="msg"+(m.from==="me"?" me":"");
   const senderChar = m.senderId ? (characterState.characters.find(c=>c.id===m.senderId)||activeCharacter()) : activeCharacter();
   const av = m.from==="me" ? "" : avatarHTML(senderChar, "avatar sm");
+  if(m.kind==="image"){
+    const body = m.image
+      ? `<span class="chat-photo"><img src="${esc(m.image)}" alt="聊天图片" loading="lazy"></span>`
+      : `<span class="chat-photo sending">${m.failed ? "图片没发出去" : "图片发送中…"}</span>`;
+    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}</span>${failBtnHTML(m)}${failReasonHTML(m)}`;
+    attachRecallHandlers(wrap.querySelector(".chat-photo"), m);
+    bindFailBtn(wrap, m);
+    return wrap;
+  }
   if(m.kind==="share" && m.card){
     wrap.innerHTML=`${av}${shareCardHTML(m.card)}<span class="stamp">${m.time||""}</span>${failBtnHTML(m)}`;
     attachRecallHandlers(wrap.querySelector(".share-card"), m);
@@ -1539,14 +1581,14 @@ function bubbleEl(m){
     const body = m.sticker
       ? `<div class="sticker-msg"><img src="${m.sticker}" alt="表情包"></div>`
       : `<div class="sticker-msg sticker-emoji" aria-label="表情">${esc(m.emoji)}</div>`;
-    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}${m.fav?" ★":""}</span>${failBtnHTML(m)}`;
+    wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}${m.fav?" ★":""}</span>${failBtnHTML(m)}${failReasonHTML(m)}`;
     attachRecallHandlers(wrap.querySelector(".sticker-msg"), m);
     bindFailBtn(wrap, m);
     if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
     return wrap;
   }
   let lang="ja";
-  wrap.innerHTML = `${av}<div class="bubble">${renderRich(m.ja)}</div><span class="stamp">${m.time||""}</span>${failBtnHTML(m)}`;
+  wrap.innerHTML = `${av}<div class="bubble">${renderRich(m.ja)}</div><span class="stamp">${m.time||""}</span>${failBtnHTML(m)}${failReasonHTML(m)}`;
   const bubble=wrap.querySelector(".bubble");
   bubble.title = m.from==="me" ? "点按切换中日；2 分钟内长按 / 右键可撤回" : "点按切换中日";
   if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>';
@@ -1595,7 +1637,7 @@ function nextReply(character){
   character.replyIdx++;
   return r;
 }
-function appendCharacterReply(character){
+function appendCharacterReply(character, onDone){
   /* 拟真节奏：延迟由性格速度、当前活动与情绪共同决定；
      已读不回、撤回重发、连续短消息都在这里演示（设置见「拟真人格」）。
      正式版应由服务端调度器按作息表与情绪状态决定，不要在前端写死概率。 */
@@ -1628,6 +1670,7 @@ function appendCharacterReply(character){
       else character.unread=(character.unread||0)+1;
       saveCharacterState(); renderCharacterRows();
       if(idx+1<parts.length) setTimeout(()=>sendPart(idx+1), 650);
+      else if(onDone) onDone();
     };
     if(settings.recallResend && Math.random()<0.3){
       /* 害羞犹豫：先发一句，马上撤回，再发改过的版本 */
@@ -1654,12 +1697,12 @@ function sendMessage(){
   const character=activeCharacter();
   if(extraState.blocked && !isCreation()){ toast("你已拉黑对方（剧情演示），解除后才能发送"); return; }
   const senderId=isCreation() ? $("creationSender").value : "me";
-  const mine={from:senderId==="me"?"me":"them", senderId:senderId==="me"?"":senderId, ja, zh, time:nowTime(), sentAt:Date.now()};
+  const mine={from:senderId==="me"?"me":"them", senderId:senderId==="me"?"":senderId, ja, zh, time:nowTime(), sentAt:Date.now(), clientId:newClientId()};
   activeMessages().push(mine);
   $("messages").appendChild(bubbleEl(mine));
   saveCharacterState(); renderCharacterRows();
   scrollBottom();
-  if(!isCreation()) appendCharacterReply(character);
+  if(!isCreation()) requestCharacterReply(character, "send");
 }
 
 /* ================= 加号菜单 ================= */
@@ -1797,13 +1840,13 @@ function renderStickers(){
 }
 function sendSticker(payload){
   const character=activeCharacter();
-  const mine={from:"me", ...payload, time:nowTime(), sentAt:Date.now()};
+  const mine={from:"me", ...payload, time:nowTime(), sentAt:Date.now(), clientId:newClientId()};
   activeMessages().push(mine);
   $("messages").appendChild(bubbleEl(mine));
   saveCharacterState(); renderCharacterRows();
   closeStickerPanel();
   scrollBottom();
-  if(!isCreation()) appendCharacterReply(character);
+  if(!isCreation()) requestCharacterReply(character, "sticker");
 }
 function readFileAsDataURL(file){
   return new Promise((resolve,reject)=>{
@@ -2364,6 +2407,7 @@ function characterPreview(character){
   if(!last) return "还没有聊天记录";
   if(last.recalled) return "已撤回一条消息";
   if(last.sticker || last.emoji) return "[表情包]";
+  if(last.kind==="image") return "[图片]";
   return last.ja || last.zh || "";
 }
 function renderCharacterRows(){
@@ -2386,6 +2430,7 @@ function renderCharacterRows(){
     box.appendChild(row);
   });
   if(typeof renderGroupRow==="function") renderGroupRow(box);
+  saveListSnapshot();
 }
 function renderCharacterSurfaces(){
   const character=activeCharacter();
@@ -3565,9 +3610,24 @@ function bindFailBtn(wrap,m){
 }
 function resendMessage(m){
   if(!m || !m.failed) return;
-  delete m.failed; m.time=nowTime(); m.sentAt=Date.now();
+  /* 重试复用同一条消息与 clientId，不新推一条，避免重复上屏；
+     图片还在内存里就重新走压缩+上传，原图已丢就如实提示重选。 */
+  if(m.kind==="image" && !m.image){
+    const file=m.clientId ? pendingImageFiles.get(m.clientId) : null;
+    if(!file){
+      m.failReason="原图已经不在内存里了（刷新过页面），请重新选择图片发送";
+      renderMessages(); saveCharacterState();
+      return;
+    }
+    delete m.failed; delete m.failReason; m.status="sending";
+    renderMessages(); scrollBottom();
+    deliverChatImage(m, file);
+    return;
+  }
+  delete m.failed; delete m.failReason; m.time=nowTime();
   renderMessages(); saveCharacterState(); renderCharacterRows(); scrollBottom();
   toast("已重新发送");
+  requestCharacterReply(activeCharacter(), "resend");
 }
 $("failToggleBtn").addEventListener("click",e=>{
   e.stopPropagation(); if(!recallTarget) return;
@@ -3911,7 +3971,491 @@ function exportLockScreenshot(){
   }
 }
 
+
+/* ================= 可靠性修复包：主动消息 / 加载性能 / 图片发送 / 未读补回复 =================
+   这四件事是真实使用中翻过车后修出来的，正式版完整说明见 docs/主动消息与可靠性.md，
+   提示词见 prompts/20-主动消息与可靠性.md。原型是单文件 + localStorage，没有服务端，
+   所以这里落地的是同一套状态机与门槛参数；正式版把 claim / 限额 / 调度搬到服务端
+   （数据库原子认领 + 每小时 cron），参数和判定顺序不要改。
+   核心教训：
+   1) 主动消息不能只查当前角色、不能只在打开瞬间查一次、不能被外部卡片重置计时、
+      不能靠随机跳过「防打扰」——那只会让它看起来像坏了。防轰炸靠明确的间隔与上限。
+   2) 打开页面先出缓存快照，后台再刷新；主动检查延迟到打开 20 秒 / 回前台 10 秒后，
+      绝不堵住用户头几下点击；脚本没下完显示主题化加载画面，不要白屏。
+   3) 相机大图压缩失败时绝不能把原图直接上传（base64 后超请求上限必失败）；
+      失败要在气泡下写具体原因，不要只弹一句「发送失败」；重试用 clientId 幂等。
+   4) 回复不能只靠发消息后页面里的一个定时器：切后台 / 页面被杀 / 请求挂住，
+      那一轮就永远没人触发，消息一直停在未读。必须有补处理路径。 */
+const RELIABILITY_CONFIG = {
+  timeZone: "Asia/Shanghai",        // 每日限额与凌晨静默按这个时区算，可改成使用者时区
+  proactiveOpenDelayMs: 20 * 1000,  // 打开后延迟多久才查主动消息（不挡点击）
+  proactiveForegroundDelayMs: 10 * 1000, // 切回前台后延迟多久查
+  proactiveIntervalMs: 10 * 60 * 1000,   // 页面存活期间的复查间隔
+  watchdogIntervalMs: 60 * 1000,    // 未读补回复看门狗间隔
+  replyTimeoutMs: 110 * 1000,       // 单轮回复生成超时，超时自动重试一次
+  spacingMs: 45 * 60 * 1000,        // 任意两轮主动消息的最小间隔（错峰）
+  quietStartHour: 1, quietEndHour: 7,    // 凌晨 1–7 点不发主动消息
+  groupQuietMs: 5 * 60 * 60 * 1000, // 群聊安静满 5 小时才可能主动聊一轮
+  perCharacterDailyCap: 2,          // 每人每天最多主动 2 轮
+  groupDailyCap: 1,                 // 群聊每天最多主动 1 轮
+  totalDailyCap: 8,                 // 全天主动总上限
+  noChaseMs: 12 * 60 * 60 * 1000,  // 上次主动后对方没回，12 小时内不追发
+  imageBudgetBytes: 650 * 1024,     // 聊天图片压缩目标体积
+};
+const RELIABILITY_KEY = "line-template-reliability-v1";
+const LIST_SNAPSHOT_KEY = "line-template-list-snapshot-v1";
+function loadReliabilityState(){
+  const def = { firstSeenAt: Date.now(), lastProactiveAt: 0,
+    daily: { date: "", counts: {}, total: 0 }, claims: {}, replyClaims: {},
+    proactiveUnanswered: {}, groupProactiveIdx: 0 };
+  try{
+    const s = JSON.parse(localStorage.getItem(RELIABILITY_KEY) || "null");
+    if(s && typeof s === "object") return { ...def, ...s,
+      daily: { ...def.daily, ...(s.daily || {}) } };
+  }catch(e){}
+  return def;
+}
+let reliabilityState = loadReliabilityState();
+function saveReliabilityState(){
+  try{ localStorage.setItem(RELIABILITY_KEY, JSON.stringify(reliabilityState)); }catch(e){}
+}
+/* 按配置时区取日期与小时：每日限额在本地午夜重置，不要用 UTC 日期
+   （UTC 午夜 = 北京时间早上 8 点，用户会觉得「早上突然又能发了」很怪）。 */
+function tzDateKey(now = Date.now()){
+  return new Intl.DateTimeFormat("en-CA", { timeZone: RELIABILITY_CONFIG.timeZone,
+    year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+function tzHour(now = Date.now()){
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: RELIABILITY_CONFIG.timeZone,
+    hour: "2-digit", hourCycle: "h23" }).format(now));
+}
+function dailyBucket(){
+  const today = tzDateKey();
+  if(reliabilityState.daily.date !== today)
+    reliabilityState.daily = { date: today, counts: {}, total: 0 };
+  return reliabilityState.daily;
+}
+/* claim：同一件事只允许一个路径认领。原型在单线程里同步 check-and-set 并落盘，
+   多标签页时先重读一遍再写，尽量缩小竞态窗口；正式版必须用数据库原子操作
+   （唯一键 INSERT / 带条件的 UPDATE … WHERE claimed_at IS NULL），
+   不要用「先查后写」两步，两个并发请求会同时通过检查、重复发送。 */
+function claimOnce(scope, key, ttlMs){
+  try{
+    const fresh = JSON.parse(localStorage.getItem(RELIABILITY_KEY) || "null");
+    if(fresh && fresh[scope]) reliabilityState[scope] = fresh[scope];
+  }catch(e){}
+  const bucket = reliabilityState[scope] || (reliabilityState[scope] = {});
+  const now = Date.now();
+  if(bucket[key] && now - bucket[key] < ttlMs) return false;
+  bucket[key] = now;
+  saveReliabilityState();
+  return true;
+}
+function releaseClaim(scope, key){
+  if(reliabilityState[scope]) delete reliabilityState[scope][key];
+  saveReliabilityState();
+}
+/* 限额先占后发：生成失败必须释放额度，否则一次推理失败就白吃掉当天名额。 */
+function tryConsumeProactiveQuota(id, cap){
+  const daily = dailyBucket();
+  if((daily.counts[id] || 0) >= cap || daily.total >= RELIABILITY_CONFIG.totalDailyCap)
+    return false;
+  daily.counts[id] = (daily.counts[id] || 0) + 1;
+  daily.total += 1;
+  saveReliabilityState();
+  return true;
+}
+function releaseProactiveQuota(id){
+  const daily = dailyBucket();
+  if(daily.counts[id]) daily.counts[id] -= 1;
+  if(daily.total) daily.total -= 1;
+  saveReliabilityState();
+}
+/* 外部卡片 / 系统通知 / 种子招呼不算「聊过天」，不能重置安静计时；
+   否则一个转发卡片就能把主动消息再推迟几小时，看起来像永远不主动。 */
+function isExternalNoise(m){
+  return !m || m.external || m.seedGreeting ||
+    m.kind === "share" || m.kind === "sys" || m.kind === "unread";
+}
+function lastRealActivityAt(messages){
+  let last = 0;
+  (messages || []).forEach(m => {
+    if(!isExternalNoise(m) && typeof m.sentAt === "number")
+      last = Math.max(last, m.sentAt);
+  });
+  /* 预置消息没有时间戳时用首次打开时间兜底，避免一装上就立刻主动轰炸。 */
+  return last || reliabilityState.firstSeenAt;
+}
+function lastUserMessageAt(messages){
+  let last = 0;
+  (messages || []).forEach(m => {
+    if(m.from === "me" && !isExternalNoise(m) && typeof m.sentAt === "number")
+      last = Math.max(last, m.sentAt);
+  });
+  return last;
+}
+/* 单聊安静门槛按角色回复节奏分档 2–4 小时：角色卡里可写 replyPaceHours，
+   没写就按顺序轮 2 / 3 / 4。不要给所有人同一个门槛，也不要再叠随机跳过。 */
+function proactiveThresholdMs(character, index){
+  const hours = Math.min(4, Math.max(2,
+    Number(character.replyPaceHours) || (2 + (index % 3))));
+  return hours * 60 * 60 * 1000;
+}
+function showProactiveNotice(text, onOpen){
+  const bar = $("proactiveNotice");
+  if(!bar) return;
+  bar.textContent = text;
+  bar.hidden = false;
+  bar.onclick = () => { bar.hidden = true; onOpen(); };
+  clearTimeout(bar._t);
+  bar._t = setTimeout(() => { bar.hidden = true; }, 12000);
+}
+/* 生成一轮主动消息。正式版在这里调大模型（带人设 + 记忆），
+   原型用预置回复轮换演示；失败要抛错，调用方负责释放额度与 claim。 */
+function generateProactiveRound(target){
+  if(target.kind === "group"){
+    const g = ensureGroupState();
+    const members = groupMembers();
+    if(!members.length) throw new Error("群里没有成员");
+    const speaker = members[reliabilityState.groupProactiveIdx++ % members.length];
+    const line = GROUP_WATER[speaker.replyIdx++ % GROUP_WATER.length];
+    const msg = { senderId: speaker.id, ja: line.ja, zh: line.zh,
+      time: nowTime(), sentAt: Date.now(), proactive: true, ...snapshotFor(speaker.id) };
+    g.messages.push(msg);
+    saveExtraState(); saveReliabilityState();
+    if($("groupView").classList.contains("active")) renderGroupMessages();
+    renderCharacterRows();
+    showProactiveNotice(`💬 ${g.name} · ${speaker.jaName}：${line.ja}`, () => openGroup());
+    return msg;
+  }
+  const character = target.character;
+  const r = nextReply(character);
+  const msg = { from: "them", ja: r.ja, zh: r.zh, time: nowTime(),
+    sentAt: Date.now(), proactive: true };
+  character.messages.push(msg);
+  const inThisChat = $("chatView").classList.contains("active") &&
+    character.id === characterState.activeId;
+  if(inThisChat){ $("messages").appendChild(bubbleEl(msg)); scrollBottom(); }
+  else character.unread = (character.unread || 0) + 1;
+  saveCharacterState(); renderCharacterRows();
+  /* 通知要能认出是谁发的、点开进对的会话，不要只弹一句无主的「有新消息」。 */
+  showProactiveNotice(`💬 ${character.jaName}：${r.ja}`, () => openChat(character.id));
+  return msg;
+}
+/* 主动检查：全部角色单聊 + 群聊一起看，每次只让最久没说话的那一个发。
+   触发时机：打开后 20 秒、切回前台后 10 秒、页面存活期间每 10 分钟、
+   以及正式版服务端每小时 cron（页面关着时消息先入单聊，用户打开看未读）。 */
+function proactiveCheck(reason){
+  if(isCreation() || extraState.blocked) return false;
+  const now = Date.now();
+  const hour = tzHour(now);
+  if(hour >= RELIABILITY_CONFIG.quietStartHour && hour < RELIABILITY_CONFIG.quietEndHour)
+    return false;
+  if(now - reliabilityState.lastProactiveAt < RELIABILITY_CONFIG.spacingMs) return false;
+  const candidates = [];
+  characterState.characters.forEach((character, index) => {
+    const lastActivity = lastRealActivityAt(character.messages);
+    const quietMs = now - lastActivity;
+    if(quietMs < proactiveThresholdMs(character, index)) return;
+    const unansweredAt = reliabilityState.proactiveUnanswered[character.id] || 0;
+    if(unansweredAt && lastUserMessageAt(character.messages) <= unansweredAt &&
+       now - unansweredAt < RELIABILITY_CONFIG.noChaseMs) return;
+    candidates.push({ kind: "dm", id: character.id, character, quietMs,
+      lastActivity, cap: RELIABILITY_CONFIG.perCharacterDailyCap });
+  });
+  const g = ensureGroupState();
+  const groupLast = lastRealActivityAt(g.messages.map(m =>
+    ({ ...m, from: m.senderId === "me" ? "me" : "them" })));
+  if(now - groupLast >= RELIABILITY_CONFIG.groupQuietMs){
+    candidates.push({ kind: "group", id: "__group__", quietMs: now - groupLast,
+      lastActivity: groupLast, cap: RELIABILITY_CONFIG.groupDailyCap });
+  }
+  candidates.sort((a, b) => b.quietMs - a.quietMs);
+  for(const target of candidates){
+    /* claim 键带上「安静期起点」：同一段沉默只主动一次，
+       聊过之后 lastActivity 变了，下一段沉默自然是新键。 */
+    const claimKey = target.id + ":" + target.lastActivity;
+    if(!claimOnce("claims", claimKey, 24 * 60 * 60 * 1000)) continue;
+    if(!tryConsumeProactiveQuota(target.id, target.cap)){
+      releaseClaim("claims", claimKey);
+      continue;
+    }
+    try{
+      generateProactiveRound(target);
+    }catch(e){
+      releaseProactiveQuota(target.id);
+      releaseClaim("claims", claimKey);
+      return false;
+    }
+    reliabilityState.lastProactiveAt = Date.now();
+    if(target.kind === "dm")
+      reliabilityState.proactiveUnanswered[target.id] = Date.now();
+    saveReliabilityState();
+    return true;
+  }
+  return false;
+}
+
+/* ---------- 未读补回复：回复不能只靠发送后的页面定时器 ---------- */
+const replyInFlight = {};   // characterId -> { startedAt }
+function pendingReplyFor(character){
+  const list = character.messages || [];
+  for(let i = list.length - 1; i >= 0; i--){
+    const m = list[i];
+    if(isExternalNoise(m) || m.recalled) continue;
+    if(m.from === "them") return null;      // 最后一句是角色说的，没有欠回复
+    if(m.from === "me"){
+      if(m.failed || m.repliedAt) return null;
+      return m;                              // 我发的最后一句还没被回
+    }
+  }
+  return null;
+}
+/* 统一入口：发送时、打开时、回前台、每分钟看门狗、每小时后台检查都走这里，
+   claim 保证多条路径同时触发也只回一轮；挂死超过超时可被接管重试。 */
+function requestCharacterReply(character, source){
+  if(isCreation() || extraState.blocked) return false;
+  const pending = pendingReplyFor(character);
+  if(!pending) return false;
+  const flying = replyInFlight[character.id];
+  if(flying && Date.now() - flying.startedAt < RELIABILITY_CONFIG.replyTimeoutMs)
+    return false;
+  const claimKey = character.id + ":" + (pending.clientId || pending.sentAt || "seed");
+  if(!claimOnce("replyClaims", claimKey, RELIABILITY_CONFIG.replyTimeoutMs))
+    return false;
+  replyInFlight[character.id] = { startedAt: Date.now(), source };
+  let attempts = 0, settled = false;
+  const attempt = () => {
+    attempts += 1;
+    const timer = setTimeout(() => {
+      if(settled) return;
+      if(attempts < 2){ attempt(); return; }   // 超时自动重试一次
+      settled = true;
+      delete replyInFlight[character.id];
+      releaseClaim("replyClaims", claimKey);   // 放开 claim，等看门狗下一轮接管
+    }, RELIABILITY_CONFIG.replyTimeoutMs);
+    appendCharacterReply(character, () => {
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      pending.repliedAt = Date.now();
+      delete replyInFlight[character.id];
+      saveCharacterState();
+    });
+  };
+  attempt();
+  return true;
+}
+function resumePendingReplies(source){
+  let resumed = 0;
+  characterState.characters.forEach(c => {
+    if(requestCharacterReply(c, source)) resumed += 1;
+  });
+  return resumed;
+}
+/* 每小时后台检查（正式版放服务端 cron）：先补回复，再发主动消息。
+   原型页面关着跑不了，只能在页面存活时模拟这一拍；不要假装能真推送。 */
+function backgroundSweep(){
+  resumePendingReplies("hourly");
+  proactiveCheck("hourly");
+}
+
+/* ---------- 图片发送：先压缩再上传，失败写清原因，重试幂等 ---------- */
+const pendingImageFiles = new Map();  // clientId -> File（仅内存，刷新后需重选）
+function newClientId(){
+  return "c" + Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 10);
+}
+function imageFailReason(err){
+  return (err && err.reason) || (err && err.message) ||
+    "网络不稳定，图片没传上去，点红色感叹号重试";
+}
+async function decodeChatImage(file){
+  if(window.createImageBitmap){
+    try{ return await createImageBitmap(file); }catch(e){ /* 落到 <img> 解码 */ }
+  }
+  const url = URL.createObjectURL(file);
+  try{ return await loadImage(url); }
+  finally{ setTimeout(() => URL.revokeObjectURL(url), 4000); }
+}
+function canvasToBlob(canvas, type, quality){
+  return new Promise(resolve => canvas.toBlob(resolve, type, quality));
+}
+/* 尺寸 / 质量阶梯：逐档压到预算内为止。任何一档失败都继续下一档，
+   全部失败就明确报错——绝不回退成「原图直传」，那正是大图必失败的根源。 */
+async function compressChatImage(file){
+  const name = (file.name || "").toLowerCase();
+  if(/\.hei[cf]$/.test(name) || /image\/hei[cf]/.test(file.type || "")){
+    const err = new Error("heic");
+    err.reason = "这是 HEIC 格式，浏览器解不开。请在相册里把它转成 JPG 再发" +
+      "（分享 / 导出时选 JPG，或截图后发截图）";
+    throw err;
+  }
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  if(file.type && !allowed.includes(file.type)){
+    const err = new Error("format");
+    err.reason = "这个格式发不了（" + file.type + "），请换 JPG / PNG / WebP 图片";
+    throw err;
+  }
+  if(file.type === "image/gif"){
+    if(file.size > RELIABILITY_CONFIG.imageBudgetBytes){
+      const err = new Error("gif-too-big");
+      err.reason = "GIF 太大了（" + formatBytes(file.size) + "），为保留动图没有压缩，" +
+        "请换一张 " + formatBytes(RELIABILITY_CONFIG.imageBudgetBytes) + " 以内的";
+      throw err;
+    }
+    return readFileAsDataURL(file);
+  }
+  let img;
+  try{ img = await decodeChatImage(file); }
+  catch(e){
+    const err = new Error("decode");
+    err.reason = "这张图浏览器解不开，可能是 HEIC 或文件损坏，请转成 JPG 后再发";
+    throw err;
+  }
+  const ladder = [
+    { max: 1600, quality: .82 }, { max: 1280, quality: .78 },
+    { max: 1024, quality: .72 }, { max: 800, quality: .66 },
+    { max: 640, quality: .6 },
+  ];
+  const width = img.naturalWidth || img.width, height = img.naturalHeight || img.height;
+  for(const step of ladder){
+    const scale = Math.min(1, step.max / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";               // JPEG 无透明通道，先垫白底
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    let blob = await canvasToBlob(canvas, "image/jpeg", step.quality);
+    if(!blob) blob = await canvasToBlob(canvas, "image/png");
+    if(blob && blob.size <= RELIABILITY_CONFIG.imageBudgetBytes)
+      return readFileAsDataURL(blob);
+  }
+  const err = new Error("too-big");
+  err.reason = "这张图压缩后还是超过 " +
+    formatBytes(RELIABILITY_CONFIG.imageBudgetBytes) + "，请换一张小一点的";
+  throw err;
+}
+/* 上传：正式版把 dataUrl 换成 fetch 上传并带 Idempotency-Key: clientId，
+   服务端按 clientId 去重，同一 clientId 重试返回同一条消息、不重复上屏。
+   原型存 localStorage，保存失败（配额满）也要如实报原因。 */
+async function uploadChatImage(msg){
+  const character = activeCharacter();
+  const existing = character.messages.find(m =>
+    m.clientId === msg.clientId && m !== msg && !m.failed);
+  if(existing) return existing;
+  if(!saveCharacterState()){
+    const err = new Error("storage");
+    err.reason = "本地存储空间不足，图片没存下。删一些旧表情包 / 记录后再试";
+    throw err;
+  }
+  return msg;
+}
+async function deliverChatImage(msg, file){
+  try{
+    msg.image = await compressChatImage(file);
+    await uploadChatImage(msg);
+    delete msg.failed; delete msg.failReason; delete msg.status;
+    pendingImageFiles.delete(msg.clientId);
+    saveCharacterState(); renderMessages(); renderCharacterRows(); scrollBottom();
+    requestCharacterReply(activeCharacter(), "image");
+  }catch(err){
+    msg.failed = true;
+    msg.failReason = imageFailReason(err);
+    delete msg.status;
+    saveCharacterState(); renderMessages(); renderCharacterRows();
+  }
+}
+function sendChatImage(file){
+  if(!file) return;
+  const character = activeCharacter();
+  if(extraState.blocked && !isCreation()){
+    toast("你已拉黑对方（剧情演示），解除后才能发送"); return;
+  }
+  const clientId = newClientId();
+  pendingImageFiles.set(clientId, file);
+  const msg = { from: "me", kind: "image", image: "", ja: "[图片]", zh: "[图片]",
+    clientId, status: "sending", time: nowTime(), sentAt: Date.now() };
+  character.messages.push(msg);
+  renderMessages(); renderCharacterRows(); scrollBottom();
+  deliverChatImage(msg, file);
+}
+function failReasonHTML(m){
+  return m.failed && m.failReason
+    ? `<span class="fail-reason">${esc(m.failReason)}</span>` : "";
+}
+
+/* ---------- 加载性能：列表快照先出，真实数据后台刷新 ---------- */
+function saveListSnapshot(){
+  try{
+    const rows = characterState.characters.map(c => {
+      const list = isCreation() ? (c.creationMessages || []) : c.messages;
+      const last = list[list.length - 1];
+      return { id: c.id, jaName: c.jaName, initial: c.initial,
+        preview: characterPreview(c), time: (last && last.time) || "",
+        unread: c.unread || 0, active: c.id === characterState.activeId };
+    });
+    localStorage.setItem(LIST_SNAPSHOT_KEY, JSON.stringify(rows));
+  }catch(e){ /* 快照只是加速，存不下不影响功能 */ }
+}
+function restoreListSnapshot(){
+  const box = $("characterRows");
+  if(!box) return false;
+  try{
+    const rows = JSON.parse(localStorage.getItem(LIST_SNAPSHOT_KEY) || "null");
+    if(!Array.isArray(rows) || !rows.length) return false;
+    box.innerHTML = "";
+    rows.forEach(r => {
+      const row = document.createElement("button");
+      row.type = "button"; row.className = "row";
+      row.innerHTML = `<span class="avatar">${esc(r.initial || "")}</span>
+        <span class="main"><span class="name">${esc(r.jaName || "")}${
+          r.active ? '<span class="character-badge">当前</span>' : ""}</span>
+        <span class="preview">${esc(r.preview || "")}</span></span>
+        <span class="meta"><span class="time">${esc(r.time || "")}</span><br>${
+          r.unread ? `<span class="badge">${r.unread}</span>` : ""}</span>`;
+      row.onclick = () => openChat(r.id);
+      box.appendChild(row);
+    });
+    return true;
+  }catch(e){ return false; }
+}
+function hideBootSplash(){
+  const splash = $("bootSplash");
+  if(!splash) return;
+  splash.classList.add("done");
+  setTimeout(() => splash.remove(), 450);
+}
+/* 调度总入口：打开先补回复（3 秒后，不抢首帧）、20 秒后查主动；
+   回前台立刻补回复、10 秒后查主动；存活期间看门狗每分钟、主动每 10 分钟。 */
+let proactiveForegroundTimer = null;
+function startReliabilityLoops(){
+  setTimeout(() => resumePendingReplies("open"), 3000);
+  setTimeout(() => proactiveCheck("open"), RELIABILITY_CONFIG.proactiveOpenDelayMs);
+  setInterval(() => resumePendingReplies("watchdog"),
+    RELIABILITY_CONFIG.watchdogIntervalMs);
+  setInterval(() => proactiveCheck("interval"),
+    RELIABILITY_CONFIG.proactiveIntervalMs);
+  setInterval(backgroundSweep, 60 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if(document.visibilityState !== "visible") return;
+    resumePendingReplies("foreground");
+    clearTimeout(proactiveForegroundTimer);
+    proactiveForegroundTimer = setTimeout(() => proactiveCheck("foreground"),
+      RELIABILITY_CONFIG.proactiveForegroundDelayMs);
+  });
+}
+
 /* ================= 初始化 ================= */
+/* 先秒出上次的聊天列表快照，真实数据随后覆盖；启动画面在首帧后淡出。 */
+restoreListSnapshot();
+$("chatPhotoFile").addEventListener("change", e=>{
+  const file=e.target.files && e.target.files[0];
+  e.target.value="";
+  if(file) sendChatImage(file);
+});
 initTheme();
 $("calDate").value = calSelected;
 renderCalendar();
@@ -3922,6 +4466,8 @@ renderCharacterSurfaces();
 renderRealismSettings();
 renderDream();
 renderModeSurfaces();
+requestAnimationFrame(hideBootSplash);
+startReliabilityLoops();
 </script>
 </body>
 </html>
