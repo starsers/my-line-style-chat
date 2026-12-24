@@ -3025,10 +3025,12 @@ function wrapCanvasText(ctx, text, maxWidth){
    变白气泡一行字，就是这么翻车的。截图 / 长图 / 动画共用 drawExportScene。
    动画：手机录屏竖屏 9:19.5（720×1560），不要手机状态栏，画面从聊天
    标题栏开始，标题栏与输入栏固定；顶部锚定，第一条在标题栏下方靠上，
-   后续逐条往下排、原地弹跳出现（约 270ms 缩放 overshoot 回稳，不从
-   底部滑入），未填满一屏时下方留白，填满后列表才平滑上滚。
-   对方回复前「正在输入」三点在已有消息下方弹跳；自己的消息先在输入栏
-   打字再发送；已读标记随对方开始输入出现。时间轴是确定性的：
+   后续逐条往下排、原地弹跳出现（约 330ms 缩放、轻 overshoot 柔和回稳，
+   不从底部滑入），未填满一屏时下方留白，填满后列表才平滑上滚。
+   不做任何打字动画：输入栏全程空白静态（无光标），对方也没有「正在
+   输入」三点，消息到点直接弹出，像手机录屏里直接发出去那样；已读
+   标记随对方消息弹出出现。节奏放慢：第一条约 0.8 秒后弹出，间隔按
+   内容约 1.2–2.4 秒，最后一条停留约 1.2 秒。时间轴是确定性的：
    任意时刻 t 的画面只由 t 决定，预览拖进度与导出成片一致。
    生成视频用 MediaRecorder 实时录制（按播放时长等，别中途切走）：
    优先 MP4，不支持时 WebM（修时长元数据保证可拖进度），
@@ -3220,7 +3222,7 @@ function expDrawItem(ctx,it,topY,popScale,readShown,images,th,character){
     ctx.fillText(m.reaction,me?x+it.w-44:x+8,y+bodyH+2); }
   ctx.restore();
 }
-/* 画一帧：state={shown,popIndex,popScale,typing,inputText,readUpTo,scrollY} */
+/* 画一帧：state={shown,popIndex,popScale,readUpTo,scrollY}（无打字动画） */
 function drawExportScene(ctx,messages,layout,state,images,opts){
   const th=exportTheme(), character=activeCharacter();
   const H=opts.height, showInput=opts.showInput!==false;
@@ -3247,20 +3249,6 @@ function drawExportScene(ctx,messages,layout,state,images,opts){
     const pop=i===state.popIndex?state.popScale:1;
     expDrawItem(ctx,it,topY,pop,i<state.readUpTo,images,th,character);
   });
-  if(state.typing){
-    const next=layout.items[state.shown];
-    const ty=topY+(next?next.y:layout.contentH);
-    expDrawAvatar(ctx,EXP_PAD,ty,76,character,images,th);
-    ctx.fillStyle="#fff"; expRoundRect(ctx,EXP_PAD+92,ty,150,84,34); ctx.fill();
-    for(let d=0;d<3;d++){
-      const ph=(state.typingPhase+d/3)%1;
-      const dy=Math.sin(ph*Math.PI*2)*7;
-      ctx.globalAlpha=.35+.65*Math.abs(Math.sin(ph*Math.PI));
-      ctx.fillStyle=th.deep; ctx.beginPath();
-      ctx.arc(EXP_PAD+92+42+d*36,ty+42+dy,10,0,Math.PI*2); ctx.fill();
-    }
-    ctx.globalAlpha=1;
-  }
   ctx.restore();
   /* 标题栏固定（无手机状态栏） */
   ctx.fillStyle=th.theme; ctx.fillRect(0,0,EXP_W,EXP_HEADER);
@@ -3279,10 +3267,7 @@ function drawExportScene(ctx,messages,layout,state,images,opts){
     ctx.fillStyle=th.deep; ctx.font=`44px ${EXP_FONT}`; ctx.textAlign="center";
     ctx.fillText("＋",56,iy+74); ctx.textAlign="left";
     ctx.fillStyle=th.soft; expRoundRect(ctx,108,iy+22,EXP_W-108-150,72,36); ctx.fill();
-    if(state.inputText){
-      ctx.fillStyle="#333"; ctx.font=`30px ${EXP_FONT}`;
-      ctx.fillText(state.inputText,140,iy+69,EXP_W-108-150-56);
-    }
+    /* 输入栏全程空白静态：不打字、无光标，消息直接弹出 */
     ctx.font=`38px ${EXP_FONT}`; ctx.fillText("☺",EXP_W-138,iy+72);
     ctx.fillStyle=th.deep; expRoundRect(ctx,EXP_W-92,iy+24,72,68,34); ctx.fill();
     ctx.fillStyle="#fff"; ctx.font=`bold 27px ${EXP_FONT}`; ctx.textAlign="center";
@@ -3293,8 +3278,22 @@ function downloadCanvas(canvas, name){
   const a=document.createElement("a");
   a.href=canvas.toDataURL("image/png"); a.download=name; a.click();
 }
-/* 时间轴：每条消息一个弹出时刻，间隔约 1 秒；
-   对方弹出前 0.75 秒「正在输入」，自己弹出前在输入栏打字。 */
+/* 时间轴：不做打字动画，消息到点直接弹出。节奏放慢，像手机录屏：
+   第一条约 0.8 秒后弹出；间隔按上一条内容约 1.2–2.4 秒
+   （短句约 1.3、中等约 1.6、长文本/图片/赠送卡约 2.0–2.4，
+   同人连发约 1.2、换人回复约 1.7）；最后一条停留约 1.2 秒。 */
+function animGapAfter(prev,cur){
+  const len=String(prev.zh||prev.ja||"").length;
+  let base;
+  if(prev.kind==="virtual_purchase"||prev.image||prev.kind==="share") base=2.2;
+  else if(prev.sticker||prev.emoji) base=1.6;
+  else if(len<=8) base=1.3;
+  else if(len<=24) base=1.6;
+  else if(len<=60) base=2.0;
+  else base=2.4;
+  if(prev.from===cur.from) return Math.max(1.2,base-0.4);  /* 连发稍快 */
+  return Math.max(1.7,base);                              /* 换人稍慢 */
+}
 function buildAnimTimeline(messages, layout){
   const viewH=EXP_H-EXP_HEADER-EXP_INPUT;
   const scrollFor=shown=>{
@@ -3303,45 +3302,30 @@ function buildAnimTimeline(messages, layout){
       : layout.dateH;
     return Math.max(0,end+24-(viewH-24));
   };
+  let popAt=0.8;
   const events=messages.map((m,i)=>{
-    const popAt=0.5+i*1.0;
-    const isText=!m.kind&&!m.sticker&&!m.emoji;
-    const typingDur=m.from==="me"
-      ? (isText?Math.min(0.85,0.35+String(m.zh||m.ja||"").length*0.035):0)
-      : (m.kind==="sys"||m.kind==="unread"?0:0.75);
-    return {m,i,popAt,typingStart:popAt-typingDur,typingDur,
-      scrollBefore:scrollFor(i),scrollAfter:scrollFor(i+1)};
+    if(i>0) popAt+=animGapAfter(messages[i-1],m);
+    return {m,i,popAt,scrollBefore:scrollFor(i),scrollAfter:scrollFor(i+1)};
   });
-  return {events,duration:(events.length?events[events.length-1].popAt:0)+1.1};
+  return {events,duration:(events.length?events[events.length-1].popAt:0)+1.2};
 }
 function animStateAt(timeline,t){
   const evs=timeline.events;
-  let shown=0,popIndex=-1,popScale=1,typing=false,typingPhase=0,
-      inputText="",readUpTo=-1,scrollY=0;
+  let shown=0,popIndex=-1,popScale=1,readUpTo=-1,scrollY=0;
   evs.forEach(ev=>{
     if(t>=ev.popAt){
       shown=ev.i+1;
-      const p=(t-ev.popAt)/0.27;
+      const p=(t-ev.popAt)/0.33;
       if(p<1){ popIndex=ev.i;
-        /* 270ms 弹跳：快速放大、轻微 overshoot、回稳 */
-        popScale=p<0.6 ? 0.6+0.48*(p/0.6) : 1.08-0.08*((p-0.6)/0.4);
+        /* 330ms 弹跳：放大、轻 overshoot、柔和回稳 */
+        popScale=p<0.65 ? 0.72+0.32*(p/0.65) : 1.04-0.04*((p-0.65)/0.35);
       }
       scrollY=ev.scrollBefore+(ev.scrollAfter-ev.scrollBefore)*
-        Math.min(1,Math.max(0,(t-ev.popAt)/0.45));
-    }else if(ev.typingDur>0 && t>=ev.typingStart){
-      if(ev.m.from==="me"){
-        const full=String(ev.m.zh||ev.m.ja||"");
-        const n=Math.floor(full.length*(t-ev.typingStart)/ev.typingDur);
-        inputText=full.slice(0,Math.max(0,n));
-      }else{
-        typing=true; typingPhase=((t-ev.typingStart)%0.9)/0.9;
-        readUpTo=Math.max(readUpTo,ev.i);
-      }
-      scrollY=ev.scrollBefore;
+        Math.min(1,Math.max(0,(t-ev.popAt)/0.5));
+      if(ev.m.from!=="me") readUpTo=Math.max(readUpTo,ev.i);
     }
-    if(ev.m.from!=="me" && t>=ev.popAt) readUpTo=Math.max(readUpTo,ev.i);
   });
-  return {shown,popIndex,popScale,typing,typingPhase,inputText,readUpTo,scrollY};
+  return {shown,popIndex,popScale,readUpTo,scrollY};
 }
 let animPlayer=null;
 function fmtAnimTime(s){
@@ -3546,8 +3530,7 @@ async function exportChatImage(longImage){
     canvas.width=EXP_W;
     canvas.height=EXP_HEADER+24+layout.contentH+40;
     drawExportScene(canvas.getContext("2d"),msgs,layout,
-      {shown:msgs.length,popIndex:-1,popScale:1,typing:false,typingPhase:0,
-       inputText:"",readUpTo:msgs.length,scrollY:0},
+      {shown:msgs.length,popIndex:-1,popScale:1,readUpTo:msgs.length,scrollY:0},
       images,{height:canvas.height,showInput:false});
   }else{
     canvas.width=EXP_W; canvas.height=EXP_H;
