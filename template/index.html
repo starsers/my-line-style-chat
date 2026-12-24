@@ -3033,7 +3033,8 @@ function wrapCanvasText(ctx, text, maxWidth){
    内容约 1.2–2.4 秒，最后一条停留约 1.2 秒。时间轴是确定性的：
    任意时刻 t 的画面只由 t 决定，预览拖进度与导出成片一致。
    生成视频用 MediaRecorder 实时录制（按播放时长等，别中途切走）：
-   优先 MP4，不支持时 WebM（修时长元数据保证可拖进度），
+   优先 MP4，不支持时 WebM；两种格式录完都要修时长元数据
+   （分片 MP4 文件头时长常为 0 或只有首个分片，相册会显示错），
    再不行只给预览并如实说明，不给假文件。正式版可服务端逐帧渲染。 */
 const EXP_W=720, EXP_H=1560, EXP_HEADER=148, EXP_INPUT=132, EXP_PAD=36;
 function exportTheme(){
@@ -3480,6 +3481,152 @@ async function fixWebmDuration(blob,durationMs){
   const fixed=fixWebmDurationBytes(bytes,durationMs);
   return fixed===bytes?blob:new Blob([fixed],{type:"video/webm"});
 }
+/* MP4 时长元数据修复：MediaRecorder 产出的是分片 MP4（fMP4），
+   moov 里的 mvhd/tkhd/mdhd 时长常为 0 或只有首个分片，帧数据
+   却是完整的。相册只读文件头，会把 41 秒的视频显示成约 3 秒，
+   拖进度 / 分享 / 剪辑识别都会异常。录完按帧时间戳实际跨度
+   （tfdt + trun 样本时长，或 stts 总和）与动画时间轴总时长
+   取可信的较大者，重写 mvhd/tkhd/mdhd/mehd 的 duration
+   （按各自 timescale 换算，兼容 version 0/1 头）。
+   纯字节函数，可单测；解析失败 / 截断输入原样返回，不产坏文件。 */
+function fixMp4DurationBytes(bytes,durationMs){
+  try{
+    if(!bytes || bytes.length<16 || !(durationMs>0)) return bytes;
+    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const u32=p=>dv.getUint32(p), u64=p=>Number(dv.getBigUint64(p));
+    const typeAt=p=>String.fromCharCode(bytes[p],bytes[p+1],bytes[p+2],bytes[p+3]);
+    function boxes(start,end){
+      const list=[]; let p=start;
+      while(p+8<=end){
+        let size=u32(p), header=8;
+        if(size===1){ size=u64(p+8); header=16; }
+        else if(size===0) size=end-p;
+        if(size<header || p+size>end) throw new Error("box");
+        list.push({type:typeAt(p+4),body:p+header,end:p+size});
+        p+=size;
+      }
+      if(p!==end) throw new Error("box-tail");
+      return list;
+    }
+    /* version 0/1 头里 timescale 与 duration 的位置（mvhd/mdhd 同构） */
+    function headerScaleDur(box){
+      const ver=bytes[box.body];
+      if(ver!==0 && ver!==1) throw new Error("ver");
+      const scalePos=box.body+4+(ver===1?16:8);
+      return {scale:u32(scalePos),durPos:scalePos+4,durLen:ver===1?8:4};
+    }
+    const top=boxes(0,bytes.length);
+    const moov=top.find(b=>b.type==="moov");
+    if(!moov) return bytes;
+    const patches=[];                 /* {pos,len,scale}，scale="movie" 待 mvhd 定 */
+    let movieScale=0, spanSec=0;
+    const trackScale=new Map(), trexDefault=new Map();
+    for(const child of boxes(moov.body,moov.end)){
+      if(child.type==="mvhd"){
+        const h=headerScaleDur(child);
+        if(!h.scale) return bytes;
+        movieScale=h.scale;
+        patches.push({pos:h.durPos,len:h.durLen,scale:"movie"});
+      }else if(child.type==="trak"){
+        let trackId=0, mdScale=0, sttsUnits=0;
+        for(const tc of boxes(child.body,child.end)){
+          if(tc.type==="tkhd"){
+            const ver=bytes[tc.body];
+            if(ver!==0 && ver!==1) throw new Error("ver");
+            const idPos=tc.body+4+(ver===1?16:8);
+            trackId=u32(idPos);
+            patches.push({pos:idPos+8,len:ver===1?8:4,scale:"movie"});
+          }else if(tc.type==="mdia"){
+            for(const mc of boxes(tc.body,tc.end)){
+              if(mc.type==="mdhd"){
+                const h=headerScaleDur(mc);
+                if(!h.scale) return bytes;
+                mdScale=h.scale;
+                patches.push({pos:h.durPos,len:h.durLen,scale:h.scale});
+              }else if(mc.type==="minf"){
+                for(const fc of boxes(mc.body,mc.end)){
+                  if(fc.type!=="stbl") continue;
+                  for(const sc of boxes(fc.body,fc.end)){
+                    if(sc.type!=="stts") continue;
+                    const count=u32(sc.body+4);
+                    let q=sc.body+8;
+                    for(let i=0;i<count;i++){ sttsUnits+=u32(q)*u32(q+4); q+=8; }
+                    if(q>sc.end) throw new Error("stts");
+                  }
+                }
+              }
+            }
+          }
+        }
+        if(trackId && mdScale) trackScale.set(trackId,mdScale);
+        if(mdScale && sttsUnits) spanSec=Math.max(spanSec,sttsUnits/mdScale);
+      }else if(child.type==="mvex"){
+        for(const xc of boxes(child.body,child.end)){
+          if(xc.type==="mehd"){
+            const ver=bytes[xc.body];
+            if(ver!==0 && ver!==1) throw new Error("ver");
+            patches.push({pos:xc.body+4,len:ver===1?8:4,scale:"movie"});
+          }else if(xc.type==="trex"){
+            trexDefault.set(u32(xc.body+4),u32(xc.body+12));
+          }
+        }
+      }
+    }
+    if(!movieScale || !patches.length) return bytes;
+    /* 分片帧时间戳跨度：tfdt 基准 + trun 样本时长之和 */
+    for(const moof of top.filter(b=>b.type==="moof")){
+      for(const traf of boxes(moof.body,moof.end)){
+        if(traf.type!=="traf") continue;
+        let trackId=0, defaultDur=0, base=0, units=0;
+        for(const fb of boxes(traf.body,traf.end)){
+          if(fb.type==="tfhd"){
+            const flags=u32(fb.body)&0xffffff;
+            trackId=u32(fb.body+4);
+            let q=fb.body+8;
+            if(flags&0x000001) q+=8;            /* base-data-offset */
+            if(flags&0x000002) q+=4;            /* sample-description-index */
+            if(flags&0x000008){ defaultDur=u32(q); q+=4; }
+            if(!defaultDur) defaultDur=trexDefault.get(trackId)||0;
+          }else if(fb.type==="tfdt"){
+            base=bytes[fb.body]===1?u64(fb.body+4):u32(fb.body+4);
+          }else if(fb.type==="trun"){
+            const flags=u32(fb.body)&0xffffff, count=u32(fb.body+4);
+            let q=fb.body+8;
+            if(flags&0x000001) q+=4;            /* data-offset */
+            if(flags&0x000004) q+=4;            /* first-sample-flags */
+            const stride=(flags&0x100?4:0)+(flags&0x200?4:0)+
+                         (flags&0x400?4:0)+(flags&0x800?4:0);
+            if(q+count*stride>fb.end) throw new Error("trun");
+            if(flags&0x100){
+              for(let i=0;i<count;i++) units+=u32(q+i*stride);
+            }else units+=count*defaultDur;
+          }
+        }
+        const scale=trackScale.get(trackId);
+        if(scale && base+units>0)
+          spanSec=Math.max(spanSec,(base+units)/scale);
+      }
+    }
+    let durationSec=durationMs/1000;
+    /* 帧跨度比时间轴长一点（录制尾巴）就以帧为准；
+       差得离谱说明时间戳不可信，仍用时间轴总时长 */
+    if(spanSec>durationSec && spanSec<durationSec*2+5) durationSec=spanSec;
+    const out=new Uint8Array(bytes);
+    const odv=new DataView(out.buffer,out.byteOffset,out.byteLength);
+    for(const patch of patches){
+      const scale=patch.scale==="movie"?movieScale:patch.scale;
+      const val=Math.round(durationSec*scale);
+      if(patch.len===8) odv.setBigUint64(patch.pos,BigInt(val));
+      else odv.setUint32(patch.pos,Math.min(val,0xffffffff));
+    }
+    return out;
+  }catch(e){ return bytes; }
+}
+async function fixMp4Duration(blob,durationMs){
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const fixed=fixMp4DurationBytes(bytes,durationMs);
+  return fixed===bytes?blob:new Blob([fixed],{type:"video/mp4"});
+}
 async function exportChatAnimation(){
   const p=await prepareAnimPlayer();
   if(!p) return;
@@ -3500,17 +3647,20 @@ async function exportChatAnimation(){
   try{ recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }
   catch(e){ $("animStatus").textContent="录制启动失败，只能预览动画。"; playChatAnimation(); return; }
   const chunks=[]; recorder.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
-  const startedAt=Date.now();
   recorder.onstop=async()=>{
     p.recording=false;
     let blob=new Blob(chunks,{type:isMp4?"video/mp4":"video/webm"});
-    if(!isMp4) blob=await fixWebmDuration(blob,Date.now()-startedAt);
+    /* 两种格式都要修文件头时长：分片 MP4 的 mvhd 等常为 0 或
+       只有首个分片，WebM 常缺 Duration；不修相册显示错时长 */
+    const durMs=p.timeline.duration*1000;
+    blob=isMp4?await fixMp4Duration(blob,durMs)
+              :await fixWebmDuration(blob,durMs);
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
     a.download="chat-animation."+(isMp4?"mp4":"webm"); a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     $("animStatus").textContent=isMp4
-      ? "聊天动画已生成 MP4（720×1560，可拖进度）。"
+      ? "聊天动画已生成 MP4（720×1560，时长已校准，可拖进度）。"
       : "当前浏览器不支持 MP4，已生成 WebM（720×1560，时长元数据已修复，可拖进度）。";
   };
   p.recording=true; p.t=0; p.playing=true; p.lastTs=0;
