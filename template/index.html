@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LINE 风格聊天模板</title>
+<title>白栖澪 · 海边茶屋聊天</title>
 <style>
   /* 主题色：改 --theme 一处，深浅色阶由 JS 自动推导（见 applyTheme）。
      玩家也可以在「设置」里选预设色或导入自己的色号，选择会存 localStorage。 */
   :root{
-    --theme:#f7a8c4;            /* 主色（默认樱粉） */
-    --theme-dark:#ef7fa8;       /* 主色加深：通话渐变等 */
-    --theme-deep:#e75d92;       /* 主色再加深：按钮、角标、选中态 */
-    --theme-light:#fbd3e2;      /* 主色变浅：通话渐变顶部 */
-    --theme-soft:#fdeef4;       /* 极浅：搜索框、输入框、菜单图标底 */
-    --theme-bubble:#ffd3e2;     /* 自己发的气泡 */
-    --theme-bg:#fdf3f7;         /* 聊天背景底色 */
-    --theme-line:#f3dbe4;       /* 分隔线 */
-    --theme-muted:#c98aa3;      /* 主题色系的次要文字 */
+    --theme:#6fa8bc;            /* 主色（默认海盐蓝） */
+    --theme-dark:#4f8da3;       /* 主色加深：通话渐变等 */
+    --theme-deep:#2f6f86;       /* 主色再加深：按钮、角标、选中态 */
+    --theme-light:#cfe5ec;      /* 主色变浅：通话渐变顶部 */
+    --theme-soft:#eef6f3;       /* 极浅：搜索框、输入框、菜单图标底 */
+    --theme-bubble:#cfe8ef;     /* 自己发的气泡 */
+    --theme-bg:#fbf7ec;         /* 聊天背景底色 */
+    --theme-line:#d8e6e2;       /* 分隔线 */
+    --theme-muted:#6d8b91;      /* 主题色系的次要文字 */
     --on-theme:#fff;            /* 主色之上的文字（深色主题自动切白、浅色切深） */
-    --ink:#333; --muted:#9a8a91;
+    --ink:#2d3a3d; --muted:#7d8b8d;
     --green:#06c755;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -654,12 +654,22 @@
   .lock-controls label{font-size:13px;display:flex;flex-direction:column;gap:5px}
   .lock-controls select,.lock-controls input[type=text]{border:1px solid var(--theme-line);border-radius:10px;padding:8px;font-size:14px;background:#fff}
   .notif-editor{border:1px solid var(--theme-line);border-radius:14px;padding:11px 12px;margin:0 0 9px;background:#fff}
+  .voice-play{border:0;background:var(--theme-soft);color:var(--theme-deep);width:28px;height:28px;border-radius:50%;cursor:pointer;flex:none;font-size:13px}
+  .settings-card{border:1px solid var(--theme-line);border-radius:16px;padding:14px;margin:0 0 18px;background:#fff}
+  .settings-card h3{margin:0 0 8px;font-size:16px}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .settings-grid label,.settings-stack label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+  .settings-grid input,.settings-grid select,.settings-stack input,.settings-stack select,.settings-stack textarea{border:1px solid var(--theme-line);border-radius:10px;padding:9px;font-size:14px;background:#fff;color:var(--ink);width:100%}
+  .settings-stack{display:flex;flex-direction:column;gap:10px}
+  .warn-box{background:#fff7e6;border:1px solid #f0d48a;color:#6b5410;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}
+  .moment-head{display:flex;align-items:center;gap:9px}
+  @media (max-width:420px){.settings-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="boot-splash" id="bootSplash" aria-hidden="true">
-    <div class="boot-logo">LINE</div>
+    <div class="boot-logo">海边茶屋</div>
     <div class="boot-dots"><i></i><i></i><i></i></div>
   </div>
   <button type="button" class="proactive-notice" id="proactiveNotice" hidden></button>
@@ -676,7 +686,7 @@
       <button class="icon-btn" aria-label="共同日历" onclick="openCalendar()">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><text class="cal-num" id="calIconNum" x="12" y="18.5" text-anchor="middle">31</text></svg>
       </button>
-      <button class="icon-btn" aria-label="群聊" onclick="openGroup()">
+      <button class="icon-btn" aria-label="群聊" onclick="openExampleGroup()">
         <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M12 8v8M8 12h8"/></svg>
       </button>
       <button class="icon-btn" aria-label="更多" onclick="toast('原型演示：更多')">
@@ -706,7 +716,7 @@
   <section class="view" id="chatView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
-      <div class="chat-title"><span class="ja"><span id="chatJaName">ヒカリ</span><span class="mode-badge" id="modeBadge">梦向沉浸</span></span><span class="zh" id="chatZhName">小光</span></div>
+      <div class="chat-title"><span class="ja"><span id="chatJaName">白栖澪</span><span class="mode-badge" id="modeBadge">日常聊天</span></span><span class="zh" id="chatZhName">しらす みお · 海边茶屋</span></div>
       <div class="spacer"></div>
       <button class="icon-btn" aria-label="语音通话" onclick="startCall()">
         <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
@@ -742,7 +752,7 @@
   <section class="view" id="groupView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
-      <div class="chat-title"><span class="ja" id="groupTitle">みんなの部屋</span><span class="zh" id="groupMembersLine">群聊</span></div>
+      <div class="chat-title"><span class="ja" id="groupTitle">茶屋小房间</span><span class="zh" id="groupMembersLine">群聊</span></div>
       <div class="spacer"></div>
       <button class="icon-btn" aria-label="群设置与备注切换" onclick="toggleGroupPanel()" style="font-size:20px">⚙</button>
     </header>
@@ -754,19 +764,19 @@
       <p class="sub">成员增减（至少保留一位角色）：</p>
       <div id="groupMemberChecks"></div>
       <h3>备注 / 头像 / 昵称切换</h3>
-      <p class="sub">随时改对方对「我」的备注、我的昵称与头像、角色昵称，或一键换情侣头像。改动会在群聊和当前单聊里留一行自然的系统小字。吃醋改备注、换情侣头像都靠这里。</p>
+      <p class="sub">随时改对方对「我」的备注、我的昵称与头像、角色昵称，或换成套头像。改动会在群聊和当前单聊里留一行系统小字。</p>
       <div class="inline"><select id="remarkCharSelect" aria-label="选择角色"></select>
-        <input type="text" id="remarkInput" placeholder="他给我的备注，如：大切な人" autocomplete="off">
+        <input type="text" id="remarkInput" placeholder="她给我的备注，如：常客" autocomplete="off">
         <button class="send-btn" onclick="saveRemark()">改备注</button></div>
       <div class="inline"><input type="text" id="myNameInput" placeholder="我的昵称" autocomplete="off">
         <input type="text" id="myInitialInput" placeholder="我的头像字/emoji" maxlength="2" style="flex:0 0 110px" autocomplete="off">
         <button class="send-btn" onclick="saveMyIdentity()">换我的</button></div>
       <div class="inline"><input type="text" id="charNickInput" placeholder="所选角色的新昵称（中文名）" autocomplete="off">
         <button class="send-btn" onclick="saveCharNickname()">改他昵称</button></div>
-      <div class="inline"><select id="couplePairSelect" aria-label="情侣头像组合">
+      <div class="inline"><select id="couplePairSelect" aria-label="成套头像组合">
           <option value="0">🌙 + ⭐ 月亮星星</option><option value="1">🐱 + 🐾 猫猫爪印</option><option value="2">🌸 + 🍡 樱花团子</option>
         </select>
-        <button class="send-btn" onclick="applyCoupleAvatar()">换情侣头像</button></div>
+        <button class="send-btn" onclick="applyCoupleAvatar()">换成套头像</button></div>
       <div class="inline"><label style="font-size:13px;color:var(--muted)">历史消息显示
         <select id="historyModeSelect" onchange="saveHistoryMode()">
           <option value="current">跟随现在的名字/头像</option>
@@ -847,20 +857,20 @@
   <section class="view" id="watchView">
     <div class="watch-top">
       <button class="icon-btn back-btn" aria-label="关闭" onclick="show('chatView')">‹</button>
-      <span class="title">一緒に見る</span>
+      <span class="title">一起看</span>
     </div>
     <div class="watch-feed" id="watchFeed"></div>
   </section>
 
   <!-- ============ 语音通话 ============ -->
   <section class="view" id="callView">
-    <div class="call-avatar" id="callAvatar">光</div>
-    <div class="call-name" id="callName">ヒカリ</div>
+    <div class="call-avatar" id="callAvatar">澪</div>
+    <div class="call-name" id="callName">白栖澪</div>
     <div class="call-time" id="callTime">00:00</div>
     <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="call-sub" id="callSub" title="点按切换">
-      <div class="ja" id="callGreetingJa">聞こえる？ 今日はゆっくり話そう</div>
-      <div class="zh" id="callGreetingZh">能听见吗？今天慢慢聊吧</div>
+      <div class="ja" id="callGreetingJa">喂，听得见吗？茶刚泡好，慢慢聊。</div>
+      <div class="zh" id="callGreetingZh">しらす みお · 海边茶屋店主</div>
     </div>
     <div class="call-btns">
       <button class="call-btn" aria-label="静音" onclick="toast('原型演示：静音')">🎙</button>
@@ -877,27 +887,108 @@
       <div class="chat-title"><span class="ja">設定</span><span class="zh">设置</span></div>
     </header>
     <div class="theme-body">
-      <h2>多角色</h2>
-      <p class="sub">同一账号可以管理多个角色身份。每个角色有自己的聊天记录、性格和回复风格，切换后列表、单聊、通话和一起刷视频都会跟着换。</p>
+      <h2>示例角色</h2>
+      <p class="sub">本分支默认只有原创示例角色白栖澪。底层仍保留多角色配置：朋友可以编辑她，或新增自己的角色；每个角色的聊天记录、性格和回复风格分开保存。</p>
       <div class="current-line" style="margin:0 0 12px">
-        <span class="avatar sm" id="settingsCharacterAvatar">光</span>
-        <span>当前角色 <b id="settingsCharacterName">ヒカリ / 小光</b></span>
+        <span class="avatar sm" id="settingsCharacterAvatar">澪</span>
+        <span>当前角色 <b id="settingsCharacterName">白栖澪</b></span>
       </div>
+      <div class="theme-actions" style="margin:0 0 12px">
+        <button class="send-btn" onclick="openCharacterManager()">编辑 / 替换角色</button>
+      </div>
+      <div class="theme-actions" style="margin:0 0 18px">
+        <button class="ghost-btn" onclick="restoreExampleCharacter()">一键恢复示例角色白栖澪</button>
+      </div>
+
+      <h2>玩家设置</h2>
+      <div class="settings-card">
+        <p class="sub">昵称不填时角色称呼你「客人」；填了以后会直呼其名。头像和昵称只存在这台设备的浏览器里，不上传服务器。</p>
+        <div class="avatar-picker" style="margin-bottom:12px">
+          <span class="avatar" id="playerAvatarPreview">客</span>
+          <span class="avatar-picker-actions">
+            <button class="ghost-btn" type="button" onclick="$('playerAvatarFile').click()">上传玩家头像</button>
+            <button class="ghost-btn" type="button" onclick="clearPlayerAvatar()">清除头像</button>
+          </span>
+          <input type="file" id="playerAvatarFile" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+        </div>
+        <div class="custom-row">
+          <input type="text" id="playerNickname" placeholder="你的昵称（可不填）" autocomplete="off" aria-label="玩家昵称">
+          <button class="send-btn" onclick="savePlayerNickname()">保存昵称</button>
+        </div>
+      </div>
+
+      <h2>声音导入（自己弄）</h2>
+      <div class="settings-card">
+        <p class="sub">两种模式二选一。系统语音不用 Key；自备语音服务需要你自己的 API 地址、Key 和音色/模型 ID。所有设置只存本机浏览器，绝不写进仓库代码。</p>
+        <div class="settings-stack">
+          <label class="set-check"><input type="checkbox" id="voiceEnabled" onchange="saveVoiceSettings()"> 开启语音播放</label>
+          <label class="set-check"><input type="checkbox" id="voiceAutoPlay" onchange="saveVoiceSettings()"> 角色新消息自动播放（默认关）</label>
+          <label>声音模式
+            <select id="voiceMode" onchange="saveVoiceSettings();renderVoiceSettings()">
+              <option value="system">模式一：浏览器系统语音</option>
+              <option value="custom">模式二：自备语音服务 API</option>
+            </select>
+          </label>
+          <div id="systemVoiceBox" class="settings-stack">
+            <label>系统音色<select id="systemVoice"></select></label>
+            <div class="settings-grid">
+              <label>语速 <span id="voiceRateText">1.0</span><input type="range" id="voiceRate" min="0.6" max="1.4" step="0.05" value="1"></label>
+              <label>音调 <span id="voicePitchText">1.0</span><input type="range" id="voicePitch" min="0.6" max="1.4" step="0.05" value="1"></label>
+            </div>
+            <button class="send-btn" type="button" onclick="testVoice()">试听系统语音</button>
+          </div>
+          <div id="customVoiceBox" class="settings-stack" hidden>
+            <label>服务商预设
+              <select id="voiceProvider" onchange="applyVoiceProviderPreset()">
+                <option value="fish">Fish Audio</option>
+                <option value="openai">OpenAI 兼容 TTS</option>
+                <option value="custom">自定义 JSON 接口</option>
+              </select>
+            </label>
+            <label>API 地址<input type="url" id="voiceApiUrl" placeholder="https://api.fish.audio/v1/tts" autocomplete="off"></label>
+            <label>API Key（只存本机）<input type="password" id="voiceApiKey" placeholder="只存在你自己的浏览器里" autocomplete="off"></label>
+            <label>音色 / 模型 ID<input type="text" id="voiceModelId" placeholder="在服务商处创建音色后填 ID" autocomplete="off"></label>
+            <div class="warn-box">⚠️ 安全警告：静态页面在前端填 Key，只适合本地自用。公开部署时，任何打开页面的人都可能查看并盗用这个 Key。正式上线请走你自己的后端代理，由后端保管 Key，前端只请求你的后端。</div>
+            <button class="send-btn" type="button" onclick="testVoice()">试听合成一句</button>
+          </div>
+          <p class="sub" id="voiceStatus">角色消息旁的 🔊 可以点按朗读。</p>
+          <label>参考音频（本地预览，不上传）
+            <input type="file" id="referenceAudioFile" accept="audio/*">
+          </label>
+          <audio id="referenceAudioPreview" controls style="width:100%" hidden></audio>
+          <p class="sub" id="referenceAudioInfo">流程：先在这里选一段本人声音或已获授权的声音试听确认；再去语音服务商处按其规则创建音色模型；最后把音色 ID 填回上面。不要克隆真人声优或他人的声音。本原型不会把参考音频上传到任何服务器，刷新后需重新选择。</p>
+          <button class="ghost-btn" type="button" onclick="saveVoiceSettings(true)">保存声音设置</button>
+        </div>
+      </div>
+
+      <h2>配置备份</h2>
+      <div class="settings-card">
+        <p class="sub">导出 JSON 包含角色、玩家昵称/头像、主题和声音选项，但不包含 API Key，也不包含参考音频文件本体。导入时会校验字段。</p>
+        <div class="theme-actions">
+          <button class="send-btn" onclick="exportExampleConfig()">导出配置 JSON</button>
+          <button class="ghost-btn" onclick="$('configImportFile').click()">导入配置 JSON</button>
+          <input type="file" id="configImportFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="sub" id="configStatus"></p>
+      </div>
+
+      <h2>清空与重置</h2>
       <div class="theme-actions" style="margin:0 0 24px">
-        <button class="send-btn" onclick="openCharacterManager()">管理 / 切换角色</button>
+        <button class="ghost-btn" onclick="clearChatOnly()">只清聊天记录</button>
+        <button class="ghost-btn" onclick="resetAllExampleData()">全部重置（含设置与 Key）</button>
       </div>
       <h2>双模式</h2>
-      <p class="sub">梦向沉浸：角色自主陪伴，你只能以自己身份聊天，不能改角色台词。同人创作：你完全控制所有角色、消息和剧情，可代发任意角色、编辑删除气泡、导素材。两边记录分开存，创作内容不进沉浸模式的长期记忆。</p>
+      <p class="sub">日常聊天：角色按人设回复，你只能以自己身份聊天，不能改角色台词。创作模式：你完全控制角色、消息和剧情，可代发、编辑删除气泡、导素材。两边记录分开存。</p>
       <div class="theme-actions" style="margin:0 0 8px">
-        <button class="send-btn" id="modeImmersionBtn" onclick="setMode('immersion')">🌙 梦向沉浸模式</button>
-        <button class="ghost-btn" id="modeCreationBtn" onclick="setMode('creation')">✎ 同人创作模式</button>
+        <button class="send-btn" id="modeImmersionBtn" onclick="setMode('immersion')">🌙 日常聊天模式</button>
+        <button class="ghost-btn" id="modeCreationBtn" onclick="setMode('creation')">✎ 创作模式</button>
       </div>
       <p class="sub" id="modeStatus"></p>
       <div class="theme-actions" style="margin:0 0 24px">
         <button class="ghost-btn" onclick="openCompanion()">陪伴小屋</button>
         <button class="ghost-btn" onclick="openChatPlus()">聊天进阶</button>
         <button class="ghost-btn" onclick="openSocial()">角色社交圈</button>
-        <button class="ghost-btn" onclick="openGroup()">群聊与备注</button>
+        <button class="ghost-btn" onclick="openExampleGroup()">群聊与备注</button>
         <button class="ghost-btn" onclick="openLockSim()">锁屏通知模拟</button>
       </div>
       <h2>拟真人格</h2>
@@ -906,38 +997,38 @@
         <label>回复速度<select id="rsSpeed"><option value="slow">慢热</option><option value="natural">自然</option><option value="fast">秒回型</option></select></label>
         <label>当前活动<select id="rsActivity"><option value="free">休息中</option><option value="class">上课中</option><option value="work">工作中</option><option value="eat">吃饭中</option><option value="sleep">睡觉中</option></select></label>
         <label>当前情绪<select id="rsMood"><option value="calm">平静</option><option value="happy">开心</option><option value="shy">害羞</option><option value="upset">闹别扭</option><option value="tired">疲惫</option></select></label>
-        <label>日语语体<select id="rsRegister"><option value="tame">タメ口（随意）</option><option value="keigo">敬语（です・ます）</option><option value="mix">混用</option></select></label>
+        <label>说话距离<select id="rsRegister"><option value="tame">熟客朋友（自然）</option><option value="keigo">礼貌克制</option><option value="mix">随关系变化</option></select></label>
         <label>颜文字频率<select id="rsKaomoji"><option value="none">不用</option><option value="rare">偶尔</option><option value="often">经常</option></select></label>
         <label>标点习惯<select id="rsPunct"><option value="space">空格停顿、少句号</option><option value="normal">正常标点</option><option value="ellipsis">爱用省略号……</option></select></label>
         <label>语音语速<input type="range" id="rsVoiceRate" min="70" max="130" value="100"></label>
-        <label>口癖<input type="text" id="rsCatchphrase" placeholder="例如：まかせて" autocomplete="off"></label>
+        <label>口癖<input type="text" id="rsCatchphrase" placeholder="例如：茶凉了就不好喝了" autocomplete="off"></label>
       </div>
       <label class="set-check"><input type="checkbox" id="rsBurst"> 连续短消息（拆成几条气泡连发，不写小作文）</label>
       <label class="set-check"><input type="checkbox" id="rsReadSkip"> 已读不回演示（偶尔已读后隔一会儿才回）</label>
       <label class="set-check"><input type="checkbox" id="rsRecallResend"> 撤回再发送演示（害羞犹豫时撤回重发）</label>
       <div class="theme-actions" style="margin:8px 0 24px">
         <button class="send-btn" onclick="saveRealismSettings()">保存拟真设置</button>
-        <button class="ghost-btn" onclick="openDream()">梦向小屋</button>
-        <button class="ghost-btn" onclick="openTools()">同人导出 / OOC</button>
+        <button class="ghost-btn" onclick="openDream()">茶屋日常</button>
+        <button class="ghost-btn" onclick="openTools()">导出 / OOC 检查</button>
       </div>
       <h2>选一个喜欢的颜色</h2>
       <p class="sub">顶栏、底栏、气泡、按钮、通话页都会跟着变。选择会记在这台设备上，刷新不丢。</p>
       <div class="preset-grid" id="presetGrid"></div>
       <h2>导入自己的色号</h2>
-      <p class="sub">粘贴十六进制色号，比如 #FF7BAC 或 FF7BAC，也可以点右边色块用取色器挑。</p>
+      <p class="sub">粘贴十六进制色号，比如 #6FA8BC 或 6FA8BC，也可以点右边色块用取色器挑。</p>
       <div class="custom-row">
-        <input type="text" id="customHex" placeholder="#FF7BAC" autocomplete="off" spellcheck="false" aria-label="自定义色号">
-        <input type="color" id="customPicker" value="#f7a8c4" aria-label="取色器">
+        <input type="text" id="customHex" placeholder="#6FA8BC" autocomplete="off" spellcheck="false" aria-label="自定义色号">
+        <input type="color" id="customPicker" value="#6fa8bc" aria-label="取色器">
         <button class="send-btn" onclick="applyCustomHex()">应用</button>
       </div>
       <div class="theme-err" id="themeErr"></div>
       <div class="current-line">
         <span class="swatch"></span>
-        <span>当前色号 <b id="currentHex">#F7A8C4</b></span>
+        <span>当前色号 <b id="currentHex">#6FA8BC</b></span>
       </div>
       <div class="theme-actions">
         <button class="ghost-btn" onclick="copyCurrentHex()">复制当前色号</button>
-        <button class="ghost-btn" onclick="resetTheme()">恢复默认樱粉</button>
+        <button class="ghost-btn" onclick="resetTheme()">恢复海盐蓝</button>
       </div>
     </div>
   </section>
@@ -946,15 +1037,16 @@
   <section class="view" id="charactersView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('themeView')">‹</button>
-      <div class="chat-title"><span class="ja">キャラクター</span><span class="zh">多角色管理</span></div>
+      <div class="chat-title"><span class="ja">角色配置</span><span class="zh">示例角色 · 可替换</span></div>
       <div class="spacer"></div>
       <button class="icon-btn" aria-label="新增角色" onclick="startCharacterForm()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     </header>
     <div class="character-body">
       <h2>我的角色</h2>
-      <p class="sub">点「切换」换到这个角色；也可以直接在聊天列表点对应角色行进入。默认角色不能删除，删除其他角色会同时删掉它在本原型里的聊天记录。</p>
+      <p class="sub">点「编辑」就能换名字、头像、人设、说话习惯、关系、开场白和主题色，保存后聊天列表、气泡头像和动态立即生效，刷新保留。头像只存本机浏览器。也可以新增自己的角色。</p>
       <div id="characterList"></div>
       <button class="send-btn" style="width:100%;padding:12px" onclick="startCharacterForm()">＋ 新增角色</button>
+      <button class="ghost-btn" style="width:100%;padding:12px;margin-top:10px" onclick="restoreExampleCharacter()">一键恢复示例角色白栖澪</button>
 
       <div id="characterFormWrap" hidden>
         <h2 id="characterFormTitle" style="margin-top:24px">新增角色</h2>
@@ -968,16 +1060,22 @@
             </span>
             <input type="file" id="characterAvatarFile" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
           </div>
-          <label for="characterJaName">日文名</label>
-          <input type="text" id="characterJaName" placeholder="例如：ソラ" autocomplete="off">
-          <label for="characterZhName">中文名</label>
-          <input type="text" id="characterZhName" placeholder="例如：小空" autocomplete="off">
+          <label for="characterJaName">显示名</label>
+          <input type="text" id="characterJaName" placeholder="例如：白栖澪" autocomplete="off">
+          <label for="characterZhName">副标题 / 读音</label>
+          <input type="text" id="characterZhName" placeholder="例如：しらす みお" autocomplete="off">
           <label for="characterInitial">头像首字</label>
-          <input type="text" id="characterInitial" placeholder="不填就用中文名 / 日文名第一个字" maxlength="2" autocomplete="off">
+          <input type="text" id="characterInitial" placeholder="不填就用显示名第一个字" maxlength="2" autocomplete="off">
           <label for="characterRelation">与玩家关系</label>
-          <input type="text" id="characterRelation" placeholder="例如：一起长大的朋友" autocomplete="off">
-          <label for="characterPersonality">性格设定</label>
-          <textarea id="characterPersonality" placeholder="性格、说话方式、情绪反应、口头禅、边界……写得越具体，正式版接 AI 时越不容易出戏。"></textarea>
+          <input type="text" id="characterRelation" placeholder="例如：常来茶屋的熟客兼朋友" autocomplete="off">
+          <label for="characterPersonality">人设 / 性格</label>
+          <textarea id="characterPersonality" placeholder="身份、性格、喜好、弱点、情绪反应、边界……写得越具体，正式版接模型时越不容易出戏。"></textarea>
+          <label for="characterSpeakingStyle">说话习惯</label>
+          <textarea id="characterSpeakingStyle" placeholder="例如：短句、轻声细语、偶尔用海和茶作比喻，不客服腔。"></textarea>
+          <label for="characterGreeting">开场白</label>
+          <input type="text" id="characterGreeting" placeholder="例如：喂，听得见吗？茶刚泡好，慢慢聊。" autocomplete="off">
+          <label for="characterThemeColor">角色主题色</label>
+          <input type="color" id="characterThemeColor" value="#6fa8bc" aria-label="角色主题色">
           <div class="character-error" id="characterFormError"></div>
           <div class="theme-actions">
             <button class="send-btn" onclick="saveCharacterForm()">保存角色</button>
@@ -993,7 +1091,7 @@
   <section class="view" id="toolsView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('chatView')">‹</button>
-      <div class="chat-title"><span class="ja">同人ツール</span><span class="zh">同人素材导出 · OOC 检查</span></div>
+      <div class="chat-title"><span class="ja">导出工具</span><span class="zh">素材导出 · OOC 检查</span></div>
     </header>
     <div class="tool-body">
       <h2>导出聊天图</h2>
@@ -1026,7 +1124,7 @@
       <h2 id="oocTitle">OOC 检查</h2>
       <p class="sub">把一句台词贴进来，按当前角色的性格设定与语言习惯做规则化检查（原型演示）。正式版把角色卡 + 台词发给 AI 做语义判断，提示词见 docs/同人素材与OOC检查.md。</p>
       <div class="tool-card">
-        <textarea id="oocInput" placeholder="例如：……ちょっと待って、恥ずかしいってば"></textarea>
+        <textarea id="oocInput" placeholder="例如：茶温好了，慢慢说，不急。"></textarea>
         <div class="tool-row" style="margin-top:10px">
           <button class="send-btn" onclick="runOocCheck()">检查这句台词</button>
           <button class="ghost-btn" onclick="fillLastReplyForOoc()">用角色上一句试</button>
@@ -1040,24 +1138,28 @@
   <section class="view" id="dreamView">
     <header class="topbar">
       <button class="icon-btn back-btn" aria-label="返回" onclick="show('listView')">‹</button>
-      <div class="chat-title"><span class="ja">夢小屋</span><span class="zh">梦向小屋</span></div>
+      <div class="chat-title"><span class="ja">茶屋日常</span><span class="zh">日记 · 动态 · 约定</span></div>
       <div class="spacer"></div>
       <button class="icon-btn" aria-label="隐私锁" onclick="lockNow()" title="隐私锁">🔒</button>
     </header>
     <div class="tool-body" id="dreamBody">
       <h2>角色日记</h2>
-      <p class="sub">从角色视角记录两人的相处。原型是预置 + 手动添加，存 localStorage；正式版由 AI 按当天聊天自动写。</p>
+      <p class="sub">白栖澪的茶屋日记。原型是预置 + 手动添加，存 localStorage；正式版可由模型按当天聊天自动写。</p>
       <div id="diaryList"></div>
       <div class="tool-card">
         <textarea id="diaryInput" placeholder="以角色的口吻写一句今天的事……"></textarea>
         <div class="tool-row" style="margin-top:10px"><button class="send-btn" onclick="addDiaryEntry()">记进日记</button></div>
       </div>
 
-      <h2 id="momentsTitle">LINE 动态</h2>
-      <p class="sub">角色发布日常，其他角色可以评论。原型预置两条演示多角色评论；正式版动态与评论都带 characterId 并遵循双语规则。</p>
+      <h2 id="momentsTitle">动态</h2>
+      <p class="sub">白栖澪会发茶屋和海边的日常。你也可以发一条，她会点赞和评论；记录只存在这台设备的浏览器里。</p>
+      <div class="tool-card">
+        <textarea id="momentInput" placeholder="发一条动态……比如：今天的海风很舒服"></textarea>
+        <div class="tool-row" style="margin-top:10px"><button class="send-btn" onclick="postMoment()">发布动态</button></div>
+      </div>
       <div id="momentList"></div>
 
-      <h2>约会行程</h2>
+      <h2>茶屋约定</h2>
       <div class="invite-card" id="inviteCard"></div>
 
       <h2>睡前陪伴</h2>
@@ -1068,7 +1170,7 @@
       </div>
 
       <h2>过去的聊天</h2>
-      <p class="sub">相识初期 / 暧昧期的补写记录，明确标注为回忆补写，不冒充真实存档，可删除。原型为只读演示。</p>
+      <p class="sub">第一次来茶屋时的补写记录，明确标注为回忆补写，不冒充真实存档。原型为只读演示。</p>
       <div class="tool-card" id="pastChatCard"></div>
 
       <h2>特殊剧情触发</h2>
@@ -1080,8 +1182,8 @@
         <button class="ghost-btn" onclick="triggerStory('valentine')">💝 情人节</button>
       </div>
 
-      <h2>原作时间线同步</h2>
-      <p class="sub">手动选角色所处的原作阶段，状态与话题随之变化；不自动剧透，阶段由你确认。</p>
+      <h2>关系阶段</h2>
+      <p class="sub">手动选你们相处的阶段，称呼与话题随之变化；默认是熟客兼朋友，不擅自推进成恋爱。</p>
       <div class="tool-row">
         <select id="timelineStage" onchange="saveTimelineStage()">
           <option value="early">相识初期</option>
@@ -1091,17 +1193,17 @@
         <span id="timelineNote" style="font-size:13px;color:var(--muted)"></span>
       </div>
 
-      <h2>梦设资料卡</h2>
+      <h2>角色资料卡</h2>
       <div class="tool-card profile-card">
-        <div id="profileArtWrap"><span class="avatar" style="margin:0 auto" id="profileInitial">夢</span></div>
-        <p id="profileText" style="margin-top:10px">梦设名字、设定、关系图与约稿作品放在这里。原型可上传一张立绘预览（只存本机 localStorage）。</p>
+        <div id="profileArtWrap"><span class="avatar" style="margin:0 auto" id="profileInitial">澪</span></div>
+        <p id="profileText" style="margin-top:10px">白栖澪，24 岁，海边小镇旧灯塔旁茶屋的店主，兼做夜间电台的业余主播。喜欢漂流瓶和旧唱片，怕打雷，煮茶很好，做饭经常翻车。</p>
         <div class="tool-row" style="justify-content:center">
-          <button class="ghost-btn" onclick="$('profileArtFile').click()">上传立绘 / 约稿</button>
+          <button class="ghost-btn" onclick="$('profileArtFile').click()">上传自己的角色图</button>
           <input type="file" id="profileArtFile" accept="image/png,image/jpeg,image/webp" hidden>
         </div>
       </div>
 
-      <h2>梦向隐私锁</h2>
+      <h2>隐私锁</h2>
       <p class="sub">设置 4 位数字密码后可一键上锁；「普通界面」会隐藏聊天预览。原型密码只存本机且为演示强度，正式版请用服务端校验与加密存储。</p>
       <div class="tool-row">
         <input type="password" id="lockPin" inputmode="numeric" maxlength="4" placeholder="4 位密码" aria-label="隐私锁密码">
@@ -1216,9 +1318,9 @@
       <button class="sheet-item" onclick="toggleSheet(false);show('watchView')"><span class="ic">▶</span>一起刷视频</button>
       <button class="sheet-item" onclick="toggleSheet(false);startCall()"><span class="ic">📞</span>语音通话</button>
       <button class="sheet-item" onclick="toggleSheet(false);show('keepView')"><span class="ic">🔖</span>Keep备忘录</button>
-      <button class="sheet-item" onclick="toggleSheet(false);openTools()"><span class="ic">🖼</span>同人导出</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openTools()"><span class="ic">🖼</span>导出聊天</button>
       <button class="sheet-item" onclick="toggleSheet(false);openTools('ooc')"><span class="ic">✎</span>OOC 检查</button>
-      <button class="sheet-item" onclick="toggleSheet(false);openDream()"><span class="ic">🌙</span>梦向小屋</button>
+      <button class="sheet-item" onclick="toggleSheet(false);openDream()"><span class="ic">🌙</span>茶屋日常</button>
       <button class="sheet-item" onclick="toggleSheet(false);openCompanion()"><span class="ic">💗</span>陪伴小屋</button>
       <button class="sheet-item" onclick="toggleSheet(false);openChatPlus()"><span class="ic">🧰</span>聊天进阶</button>
       <button class="sheet-item" onclick="toggleSheet(false);sendLocationCard()"><span class="ic">📍</span>位置共享</button>
@@ -1250,106 +1352,135 @@
    刷视频反应、性格与关系；原型存 localStorage，刷新不丢。
    正式版请按 characterId 分表存消息 / 长期记忆 / 音色，并由服务端校验归属，
    不要把不同角色的记忆混进同一个提示词。默认角色不可删除。 */
-const CHARACTER_KEY = "line-template-characters-v1";
+const CHARACTER_KEY = "example-character-characters-v1";
+/* ================= 示例角色配置（朋友替换人设主要改这里） =================
+   这是原创虚构角色，不对应任何现有作品。把 EXAMPLE_CHARACTER 换成自己的
+   角色卡即可：名字、副标题、头像、性格、关系、开场、预置回复、动态。
+   架构仍是 characters 数组，往数组里加第二份配置就能扩展到多角色/群聊；
+   正式版接模型时，把 personality + relation + speakingStyle 拼进系统提示词，
+   并按 character.id 隔离记忆。静态原型没有在线模型，回复来自 replies 与
+   keywordReplies 的本地规则演示。 */
+const EXAMPLE_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff1f2"/><stop offset=".55" stop-color="#8fc3d2"/>
+      <stop offset="1" stop-color="#2f6f86"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff3bd" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff3bd" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" fill="url(#sea)"/>
+  <polygon points="66,58 226,24 226,96" fill="url(#beam)"/>
+  <path d="M48 196 L62 62 L88 62 L102 196 Z" fill="#fffaf0"/>
+  <path d="M57 112 L93 112 L97 142 L53 142 Z" fill="#d96f5f"/>
+  <rect x="58" y="42" width="34" height="24" rx="5" fill="#315b68"/>
+  <circle cx="75" cy="54" r="8" fill="#ffe89a"/>
+  <path d="M0 190 Q30 172 60 190 T120 190 T180 190 T240 190 V240 H0 Z" fill="#2f6f86" opacity=".72"/>
+  <path d="M0 210 Q30 194 60 210 T120 210 T180 210 T240 210 V240 H0 Z" fill="#174c61" opacity=".78"/>
+  <g transform="translate(142 142)">
+    <path d="M8 28 Q10 58 42 58 Q74 58 76 28 Z" fill="#fffaf0"/>
+    <path d="M76 34 Q98 30 94 46 Q90 60 72 54" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="42" cy="28" rx="34" ry="8" fill="#b7794c"/>
+    <path d="M28 12 Q22 2 30 -8 M48 12 Q42 2 50 -8" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  </g>
+</svg>`;
+const EXAMPLE_CHARACTER = {
+  id:"shirasu-mio",
+  displayName:"白栖澪",
+  subtitle:"しらす みお · 海边茶屋",
+  initial:"澪",
+  avatar:"data:image/svg+xml;utf8,"+encodeURIComponent(EXAMPLE_AVATAR_SVG),
+  age:24,
+  occupation:"海边小镇旧灯塔旁茶屋的店主，兼做夜间电台的业余主播",
+  personality:"安静温柔，观察细腻，有一点冷幽默和天然呆。喜欢收集漂流瓶和旧唱片，怕打雷；煮茶手艺好，做饭经常翻车。不会把关心说得很满，常从一杯茶、一首旧歌、一阵海风慢慢聊起。",
+  speakingStyle:"中文轻声细语、短句、停顿自然；偶尔用海、茶、灯塔作比喻但不过量；不客服腔、不土味情话、不每句提问结尾。被夸会轻轻岔开，认真时反而说得更慢。",
+  relation:"玩家是常来茶屋的熟客兼朋友；不填昵称时称「客人」，填了昵称后熟络地直呼其名。不擅自设定恋爱关系。",
+  playerTitle:"客人",
+  greeting:"喂，听得见吗？茶刚泡好，慢慢聊。",
+  seedMessages:[
+    {from:"them", text:"客人，今天海风有点凉。", time:"20:36"},
+    {from:"them", text:"靠窗的位置还留着，茶也刚温好。", time:"20:36"},
+    {from:"me", text:"我刚到镇上，先来你这里坐坐。", time:"20:38"},
+    {from:"them", text:"嗯，行李先放门边吧。", time:"20:39"},
+    {from:"them", text:"今晚电台要放一张旧唱片，你要是没事，可以陪我听完。", time:"20:39"},
+  ],
+  replies:[
+    "嗯，我在听。茶先趁热喝。",
+    "这样啊……那今天就别把自己绷太紧了。",
+    "我刚把窗推开，海的声音正好进来。你慢慢说。",
+    "这件事像退潮以后露出的礁石，看着吓人，绕过去就好。",
+    "被你这么一说，我倒想去翻翻那箱旧唱片了。",
+    "好，我记下了。下次你来，我提前把靠窗的位置留好。",
+    "……你这句话有点突然。不过，不讨厌。",
+    "先吃饭，再想别的。茶我给你续上。",
+  ],
+  keywordReplies:[
+    {keywords:["打雷","雷声","闪电"], replies:["……先别挂。雷声过去之前，陪我待一会儿。","我把茶屋的灯都打开了。这样好像没那么怕。"]},
+    {keywords:["茶","喝茶","茶叶"], replies:["今天是桂花乌龙，水温不能太高。香气会先跑掉。","你要是喜欢，我下次少放一点糖。茶本身的甜就够了。"]},
+    {keywords:["唱片","电台","音乐","歌"], replies:["今晚想放那张海边录的旧唱片，中间有一点沙沙声。像潮水在翻页。","点歌可以，但别点太热闹的。夜里听，耳朵会累。"]},
+    {keywords:["漂流瓶","瓶子","海边","灯塔"], replies:["昨天又捡到一个漂流瓶，里面只有一句“别忘了吃早饭”。……还挺实用的。","灯塔的光转过来的时候，茶杯里也会亮一下。每次都像有人轻轻敲门。"]},
+    {keywords:["做饭","饿","吃饭","晚饭"], replies:["我煮茶还行，做饭就……上次把盐和糖弄反了。你先吃点靠谱的。","饿的话别只喝茶。茶屋对面那家面馆还开着，我陪你走过去。"]},
+    {keywords:["累","难过","烦","压力","睡不着"], replies:["那就先什么都不解决。坐一会儿，听听海。","嗯，我不劝你振作。茶凉了我再给你热。"]},
+    {keywords:["你好","晚上好","在吗","来了"], replies:["嗯，来了就好。门边的风铃刚响，我就猜是你。","晚上好，{player}。今天想喝热的，还是凉一点的？"]},
+    {keywords:["谢谢","喜欢你","可爱","温柔"], replies:["……茶要凉了。先喝。","这种话留到电台结束再说，我现在会忘词。"]},
+  ],
+  watchReactions:[
+    "这个小家伙看海的样子，像在等一封很久的信。",
+    "画面慢一点反而好。像旧唱片转到副歌前。",
+    "……我笑了。刚才那一下，茶差点洒出来。",
+    "这种热闹偶尔看看可以。看久了，耳朵想回茶屋。",
+  ],
+  moments:[
+    {id:"mio-moment-1", author:"白栖澪", time:"2小时前", text:"今天的桂花乌龙泡得刚刚好。窗外退潮，礁石露出来，像海把秘密往回收了一点。", likes:["你"], comments:[{from:"你",text:"给我留一杯。"}]},
+    {id:"mio-moment-2", author:"白栖澪", time:"昨天", text:"整理旧唱片时发现一张没有标签的。放出来是雨声和很远的钢琴。今晚电台就用它开场。", likes:[], comments:[]},
+  ],
+};
+function exampleLine(text){
+  const nick=(typeof extraState!=="undefined" && extraState.identity && extraState.identity.myName &&
+    extraState.identity.myName!=="客人") ? extraState.identity.myName : EXAMPLE_CHARACTER.playerTitle;
+  return String(text||"").replaceAll("{player}", nick);
+}
 function seedCharacters(){
-  const now = Date.now();
-  return [
-    {
-      id:"hikari", jaName:"ヒカリ", zhName:"小光", initial:"光", avatar:"",
-      personality:"温和安静，心思细腻，有点害羞；说话是短句，停顿多，先共情再慢慢聊，被夸会慌乱，偶尔无意识直球。",
-      relation:"像家人一样亲近、彼此信任",
-      isDefault:true, unread:2, replyIdx:0,
-      greetingJa:"聞こえる？ 今日はゆっくり話そう",
-      greetingZh:"能听见吗？今天慢慢聊吧",
-      messages:[
-        { from:"them", ja:"……来てくれたんだ", zh:"……你来了啊", time:"21:40" },
-        { from:"them", ja:"ここでは ゆっくり話せるよ", zh:"在这里可以慢慢聊", time:"21:40" },
-        { from:"me",   ja:"今日はすき焼きを食べに行ったよ", zh:"今天去吃了寿喜烧", time:"21:42", sentAt:now-5*60*1000 },
-        { from:"them", ja:"いいな 卵につけて食べた？", zh:"真好，蘸鸡蛋吃了吗？", time:"21:43" },
-        { from:"me",   ja:"卵はあんまり好きじゃないんだ", zh:"我不太喜欢吃鸡蛋", time:"21:44", sentAt:now-20*1000 },
-        { from:"them", ja:"そっか じゃあ何をつけたの？", zh:"这样啊，那你蘸了什么？", time:"21:45" },
-        { from:"them", ja:"今日もお疲れさま ゆっくりしてね", zh:"今天也辛苦了，好好休息", time:"21:46" },
-      ],
-      replies:[
-        { ja:"うん 聞いてるよ", zh:"嗯，我在听" },
-        { ja:"そうなんだ もっと教えて", zh:"这样啊，再多告诉我一点" },
-        { ja:"……ちょっと照れるけど 嬉しい", zh:"……有点害羞，但是很开心" },
-        { ja:"無理しすぎないでね", zh:"不要太勉强自己哦" },
-      ],
-      watchReactions:[
-        { ja:"肉球って こんなにピンクなんだね", zh:"肉垫原来这么粉啊" },
-        { ja:"映画になるんだね 一緒に観に行きたい", zh:"要拍成电影了啊，想一起去看" },
-        { ja:"脚が短くて 鼻が隠れてない", zh:"腿太短，鼻子都没遮住" },
-        { ja:"写真が懐かしくなるね", zh:"照片一下子有怀旧感了" },
-      ],
-    },
-    {
-      id:"sora", jaName:"ソラ", zhName:"小空", initial:"空", avatar:"",
-      personality:"元气直球，语速快，爱调侃也护短；开心时句子连着蹦，认真时会突然放轻声音，口头禅是「まかせて」。",
-      relation:"一起长大的朋友，熟到不用客气",
-      isDefault:false, unread:1, replyIdx:0,
-      greetingJa:"おっ、来た来た！今日は何の話する？",
-      greetingZh:"哦，来了来了！今天聊什么？",
-      messages:[
-        { from:"them", ja:"ねえねえ、今日の空すごくきれいだったよ", zh:"喂喂，今天的天空超漂亮", time:"18:02" },
-        { from:"me",   ja:"写真撮った？", zh:"拍照片了吗？", time:"18:03", sentAt:now-10*60*1000 },
-        { from:"them", ja:"もちろん。まかせて、今度見せるね", zh:"当然。交给我，下次给你看", time:"18:03" },
-      ],
-      replies:[
-        { ja:"まかせて！それで、それで？", zh:"交给我！然后呢然后呢？" },
-        { ja:"へえ、面白そう。もっと聞かせて", zh:"欸，听起来很有意思。再多讲点" },
-        { ja:"大丈夫、私がついてるから", zh:"没事，我在呢" },
-        { ja:"今日は早く寝ようね、約束", zh:"今天早点睡哦，说好了" },
-      ],
-      watchReactions:[
-        { ja:"ぷにぷにじゃん！触りたい", zh:"软乎乎的！想摸" },
-        { ja:"これは観に行くしかないでしょ", zh:"这必须去看吧" },
-        { ja:"短い脚で一生懸命なの、ずるい", zh:"小短腿还这么努力，太犯规了" },
-        { ja:"この色、昔の写真みたいで好き", zh:"这个颜色像以前的照片，我喜欢" },
-      ],
-    },
-    {
-      id:"aoi", jaName:"アオイ", zhName:"小葵", initial:"葵", avatar:"",
-      personality:"冷静毒舌但靠谱，句子短、结论先行；嘴上嫌麻烦，手上已经把事情办完了。",
-      relation:"群里最靠谱的那个",
-      isDefault:false, unread:0, replyIdx:0,
-      greetingJa:"アオイだよ。困ったら声かけて",
-      greetingZh:"我是小葵。有麻烦就喊我",
-      messages:[
-        { from:"them", ja:"アオイだよ。困ったら声かけて", zh:"我是小葵。有麻烦就喊我", time:"20:30" },
-      ],
-      replies:[
-        { ja:"結論から言うと、大丈夫", zh:"先说结论，没事的" },
-        { ja:"……しょうがないな。手伝うよ", zh:"……真拿你没办法。我来帮忙" },
-      ],
-      watchReactions:[
-        { ja:"……かわいい。認める", zh:"……可爱。我承认" },
-        { ja:"これ、保存した", zh:"这个，我保存了" },
-      ],
-    },
-  ];
+  const now=Date.now();
+  const c=EXAMPLE_CHARACTER;
+  return [{
+    id:c.id, jaName:c.displayName, zhName:c.subtitle, initial:c.initial, avatar:c.avatar,
+    personality:c.personality, speakingStyle:c.speakingStyle, themeColor:"#6FA8BC",
+    relation:c.relation, isDefault:true, unread:2, replyIdx:0,
+    greetingJa:c.greeting, greetingZh:c.subtitle,
+    messages:c.seedMessages.map((m,i)=>({from:m.from, ja:m.text, zh:m.text, time:m.time,
+      ...(m.from==="me" ? {sentAt:now-(9-i)*60*1000} : {})})),
+    replies:c.replies.map(text=>({ja:text, zh:text})),
+    keywordReplies:c.keywordReplies,
+    watchReactions:c.watchReactions.map(text=>({ja:text, zh:text})),
+  }];
 }
 function normalizeCharacter(raw){
   if(!raw || !raw.id || !raw.jaName || !raw.zhName) return null;
   const fallbackReplies=[
-    { ja:"うん、聞いてるよ", zh:"嗯，我在听" },
-    { ja:"そうなんだ、もっと教えて", zh:"这样啊，再多告诉我一点" },
+    { ja:"嗯，我在听。", zh:"嗯，我在听。" },
+    { ja:"这样啊，再多告诉我一点。", zh:"这样啊，再多告诉我一点。" },
   ];
   return {
     id:String(raw.id),
     jaName:String(raw.jaName), zhName:String(raw.zhName),
     initial:String(raw.initial || raw.zhName || raw.jaName).slice(0,2),
-    avatar:typeof raw.avatar==="string" && /^data:image\/(png|jpeg|webp);base64,/.test(raw.avatar) ? raw.avatar : "",
+    avatar:typeof raw.avatar==="string" && (/^data:image\/(png|jpeg|webp);base64,/.test(raw.avatar) || /^data:image\/svg\+xml;utf8,/.test(raw.avatar)) ? raw.avatar : "",
     personality:String(raw.personality || ""),
+    speakingStyle:String(raw.speakingStyle || ""),
+    themeColor:/^#[0-9a-fA-F]{6}$/.test(raw.themeColor||"") ? raw.themeColor : "#6FA8BC",
     relation:String(raw.relation || ""),
     isDefault:!!raw.isDefault,
     unread:Math.max(0, Number(raw.unread) || 0),
     replyIdx:Math.max(0, Number(raw.replyIdx) || 0),
-    greetingJa:String(raw.greetingJa || "聞こえる？ ゆっくり話そう"),
-    greetingZh:String(raw.greetingZh || "能听见吗？慢慢聊吧"),
+    greetingJa:String(raw.greetingJa || "喂，听得见吗？慢慢聊。"),
+    greetingZh:String(raw.greetingZh || "海边茶屋"),
     messages:Array.isArray(raw.messages) ? raw.messages.filter(m=>m && (m.from==="me" || m.from==="them")) : [],
     creationMessages:Array.isArray(raw.creationMessages) ? raw.creationMessages.filter(m=>m && (m.from==="me" || m.from==="them")) : [],
     replies:Array.isArray(raw.replies) && raw.replies.length ? raw.replies : fallbackReplies,
+    keywordReplies:Array.isArray(raw.keywordReplies) ? raw.keywordReplies : [],
     watchReactions:Array.isArray(raw.watchReactions) ? raw.watchReactions : [],
   };
 }
@@ -1385,11 +1516,11 @@ const CHARACTER=new Proxy({}, {
   get(_, key){ return activeCharacter()[key]; }
 });
 /* 双模式与扩展功能状态：沉浸与创作记录分开存，创作不污染沉浸记忆 */
-const EXTRA_KEY="line-template-extra-v1";
+const EXTRA_KEY="example-character-extra-v1";
 function loadExtraState(){
   const def={mode:"immersion",tone:"chime",remark:"",callStage:1,coupleAvatar:false,
-    notebook:[{id:"n1",text:"周末一起去看展（约会计划）"},{id:"n2",text:"想一起去海边（共同愿望）"}],
-    albumComments:{},momentLikes:0,momentViewers:["小空"],blocked:false,godView:false,
+    notebook:[{id:"n1",text:"下次带一包桂花来茶屋"},{id:"n2",text:"夜间电台点一首慢歌"}],
+    albumComments:{},momentLikes:0,momentViewers:["白栖澪"],blocked:false,godView:false,
     journal:[],giftCount:0};
   try{ const s=JSON.parse(localStorage.getItem(EXTRA_KEY)||"null");
     if(s && typeof s==="object") return {...def,...s}; }catch(e){}
@@ -1402,16 +1533,18 @@ function activeMessages(){ const c=activeCharacter(); return isCreation() ? (c.c
 function setMode(mode){
   extraState.mode = mode==="creation" ? "creation" : "immersion";
   saveExtraState(); renderModeSurfaces();
+renderVoiceSettings();
+renderPlayerAvatarPreview();
 ensureGroupState(); renderCharacterRows(); renderMessages(); renderCharacterRows(); scrollBottom();
-  toast(isCreation() ? "已切同人创作模式：记录与沉浸分开" : "已切梦向沉浸模式");
+  toast(isCreation() ? "已切创作模式：记录与日常聊天分开" : "已切日常聊天模式");
 }
 function renderModeSurfaces(){
   document.body.classList.toggle("creation-mode", isCreation());
-  const badge=$("modeBadge"); if(badge) badge.textContent=isCreation()?"✎ 同人创作":"梦向沉浸";
+  const badge=$("modeBadge"); if(badge) badge.textContent=isCreation()?"✎ 创作模式":"日常聊天";
   const st=$("modeStatus");
   if(st) st.textContent=isCreation()
-    ? "当前：同人创作模式。进单聊可代发任意角色、长按编辑/删除气泡；这些记录单独保存，不进入沉浸记忆。"
-    : "当前：梦向沉浸模式。角色按人设自主回复，你只能以自己身份发送，不能修改角色台词。";
+    ? "当前：创作模式。进单聊可代发任意角色、长按编辑/删除气泡；这些记录单独保存，不进入日常聊天记忆。"
+    : "当前：日常聊天模式。白栖澪按人设回复，你只能以自己身份发送，不能修改她的台词。";
   const sel=$("creationSender");
   if(sel){
     const cur=sel.value;
@@ -1434,14 +1567,14 @@ function setAvatarEl(el, character){
    每条可加 url:"https://www.instagram.com/reel/..."；只有点「在 IG 打开」按钮才跳转，不自动跳。
    正式版按这四类随机抽取（来源取完前持续补池、去重），原型每批先洗牌再渲染。 */
 const WATCH_CARDS = [
-  { cat:"萌宠", author:"@cat.daily", title:"肉球をぺろぺろ舐める猫", duration:"0:09", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)" },
-  { cat:"萌宠", author:"@kitten.life", title:"短い脚の子猫", duration:"0:12", grad:"linear-gradient(160deg,#f6c177,#e88ca0)" },
-  { cat:"颜值", author:"@portrait.daily", title:"夕方の光と横顔", duration:"0:15", grad:"linear-gradient(160deg,#e8b4c8,#9b6dd6)" },
-  { cat:"颜值", author:"@style.note", title:"今日のコーデ", duration:"0:11", grad:"linear-gradient(160deg,#a8c8ec,#6d8fd6)" },
-  { cat:"搞笑", author:"@funny.clip", title:"思わず笑っちゃう瞬間", duration:"0:08", grad:"linear-gradient(160deg,#f6d177,#e88c5a)" },
-  { cat:"搞笑", author:"@daily.laugh", title:"予想外のオチ", duration:"0:14", grad:"linear-gradient(160deg,#9be0c3,#4fae8c)" },
-  { cat:"宅舞", author:"@dance.cover", title:"踊ってみた", duration:"0:30", grad:"linear-gradient(160deg,#f2a6d8,#8c6de8)" },
-  { cat:"宅舞", author:"@otaku.dance", title:"サビだけ踊ってみた", duration:"0:18", grad:"linear-gradient(160deg,#8ec5e8,#e86da8)" },
+  { cat:"萌宠", author:"@cat.daily", title:"小猫舔爪子", duration:"0:09", grad:"linear-gradient(160deg,#f7a8c4,#e75d92)" },
+  { cat:"萌宠", author:"@kitten.life", title:"小短腿猫猫", duration:"0:12", grad:"linear-gradient(160deg,#f6c177,#e88ca0)" },
+  { cat:"颜值", author:"@portrait.daily", title:"傍晚的光", duration:"0:15", grad:"linear-gradient(160deg,#e8b4c8,#9b6dd6)" },
+  { cat:"颜值", author:"@style.note", title:"今天的穿搭", duration:"0:11", grad:"linear-gradient(160deg,#a8c8ec,#6d8fd6)" },
+  { cat:"搞笑", author:"@funny.clip", title:"忍不住笑出声的瞬间", duration:"0:08", grad:"linear-gradient(160deg,#f6d177,#e88c5a)" },
+  { cat:"搞笑", author:"@daily.laugh", title:"意料之外的结尾", duration:"0:14", grad:"linear-gradient(160deg,#9be0c3,#4fae8c)" },
+  { cat:"宅舞", author:"@dance.cover", title:"试着跳了一下", duration:"0:30", grad:"linear-gradient(160deg,#f2a6d8,#8c6de8)" },
+  { cat:"宅舞", author:"@otaku.dance", title:"只跳副歌部分", duration:"0:18", grad:"linear-gradient(160deg,#8ec5e8,#e86da8)" },
 ];
 
 /* ================= 工具 ================= */
@@ -1580,13 +1713,13 @@ function bubbleEl(m){
   }
   if(m.kind==="unread"){
     wrap.className="unread-divider";
-    wrap.innerHTML=`<span>以下为未读消息（ここから未読メッセージ）</span>`;
+    wrap.innerHTML=`<span>以下为未读消息</span>`;
     attachRecallHandlers(wrap, m);
     return wrap;
   }
   wrap.className="msg"+(m.from==="me"?" me":"");
   const senderChar = m.senderId ? (characterState.characters.find(c=>c.id===m.senderId)||activeCharacter()) : activeCharacter();
-  const av = m.from==="me" ? "" : avatarHTML(senderChar, "avatar sm");
+  const av = m.from==="me" ? playerAvatarHTML() : avatarHTML(senderChar, "avatar sm");
   if(m.kind==="image"){
     const body = m.image
       ? `<span class="chat-photo"><img src="${esc(m.image)}" alt="聊天图片" loading="lazy"></span>`
@@ -1629,12 +1762,14 @@ function bubbleEl(m){
     if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
     return wrap;
   }
-  let lang="ja";
-  wrap.innerHTML = `${av}<div class="bubble">${renderRich(m.ja)}</div><span class="stamp">${m.time||""}</span>${failBtnHTML(m)}${failReasonHTML(m)}`;
+  const voiceBtn = m.from!=="me" && m.ja
+    ? `<button type="button" class="voice-play" aria-label="朗读这条消息" title="朗读">🔊</button>` : "";
+  wrap.innerHTML = `${av}<div class="bubble">${renderRich(m.ja)}</div>${voiceBtn}<span class="stamp">${m.time||""}</span>${failBtnHTML(m)}${failReasonHTML(m)}`;
   const bubble=wrap.querySelector(".bubble");
-  bubble.title = m.from==="me" ? "点按切换中日；2 分钟内长按 / 右键可撤回" : "点按切换中日";
+  bubble.title = m.from==="me" ? "2 分钟内长按 / 右键可撤回" : activeCharacter().jaName+"的消息";
   if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>';
-  bubble.onclick=()=>{ lang = lang==="ja" ? "zh" : "ja"; bubble.innerHTML = renderRich(m[lang]||""); if(m.fav) bubble.innerHTML += '<span class="fav-star">★</span>'; };
+  const vb=wrap.querySelector(".voice-play");
+  if(vb) vb.onclick=e=>{ e.stopPropagation(); speakText(m.ja); };
   attachRecallHandlers(bubble, m);
   bindFailBtn(wrap, m);
   if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
@@ -1642,7 +1777,7 @@ function bubbleEl(m){
 }
 function renderMessages(){
   const box=$("messages");
-  box.innerHTML=`<div class="date-pill">今日</div><div class="hint">${isCreation()?"✎ 同人创作模式：可代发任意角色，长按气泡编辑/删除/收藏/回应":"点一下气泡切换中文 / 日语 · 长按可收藏/回应 · 自己 2 分钟内可撤回"}</div>`;
+  box.innerHTML=`<div class="date-pill">今天</div><div class="hint">${isCreation()?"✎ 创作模式：可代发任意角色，长按气泡编辑/删除/收藏/回应":"点 🔊 听她说话 · 长按可收藏/回应 · 自己 2 分钟内可撤回 · 记录只存在本机"}</div>`;
   activeMessages().forEach(m=>box.appendChild(bubbleEl(m)));
 }
 function scrollBottom(){
@@ -1660,13 +1795,9 @@ function openChat(characterId){
   show("chatView");
 }
 
-/* 预翻译演示：打字停顿后先译好缓存，发送时直接日语上屏 */
+/* 中文直发：ja 字段是历史兼容的主文本字段，本分支直接存中文。 */
 let preTranslated={src:"", ja:""};
-function translate(zh){
-  if(DICT[zh]) return DICT[zh];
-  for(const k in DICT) if(zh.includes(k)) return DICT[k];
-  return "（翻訳APIを接続すると、ここに日本語が出ます）";
-}
+function translate(zh){ return zh; }
 $("chatInput").addEventListener("input", e=>{
   const v=e.target.value.trim();
   clearTimeout(e.target._t);
@@ -1675,9 +1806,20 @@ $("chatInput").addEventListener("input", e=>{
 $("chatInput").addEventListener("keydown", e=>{ if(e.key==="Enter") sendMessage(); });
 
 function nextReply(character){
-  const r=character.replies[character.replyIdx % character.replies.length];
+  const lastMine=[...(character.messages||[])].reverse().find(m=>m.from==="me");
+  const text=String((lastMine && (lastMine.zh||lastMine.ja)) || "");
+  const hit=(character.keywordReplies||[]).find(rule=>
+    (rule.keywords||[]).some(k=>text.includes(k)));
+  let line;
+  if(hit && hit.replies && hit.replies.length){
+    line=hit.replies[character.replyIdx % hit.replies.length];
+  }else{
+    const r=character.replies[character.replyIdx % character.replies.length];
+    line=r.ja || r.zh;
+  }
   character.replyIdx++;
-  return r;
+  const rendered=exampleLine(line);
+  return {ja:rendered, zh:rendered};
 }
 function appendCharacterReply(character, onDone){
   /* 拟真节奏：延迟由性格速度、当前活动与情绪共同决定；
@@ -1690,7 +1832,7 @@ function appendCharacterReply(character, onDone){
   if(isActive()){
     if(settings.readSkip && Math.random()<0.35){
       readEl=document.createElement("div");
-      readEl.className="read-note"; readEl.textContent="既読 · 已读";
+      readEl.className="read-note"; readEl.textContent="已读";
       $("messages").appendChild(readEl); scrollBottom();
     }
     typingEl=document.createElement("div");
@@ -1710,13 +1852,14 @@ function appendCharacterReply(character, onDone){
       character.messages.push(msg);
       if(isActive()){ $("messages").appendChild(bubbleEl(msg)); scrollBottom(); }
       else character.unread=(character.unread||0)+1;
+      if(typeof maybeAutoSpeak==="function") maybeAutoSpeak(msg.ja);
       saveCharacterState(); renderCharacterRows();
       if(idx+1<parts.length) setTimeout(()=>sendPart(idx+1), 650);
       else if(onDone) onDone();
     };
     if(settings.recallResend && Math.random()<0.3){
       /* 害羞犹豫：先发一句，马上撤回，再发改过的版本 */
-      const draft={from:"them", ja:"……あのね", zh:"……那个", time:nowTime()};
+      const draft={from:"them", ja:"……等一下，我想想怎么说。", zh:"……等一下，我想想怎么说。", time:nowTime()};
       character.messages.push(draft);
       if(isActive()){ $("messages").appendChild(bubbleEl(draft)); scrollBottom(); }
       setTimeout(()=>{
@@ -1759,7 +1902,7 @@ function toggleSheet(open){
    使用者可一次导入多张 PNG / JPG / GIF / WebP，存 localStorage。
    静态图导入时缩放压缩；GIF 为保留动画不经 canvas，按原文件存，
    因此 GIF 的单张上限更严。表情素材版权请使用者自备授权。 */
-const STICKER_KEY = "line-template-stickers";
+const STICKER_KEY = "example-character-stickers";
 const STICKER_PRESETS = ["😊","🥺","😂","🥰","😴","🐱","🌸","🍰","💗","👍"];
 const STICKER_MAX_COUNT = 60;
 const STICKER_MAX_ORIGINAL_BYTES = 8 * 1024 * 1024;
@@ -2029,7 +2172,7 @@ $("keepInput").addEventListener("keydown", e=>{ if(e.key==="Enter") addKeep(); }
 /* ================= 共同日历 =================
    顶栏日历图标打开：月视图记普通日子和纪念日，数据存 localStorage。
    纪念日可每年重复，并显示下一次的倒计时。 */
-const CAL_KEY = "line-template-calendar-events";
+const CAL_KEY = "example-character-calendar-events";
 const DAY_MS = 24 * 60 * 60 * 1000;
 let calCursor = new Date();       /* 当前查看的月份 */
 let calSelected = isoDate(new Date());
@@ -2453,6 +2596,303 @@ function characterPreview(character){
   if(last.kind==="virtual_purchase") return "[赠送] "+((last.purchase||{}).service||"");
   return last.ja || last.zh || "";
 }
+function savePlayerNickname(){
+  ensureGroupState();
+  const nick=$("playerNickname").value.trim();
+  extraState.identity.myName=nick || "客人";
+  extraState.identity.myInitial=(nick || "客").slice(0,1);
+  saveExtraState();
+  toast(nick ? "记下了，白栖澪会叫你「"+nick+"」" : "已恢复称呼「客人」");
+}
+function clearChatOnly(){
+  if(!confirm("只清空聊天记录？角色、头像、昵称、主题和声音设置（包括 Key）都会保留。")) return;
+  characterState.characters.forEach(c=>{
+    c.messages=[{from:"them", ja:c.greetingJa||"喂，听得见吗？慢慢聊。", zh:c.greetingJa||"喂，听得见吗？慢慢聊。", time:nowTime()}];
+    c.creationMessages=[]; c.unread=0; c.replyIdx=0;
+  });
+  if(extraState.group) extraState.group.messages=[];
+  saveCharacterState(); saveExtraState();
+  renderCharacterSurfaces(); renderCharacterRows();
+  toast("聊天记录已清空，设置都保留着");
+}
+function resetAllExampleData(){
+  if(!confirm("全部重置？聊天、动态、角色/玩家头像、昵称、主题、声音设置和 API Key 都会从本机浏览器删除，恢复示例角色白栖澪。")) return;
+  Object.keys(localStorage)
+    .filter(k=>k.startsWith("example-character-"))
+    .forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
+function restoreExampleCharacter(){
+  if(!confirm("恢复示例角色白栖澪？当前角色的名字、头像、人设和聊天会回到示例版；玩家昵称、头像和声音设置保留。")) return;
+  const seed=seedCharacters()[0];
+  const idx=characterState.characters.findIndex(c=>c.id===seed.id || c.isDefault);
+  if(idx>=0) characterState.characters[idx]=seed;
+  else characterState.characters.unshift(seed);
+  characterState.activeId=seed.id;
+  saveCharacterState();
+  if(typeof applyTheme==="function") applyTheme(seed.themeColor || "#6FA8BC");
+  renderCharacterSurfaces();
+  if(typeof renderDream==="function") renderDream();
+  toast("已恢复示例角色白栖澪");
+}
+function playerAvatarHTML(){
+  ensureGroupState();
+  const idn=extraState.identity||{};
+  return idn.avatar
+    ? `<span class="avatar sm"><img src="${esc(idn.avatar)}" alt="玩家头像"></span>`
+    : `<span class="avatar sm">${esc(idn.myInitial||"客")}</span>`;
+}
+function renderPlayerAvatarPreview(){
+  const el=$("playerAvatarPreview"); if(!el) return;
+  ensureGroupState();
+  const idn=extraState.identity||{};
+  el.innerHTML=idn.avatar ? `<img src="${esc(idn.avatar)}" alt="玩家头像">` : esc(idn.myInitial||"客");
+}
+async function cropAvatarFile(file){
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type))
+    throw new Error("头像只支持 PNG / JPG / WebP");
+  if(file.size>8*1024*1024) throw new Error("头像原图不能超过 8 MB");
+  const dataUrl=await readFileAsDataURL(file);
+  const img=await loadImage(dataUrl);
+  const size=256, canvas=document.createElement("canvas");
+  canvas.width=size; canvas.height=size;
+  const ctx=canvas.getContext("2d");
+  const scale=Math.max(size/img.naturalWidth,size/img.naturalHeight);
+  const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+  ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+  let out=canvas.toDataURL("image/webp",.86);
+  if(!out.startsWith("data:image/webp")) out=canvas.toDataURL("image/png");
+  return out;
+}
+function clearPlayerAvatar(){
+  ensureGroupState(); extraState.identity.avatar="";
+  saveExtraState(); renderPlayerAvatarPreview(); renderMessages();
+  toast("玩家头像已清除");
+}
+
+/* ================= 声音导入（朋友自助） =================
+   模式一浏览器 speechSynthesis；模式二朋友自备语音服务。
+   API Key 只存本机 localStorage，绝不写进仓库；公开部署应走后端代理。 */
+const VOICE_KEY="example-character-voice-v1";
+const VOICE_DEFAULTS={enabled:true,autoPlay:false,mode:"system",systemVoiceURI:"",
+  rate:1,pitch:1,provider:"fish",apiUrl:"https://api.fish.audio/v1/tts",
+  apiKey:"",voiceModelId:""};
+let voiceSettings=loadVoiceSettings();
+let currentVoiceAudio=null, referenceAudioUrl="";
+function loadVoiceSettings(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(VOICE_KEY)||"null");
+    if(saved && typeof saved==="object") return {...VOICE_DEFAULTS,...saved};
+  }catch(e){}
+  return {...VOICE_DEFAULTS};
+}
+function persistVoiceSettings(){
+  try{ localStorage.setItem(VOICE_KEY,JSON.stringify(voiceSettings)); return true; }
+  catch(e){ return false; }
+}
+function setVoiceStatus(text){ const el=$("voiceStatus"); if(el) el.textContent=text; }
+function populateSystemVoices(){
+  const sel=$("systemVoice"); if(!sel || !("speechSynthesis" in window)) return;
+  const voices=speechSynthesis.getVoices();
+  const zh=voices.filter(v=>/^zh/i.test(v.lang));
+  const list=zh.length?zh:voices;
+  sel.innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}（${esc(v.lang)}）</option>`).join("")
+    || '<option value="">浏览器暂无可用系统音色</option>';
+  if(voiceSettings.systemVoiceURI && list.some(v=>v.voiceURI===voiceSettings.systemVoiceURI))
+    sel.value=voiceSettings.systemVoiceURI;
+}
+function renderVoiceSettings(){
+  if(!$("voiceMode")) return;
+  $("voiceEnabled").checked=!!voiceSettings.enabled;
+  $("voiceAutoPlay").checked=!!voiceSettings.autoPlay;
+  $("voiceMode").value=voiceSettings.mode||"system";
+  $("voiceRate").value=voiceSettings.rate||1;
+  $("voicePitch").value=voiceSettings.pitch||1;
+  $("voiceRateText").textContent=Number(voiceSettings.rate||1).toFixed(2).replace(/0$/,"");
+  $("voicePitchText").textContent=Number(voiceSettings.pitch||1).toFixed(2).replace(/0$/,"");
+  $("voiceProvider").value=voiceSettings.provider||"fish";
+  $("voiceApiUrl").value=voiceSettings.apiUrl||"";
+  $("voiceApiKey").value=voiceSettings.apiKey||"";
+  $("voiceModelId").value=voiceSettings.voiceModelId||"";
+  $("systemVoiceBox").hidden=voiceSettings.mode==="custom";
+  $("customVoiceBox").hidden=voiceSettings.mode!=="custom";
+  populateSystemVoices();
+}
+function saveVoiceSettings(showToast){
+  if(!$("voiceMode")) return;
+  voiceSettings={
+    enabled:$("voiceEnabled").checked,
+    autoPlay:$("voiceAutoPlay").checked,
+    mode:$("voiceMode").value,
+    systemVoiceURI:$("systemVoice").value||"",
+    rate:Number($("voiceRate").value)||1,
+    pitch:Number($("voicePitch").value)||1,
+    provider:$("voiceProvider").value,
+    apiUrl:$("voiceApiUrl").value.trim(),
+    apiKey:$("voiceApiKey").value.trim(),
+    voiceModelId:$("voiceModelId").value.trim(),
+  };
+  const ok=persistVoiceSettings();
+  renderVoiceSettings();
+  if(showToast) toast(ok?"声音设置已保存到本机":"保存失败：本机存储空间不足");
+}
+function applyVoiceProviderPreset(){
+  const provider=$("voiceProvider").value;
+  const urls={fish:"https://api.fish.audio/v1/tts",
+    openai:"https://api.openai.com/v1/audio/speech",custom:""};
+  if(urls[provider]) $("voiceApiUrl").value=urls[provider];
+  saveVoiceSettings();
+  setVoiceStatus(provider==="fish"
+    ? "Fish Audio：填你的 API Key 和音色 reference_id。参考音频请在服务商处创建音色后把 ID 填回来。"
+    : provider==="openai"
+      ? "OpenAI 兼容 TTS：音色/模型 ID 填 voice 名（如 alloy），模型固定 tts-1；也可改 API 地址接兼容服务。"
+      : "自定义接口：原型会 POST JSON {text, voice_id, model}，期望返回音频或 {audio_url}/{audio_base64}。");
+}
+function stopVoicePlayback(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(currentVoiceAudio){ currentVoiceAudio.pause(); currentVoiceAudio=null; }
+}
+async function speakText(text){
+  const clean=String(text||"").replace(/:[a-z]+:/g,"").trim();
+  if(!clean) return;
+  if(!voiceSettings.enabled){ toast("语音已关闭，可在设置里开启"); return; }
+  stopVoicePlayback();
+  if(voiceSettings.mode!=="custom"){
+    if(!("speechSynthesis" in window)){ toast("这个浏览器不支持系统语音"); return; }
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang="zh-CN"; u.rate=voiceSettings.rate||1; u.pitch=voiceSettings.pitch||1;
+    const voice=speechSynthesis.getVoices().find(v=>v.voiceURI===voiceSettings.systemVoiceURI);
+    if(voice) u.voice=voice;
+    speechSynthesis.speak(u);
+    setVoiceStatus("正在用系统语音朗读。");
+    return;
+  }
+  const {provider,apiUrl,apiKey,voiceModelId}=voiceSettings;
+  if(!apiUrl || !apiKey || !voiceModelId){
+    toast("先填 API 地址、API Key 和音色/模型 ID"); return;
+  }
+  let url;
+  try{ url=new URL(apiUrl); }catch(e){ toast("API 地址格式不对"); return; }
+  if(url.protocol!=="https:"){ toast("API 地址请用 https"); return; }
+  const payload=provider==="fish"
+    ? {text:clean,reference_id:voiceModelId,format:"mp3",latency:"normal"}
+    : provider==="openai"
+      ? {model:"tts-1",input:clean,voice:voiceModelId,response_format:"mp3"}
+      : {text:clean,voice_id:voiceModelId,model:voiceModelId,format:"mp3"};
+  setVoiceStatus("正在合成语音……");
+  try{
+    const res=await fetch(apiUrl,{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
+      body:JSON.stringify(payload)});
+    if(!res.ok) throw new Error("服务返回 "+res.status);
+    const type=res.headers.get("content-type")||"";
+    let audioUrl="";
+    if(type.includes("application/json")){
+      const data=await res.json();
+      if(data.audio_url) audioUrl=data.audio_url;
+      else if(data.audio_base64) audioUrl="data:audio/mpeg;base64,"+data.audio_base64;
+      else throw new Error("接口没有返回音频");
+    }else{
+      audioUrl=URL.createObjectURL(await res.blob());
+    }
+    currentVoiceAudio=new Audio(audioUrl);
+    await currentVoiceAudio.play();
+    setVoiceStatus("合成成功，正在播放。Key 只存在本机。");
+  }catch(err){
+    setVoiceStatus("合成失败："+(err.message||err)+"。常见原因是 Key/音色 ID 不对、服务不支持浏览器跨域，或公开部署应改走后端代理。");
+    toast("语音合成失败，看设置页说明");
+  }
+}
+function testVoice(){
+  saveVoiceSettings();
+  speakText("你好，我是"+activeCharacter().jaName+"。茶温好了，慢慢聊。");
+}
+function maybeAutoSpeak(text){
+  if(voiceSettings.enabled && voiceSettings.autoPlay) speakText(text);
+}
+
+/* ================= 配置导出 / 导入（不含 Key 与参考音频） ================= */
+function exportExampleConfig(){
+  ensureGroupState();
+  const c=activeCharacter();
+  const data={
+    version:1, exportedAt:new Date().toISOString(),
+    character:{displayName:c.jaName,subtitle:c.zhName,initial:c.initial,avatar:c.avatar||"",
+      personality:c.personality||"",speakingStyle:c.speakingStyle||"",relation:c.relation||"",
+      greeting:c.greetingJa||"",themeColor:c.themeColor||currentTheme},
+    player:{nickname:extraState.identity.myName==="客人"?"":extraState.identity.myName,
+      avatar:extraState.identity.avatar||""},
+    theme:currentTheme,
+    voice:{enabled:voiceSettings.enabled,autoPlay:voiceSettings.autoPlay,mode:voiceSettings.mode,
+      systemVoiceURI:voiceSettings.systemVoiceURI,rate:voiceSettings.rate,pitch:voiceSettings.pitch,
+      provider:voiceSettings.provider,apiUrl:voiceSettings.apiUrl,voiceModelId:voiceSettings.voiceModelId},
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="example-character-config.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  $("configStatus").textContent="已导出。文件不含 API Key，也不含参考音频本体。";
+}
+function validAvatarData(v){
+  return typeof v==="string" && v.length<1500000 &&
+    (/^data:image\/(png|jpeg|webp);base64,/.test(v) || /^data:image\/svg\+xml;utf8,/.test(v));
+}
+async function importExampleConfig(file){
+  const status=$("configStatus");
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data || data.version!==1 || !data.character || typeof data.character!=="object")
+      throw new Error("不是本原型的 version 1 配置");
+    const ch=data.character;
+    const str=(v,max)=>typeof v==="string" ? v.slice(0,max) : "";
+    if(!str(ch.displayName,40)) throw new Error("character.displayName 缺失");
+    const c=activeCharacter();
+    c.jaName=str(ch.displayName,40);
+    c.zhName=str(ch.subtitle,80)||"自定义角色";
+    c.initial=str(ch.initial,2)||c.jaName.slice(0,1);
+    if(ch.avatar!==undefined){
+      if(ch.avatar && !validAvatarData(ch.avatar)) throw new Error("角色头像格式或大小不合法");
+      c.avatar=ch.avatar||"";
+    }
+    c.personality=str(ch.personality,3000);
+    c.speakingStyle=str(ch.speakingStyle,2000);
+    c.relation=str(ch.relation,500);
+    c.greetingJa=str(ch.greeting,300)||c.greetingJa;
+    if(/^#[0-9a-fA-F]{6}$/.test(ch.themeColor||"")) c.themeColor=ch.themeColor;
+    ensureGroupState();
+    if(data.player && typeof data.player==="object"){
+      const nick=str(data.player.nickname,40);
+      extraState.identity.myName=nick||"客人";
+      extraState.identity.myInitial=(nick||"客").slice(0,1);
+      if(data.player.avatar!==undefined){
+        if(data.player.avatar && !validAvatarData(data.player.avatar))
+          throw new Error("玩家头像格式或大小不合法");
+        extraState.identity.avatar=data.player.avatar||"";
+      }
+    }
+    if(data.voice && typeof data.voice==="object"){
+      const v=data.voice;
+      voiceSettings={...voiceSettings,
+        enabled:!!v.enabled,autoPlay:!!v.autoPlay,
+        mode:v.mode==="custom"?"custom":"system",
+        systemVoiceURI:str(v.systemVoiceURI,300),
+        rate:Math.min(1.4,Math.max(.6,Number(v.rate)||1)),
+        pitch:Math.min(1.4,Math.max(.6,Number(v.pitch)||1)),
+        provider:["fish","openai","custom"].includes(v.provider)?v.provider:"custom",
+        apiUrl:str(v.apiUrl,500),voiceModelId:str(v.voiceModelId,300)};
+      persistVoiceSettings(); // apiKey 不导入，保留本机原有或为空
+    }
+    if(!saveCharacterState() || !saveExtraState()) throw new Error("本机存储空间不足");
+    if(typeof applyTheme==="function") applyTheme(c.themeColor||data.theme||"#6FA8BC");
+    renderCharacterSurfaces(); renderVoiceSettings();
+    if(typeof renderDream==="function") renderDream();
+    status.textContent="导入成功。API Key 没有导入，需要时在本机重新填写。";
+    toast("配置导入成功");
+  }catch(err){
+    status.textContent="导入失败："+(err.message||err);
+  }
+}
+
 function renderCharacterRows(){
   const box=$("characterRows");
   if(!box) return;
@@ -2472,20 +2912,24 @@ function renderCharacterRows(){
     row.onclick=()=>openChat(character.id);
     box.appendChild(row);
   });
-  if(typeof renderGroupRow==="function") renderGroupRow(box);
+  if(characterState.characters.length>1 && typeof renderGroupRow==="function") renderGroupRow(box);
   saveListSnapshot();
 }
 function renderCharacterSurfaces(){
   const character=activeCharacter();
   renderCharacterRows();
   $("chatJaName").textContent=character.jaName;
-  $("chatZhName").textContent=""; // 名字只显示日文，顶栏不带中文副标题
+  $("chatZhName").textContent=character.zhName || "";
   setAvatarEl($("callAvatar"), character);
   $("callName").textContent=character.jaName;
   $("callGreetingJa").textContent=character.greetingJa;
   $("callGreetingZh").textContent=character.greetingZh;
   setAvatarEl($("settingsCharacterAvatar"), character);
   $("settingsCharacterName").textContent=character.jaName;
+  const nickInput=$("playerNickname");
+  if(nickInput && extraState.identity) nickInput.value=extraState.identity.myName==="客人" ? "" : (extraState.identity.myName||"");
+  renderPlayerAvatarPreview();
+  if(typeof renderMoments==="function" && $("momentList")) renderMoments();
   renderMessages();
   renderWatch();
   renderCharacterList();
@@ -2512,7 +2956,7 @@ function renderCharacterList(){
             ${character.id===characterState.activeId ? '<span class="character-badge">当前角色</span>' : ""}
             ${character.isDefault ? '<span class="character-badge default">默认</span>' : ""}
           </div>
-          <div class="character-meta">${character.relation ? "关系：" + esc(character.relation) + "<br>" : ""}${esc(character.personality || "还没有写性格设定")}</div>
+          <div class="character-meta">${character.relation ? "关系：" + esc(character.relation) + "<br>" : ""}${esc(character.personality || "还没有写性格设定")}${character.speakingStyle ? "<br>说话习惯："+esc(character.speakingStyle) : ""}</div>
         </div>
       </div>
       <div class="character-actions">
@@ -2552,6 +2996,9 @@ function startCharacterForm(id){
   $("characterInitial").value=character ? character.initial : "";
   $("characterRelation").value=character ? character.relation : "";
   $("characterPersonality").value=character ? character.personality : "";
+  $("characterSpeakingStyle").value=character ? (character.speakingStyle||"") : "";
+  $("characterGreeting").value=character ? (character.greetingJa||"") : "";
+  $("characterThemeColor").value=character && character.themeColor ? character.themeColor : "#6fa8bc";
   $("characterFormError").textContent="";
   $("characterFormWrap").hidden=false;
   updateCharacterAvatarPreview();
@@ -2598,31 +3045,27 @@ $("characterAvatarFile").addEventListener("change", async e=>{
 function defaultRepliesFor(personality){
   if(/元气|活泼|直球|开朗/.test(personality)){
     return [
-      {ja:"まかせて！それで、それで？", zh:"交给我！然后呢然后呢？"},
-      {ja:"へえ、面白そう。もっと聞かせて", zh:"欸，听起来很有意思。再多讲点"},
-      {ja:"大丈夫、私がついてるから", zh:"没事，我在呢"},
-    ];
-  }
-  if(/冷静|清冷|安静|细腻|害羞/.test(personality)){
-    return [
-      {ja:"うん、聞いてるよ", zh:"嗯，我在听"},
-      {ja:"そうなんだ、もっと教えて", zh:"这样啊，再多告诉我一点"},
-      {ja:"無理しすぎないでね", zh:"不要太勉强自己哦"},
+      {ja:"交给我！然后呢然后呢？", zh:"交给我！然后呢然后呢？"},
+      {ja:"听起来很有意思，再多讲一点。", zh:"听起来很有意思，再多讲一点。"},
+      {ja:"没事，我在呢。", zh:"没事，我在呢。"},
     ];
   }
   return [
-    {ja:"うん、聞いてるよ", zh:"嗯，我在听"},
-    {ja:"そうなんだ。もっと教えて", zh:"这样啊。再多告诉我一点"},
-    {ja:"今日もゆっくり話そう", zh:"今天也慢慢聊吧"},
+    {ja:"嗯，我在听。", zh:"嗯，我在听。"},
+    {ja:"这样啊，再多告诉我一点。", zh:"这样啊，再多告诉我一点。"},
+    {ja:"今天也慢慢聊吧。", zh:"今天也慢慢聊吧。"},
   ];
 }
 function saveCharacterForm(){
   const jaName=$("characterJaName").value.trim();
   const zhName=$("characterZhName").value.trim();
   const personality=$("characterPersonality").value.trim();
+  const speakingStyle=$("characterSpeakingStyle").value.trim();
+  const greetingJa=$("characterGreeting").value.trim() || "喂，听得见吗？慢慢聊。";
+  const themeColor=$("characterThemeColor").value || "#6fa8bc";
   const relation=$("characterRelation").value.trim();
   if(!jaName || !zhName){
-    $("characterFormError").textContent="日文名和中文名都要填。";
+    $("characterFormError").textContent="显示名和副标题都要填。";
     return;
   }
   const initial=($("characterInitial").value.trim() || zhName.slice(0,1) || jaName.slice(0,1)).slice(0,2);
@@ -2634,23 +3077,25 @@ function saveCharacterForm(){
     character={
       id:"char-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
       isDefault:false, unread:0, replyIdx:0,
-      greetingJa:"聞こえる？ ゆっくり話そう",
-      greetingZh:"能听见吗？慢慢聊吧",
-      messages:[{from:"them", ja:"はじめまして。これからよろしくね", zh:"初次见面，以后请多关照", time:nowTime()}],
+      greetingJa:"喂，听得见吗？慢慢聊。",
+      greetingZh:"新角色",
+      messages:[{from:"them", ja:"初次见面，以后请多关照。", zh:"初次见面，以后请多关照。", time:nowTime()}],
       replies:defaultRepliesFor(personality),
       watchReactions:[],
     };
     characterState.characters.push(character);
   }
-  Object.assign(character,{jaName,zhName,initial,avatar:characterAvatarDraft,personality,relation});
+  Object.assign(character,{jaName,zhName,initial,avatar:characterAvatarDraft,personality,speakingStyle,greetingJa,themeColor,relation});
   if(!saveCharacterState()){
     if(isNew) characterState.characters=characterState.characters.filter(c=>c.id!==character.id);
     $("characterFormError").textContent="保存失败：浏览器 localStorage 空间不足。头像小一点，或先删一些表情包 / 角色。";
     return;
   }
   cancelCharacterForm();
+  if(character.id===characterState.activeId && typeof applyTheme==="function") applyTheme(themeColor);
   renderCharacterSurfaces();
-  toast(isNew ? "角色建好了" : "角色已更新");
+  if(typeof renderDream==="function") renderDream();
+  toast(isNew ? "角色建好了" : "角色已更新，聊天和动态已生效");
 }
 function deleteCharacter(id){
   const character=characterState.characters.find(c=>c.id===id);
@@ -2674,7 +3119,7 @@ function deleteCharacter(id){
    玩家可选预设色，或导入自己的十六进制色号；选择存 localStorage。
    深浅色阶由主色自动推导，顶栏等主色之上的文字按对比度自动切白/深。 */
 const THEME_PRESETS = [
-  { name:"樱粉",   hex:"#F7A8C4" },
+  { name:"海盐蓝", hex:"#6FA8BC" },
   { name:"LINE 绿", hex:"#06C755" },
   { name:"晴空蓝", hex:"#5BA8E8" },
   { name:"葡萄紫", hex:"#9B7EDE" },
@@ -2683,7 +3128,7 @@ const THEME_PRESETS = [
   { name:"墨黑",   hex:"#2B2B2B" },
 ];
 const DEFAULT_THEME = THEME_PRESETS[0].hex;
-const THEME_KEY = "line-template-theme";
+const THEME_KEY = "example-character-theme";
 let currentTheme = DEFAULT_THEME;
 
 function normalizeHex(input){
@@ -2773,7 +3218,7 @@ function resetTheme(){
   $("themeErr").textContent = "";
   $("customHex").value = "";
   applyTheme(DEFAULT_THEME);
-  toast("已恢复默认樱粉");
+  toast("已恢复海盐蓝");
 }
 function initTheme(){
   renderPresets();
@@ -2786,7 +3231,7 @@ function initTheme(){
 /* ================= 拟真人格（原型演示） =================
    设置存 localStorage；正式版把作息表、情绪状态、长期记忆存服务端，
    由调度器决定何时回、回多快，并把语言习惯写进系统提示词。 */
-const REALISM_KEY="line-template-realism-v1";
+const REALISM_KEY="example-character-realism-v1";
 const REALISM_DEFAULTS={speed:"natural",activity:"free",mood:"calm",register:"tame",
   kaomoji:"rare",punct:"space",voiceRate:100,catchphrase:"",
   burst:true,readSkip:false,recallResend:false};
@@ -2806,22 +3251,13 @@ function computeReplyDelay(settings, character){
   return Math.round(base*act*mood*shy*jitter);
 }
 function splitReply(r){
-  /* 连续短消息：按空格/标点把一句拆成两条短气泡，避免小作文 */
-  const jaParts=String(r.ja).split(/(?<=[。！？…])\s*|\s+/).filter(Boolean);
-  const zhParts=String(r.zh).split(/(?<=[。！？…])\s*|，/).filter(Boolean);
-  if(jaParts.length<2) return [r, {ja:"……ね", zh:"……对吧"}].slice(0,1).concat(
-    String(r.ja).length>10 ? [{ja:"うん", zh:"嗯"}] : []);
-  return jaParts.slice(0,3).map((ja,i)=>({ja, zh:zhParts[i]||r.zh}));
+  const parts=String(r.ja).split(/(?<=[。！？…])\s*/).filter(Boolean);
+  if(parts.length<2) return [r];
+  return parts.slice(0,3).map(text=>({ja:text, zh:text}));
 }
-function applyLanguageHabits(ja, settings){
-  let out=String(ja);
-  if(settings.register==="keigo" && !/(です|ます|ください)[。！？]?$/.test(out)){
-    out=out.replace(/[。！？]?$/,"")+"です";
-  }
-  if(settings.punct==="space") out=out.replace(/。/g," ");
+function applyLanguageHabits(text, settings){
+  let out=String(text);
   if(settings.punct==="ellipsis" && !out.endsWith("……")) out=out.replace(/[。！？]?$/,"")+"……";
-  if(settings.kaomoji==="often" && Math.random()<0.6) out+=" (´▽`)";
-  else if(settings.kaomoji==="rare" && Math.random()<0.18) out+=" (´-`)";
   return out;
 }
 function renderRealismSettings(){
@@ -2982,7 +3418,7 @@ function fulfillVirtualPurchase(character, items, onDone){
     setTimeout(()=>{
       const {service,tier}=splitServiceTier(it.item,it.kind);
       const msg={from:"them",kind:"virtual_purchase",
-        ja:`[ギフト] ${service} ${tier}`,zh:`[赠送] ${service} ${tier}`,
+        ja:`[赠送] ${service} ${tier}`,zh:`[赠送] ${service} ${tier}`,
         time:nowTime(),sentAt:Date.now(),
         purchase:{id:newClientId(),kind:it.kind,service,tier,item:it.item,
           giver:character.jaName,receiver:"你",
@@ -3040,10 +3476,10 @@ const EXP_W=720, EXP_H=1560, EXP_HEADER=148, EXP_INPUT=132, EXP_PAD=36;
 function exportTheme(){
   const cs=getComputedStyle(document.documentElement);
   const v=(n,f)=>cs.getPropertyValue(n).trim()||f;
-  return {theme:v("--theme","#f7a8c4"),deep:v("--theme-deep","#e75d92"),
-    bg:v("--theme-bg","#fdf3f7"),bubbleMe:v("--theme-bubble","#ffd3e2"),
+  return {theme:v("--theme","#6fa8bc"),deep:v("--theme-deep","#2f6f86"),
+    bg:v("--theme-bg","#fbf7ec"),bubbleMe:v("--theme-bubble","#cfe8ef"),
     onTheme:v("--on-theme","#fff"),muted:v("--muted","#9a8a91"),
-    line:v("--theme-line","#f3dbe4"),soft:v("--theme-soft","#fdeef4")};
+    line:v("--theme-line","#d8e6e2"),soft:v("--theme-soft","#eef6f3")};
 }
 const EXP_FONT='"PingFang SC","Hiragino Sans","Noto Sans SC",sans-serif';
 function expMeasureCtx(){
@@ -3241,10 +3677,10 @@ function drawExportScene(ctx,messages,layout,state,images,opts){
   const topY=viewTop+24-state.scrollY;
   /* 日期胶囊 */
   ctx.font=`600 24px ${EXP_FONT}`;
-  const dw=ctx.measureText("今日").width+52;
+  const dw=ctx.measureText("今天").width+52;
   ctx.fillStyle=th.theme; expRoundRect(ctx,(EXP_W-dw)/2,topY,dw,46,23); ctx.fill();
   ctx.fillStyle=th.onTheme; ctx.textAlign="center";
-  ctx.fillText("今日",EXP_W/2,topY+32); ctx.textAlign="left";
+  ctx.fillText("今天",EXP_W/2,topY+32); ctx.textAlign="left";
   layout.items.forEach((it,i)=>{
     if(i>=state.shown) return;
     const pop=i===state.popIndex?state.popScale:1;
@@ -3721,7 +4157,7 @@ function oocCheck(text, character, settings){
 function runOocCheck(){
   const result=oocCheck($("oocInput").value, activeCharacter(), loadRealismSettings());
   $("oocResult").textContent=result.ok
-    ? "✓ 没查出明显 OOC：长度、语体、标点都贴合「"+activeCharacter().zhName+"」的设定。\n（原型规则检查；正式版 AI 还会看语义与关系分寸。）"
+    ? "✓ 没查出明显 OOC：长度、语体、标点都贴合「"+activeCharacter().jaName+"」的设定。\n（原型规则检查；正式版 AI 还会看语义与关系分寸。）"
     : "可能出戏的地方：\n"+result.issues.map(i=>"・"+i).join("\n")+"\n\n改法参考："+result.suggestion;
 }
 function fillLastReplyForOoc(){
@@ -3731,7 +4167,7 @@ function fillLastReplyForOoc(){
 }
 
 /* ================= 梦向小屋 ================= */
-const DREAM_KEY="line-template-dream-v1";
+const DREAM_KEY="example-character-dream-v1";
 function loadDreamState(){
   try{
     const saved=JSON.parse(localStorage.getItem(DREAM_KEY)||"null");
@@ -3749,53 +4185,93 @@ function openDream(anchor){
   show("dreamView");
   if(anchor==="moments") setTimeout(()=>$("momentsTitle").scrollIntoView({behavior:"smooth"}),60);
 }
+function momentStore(){
+  if(!Array.isArray(dreamState.moments)) dreamState.moments=[];
+  if(!dreamState.momentState || typeof dreamState.momentState!=="object") dreamState.momentState={};
+  return dreamState;
+}
+function allMoments(){
+  momentStore();
+  return [...dreamState.moments, ...EXAMPLE_CHARACTER.moments];
+}
+function renderMoments(){
+  momentStore();
+  $("momentList").innerHTML=allMoments().map(m=>{
+    const st=dreamState.momentState[m.id]||{liked:false,comments:[]};
+    const likes=[...(m.likes||[])];
+    if(st.liked && !likes.includes("你")) likes.push("你");
+    const comments=[...(m.comments||[]), ...(st.comments||[])];
+    const displayAuthor=m.author==="白栖澪" ? activeCharacter().jaName : m.author;
+    const authorAvatar=m.author==="白栖澪" ? avatarHTML(activeCharacter(),"avatar sm") : playerAvatarHTML();
+    return `<div class="moment-card">
+      <div class="moment-head">${authorAvatar}<div class="m-meta">${esc(displayAuthor)} · ${esc(m.time)}</div></div>
+      <div class="m-text">${esc(m.text)}</div>
+      <div class="moment-comments">♡ ${likes.length}${likes.length?" · "+likes.map(esc).join("、"):""}
+      ${comments.map(c=>`<br><b>${esc(c.from==="白栖澪"?activeCharacter().jaName:c.from)}</b>：${esc(c.text)}`).join("")}</div>
+      <div class="tool-row" style="margin-top:10px">
+        <button class="ghost-btn" onclick="toggleMomentLike('${esc(m.id)}')">${st.liked?"取消点赞":"点赞"}</button>
+        <button class="ghost-btn" onclick="commentMoment('${esc(m.id)}')">评论</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function postMoment(){
+  const input=$("momentInput"); const text=input.value.trim();
+  if(!text){ toast("先写一句动态"); return; }
+  momentStore();
+  const nick=(extraState.identity && extraState.identity.myName) || "客人";
+  dreamState.moments.unshift({id:"user-moment-"+Date.now(), author:nick, time:"刚刚", text,
+    likes:[activeCharacter().jaName], comments:[{from:activeCharacter().jaName, text:"看见了。海风好像也跟着吹进茶屋了。"}]});
+  if(!saveDreamState()){ dreamState.moments.shift(); toast("保存失败：本机存储空间不足"); return; }
+  input.value=""; renderMoments(); toast("动态发好了，"+activeCharacter().jaName+"已经看见");
+}
+function toggleMomentLike(id){
+  momentStore();
+  const st=dreamState.momentState[id]||{liked:false,comments:[]};
+  st.liked=!st.liked; dreamState.momentState[id]=st;
+  saveDreamState(); renderMoments();
+}
+function commentMoment(id){
+  const text=prompt("写一句评论");
+  if(!text || !text.trim()) return;
+  momentStore();
+  const st=dreamState.momentState[id]||{liked:false,comments:[]};
+  st.comments=st.comments||[];
+  const nick=(extraState.identity && extraState.identity.myName) || "客人";
+  st.comments.push({from:nick, text:text.trim()});
+  const moment=allMoments().find(m=>m.id===id);
+  if(moment && moment.author==="白栖澪")
+    st.comments.push({from:activeCharacter().jaName, text:"嗯，我看见了。等茶温好再慢慢回你。"});
+  dreamState.momentState[id]=st;
+  saveDreamState(); renderMoments();
+}
 function renderDream(){
   const character=activeCharacter();
   const seedDiary=[
-    {date:"昨日", text:"今日、"+character.jaName+"視点：她说起今天吃的东西时眼睛亮亮的。……そういう顔、ずるいと思う。"},
+    {date:"昨日", text:"打烊后整理漂流瓶，有一只里面写着“别忘了吃早饭”。不知道是谁留下的，但愿他自己也记得。"},
+    {date:"前天", text:"客人说起最近很累。我没有劝什么，只把桂花乌龙多温了一会儿。有些话，热茶比道理管用。"},
   ];
   const entries=[...seedDiary, ...dreamState.diary];
   $("diaryList").innerHTML=entries.map(e=>
-    `<div class="diary-entry"><div class="d-date">${esc(e.date)} · ${esc(character.jaName)}の日記</div><div class="d-text">${esc(e.text)}</div></div>`).join("");
-  const others=characterState.characters.filter(c=>c.id!==character.id);
-  const commenter=others[0];
-  // 动态不只有主角色互动：其他成员都会点赞、评论（私密动态才只给主角色），点赞名单直接显示、名字只日文
-  const momentLines=["いいなあ、今度誘ってよ","写真うまいね","……保存した","次は私も連れてって"];
-  const likeLine=others.length?`♡ ${others.length+2} · ${others.map(c=>esc(c.jaName)).join("、")}、あなた`:"♡ 1 · あなた";
-  const otherComments=others.map((c,i)=>`<br><b>${esc(c.jaName)}</b>：${momentLines[i%momentLines.length]}`).join("");
-  $("momentList").innerHTML=`
-    <div class="moment-card">
-      <div class="m-meta">${esc(character.jaName)} · 2時間前</div>
-      <div class="m-text">帰り道、夕焼けがきれいだった。次は一緒に見たいな。</div>
-      <div class="moment-comments">${likeLine}${otherComments}<br><b>あなた</b>：今度一緒に見よう</div>
-    </div>
-    <div class="moment-card">
-      <div class="m-meta">あなた · 昨日</div>
-      <div class="m-text">今日のごはん、うまくいった。</div>
-      <div class="moment-comments">♡ ${characterState.characters.length} · ${characterState.characters.map(c=>esc(c.jaName)).join("、")}${characterState.characters.map((c,i)=>`<br><b>${esc(c.jaName)}</b>：${["……食べたい","次は一緒に作ろう","写真だけでお腹すいた"][i%3]}`).join("")}</div>
-    </div>
-    <div class="moment-card">
-      <div class="m-meta">${esc(commenter?commenter.jaName:character.jaName)} · 昨日</div>
-      <div class="m-text">新しいカフェ見つけた。あの子、絶対好きな味だと思う。</div>
-      <div class="moment-comments">♡ 5<br><b>${esc(character.jaName)}</b>：……連れて行くなら、僕も行く</div>
-    </div>`;
+    `<div class="diary-entry"><div class="d-date">${esc(e.date)} · ${esc(character.jaName)}的日记</div><div class="d-text">${esc(e.text)}</div></div>`).join("");
+  renderMoments();
   const inviteState=dreamState.inviteState;
   $("inviteCard").innerHTML=`
-    <h3>💌 ${esc(character.jaName)} からのお誘い</h3>
-    <p style="margin:0 0 10px;font-size:14px;line-height:1.7">今週末、駅前のカフェに行かない？<br>土曜 14:00 · 駅前カフェ「そら」</p>
+    <h3>🍵 茶屋约定</h3>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.7">周六傍晚，旧灯塔下有一场小小的露天电台。<br>你要是来，我把靠窗的位置和桂花乌龙都留好。</p>
     <div class="tool-row">
-      <button class="send-btn" onclick="answerInvite('yes')" ${inviteState==="yes"?"disabled":""}>${inviteState==="yes"?"行く約束した ✓":"行く"}</button>
-      <button class="ghost-btn" onclick="answerInvite('later')">別の日にする</button>
+      <button class="send-btn" onclick="answerInvite('yes')" ${inviteState==="yes"?"disabled":""}>${inviteState==="yes"?"说好了 ✓":"我会去"}</button>
+      <button class="ghost-btn" onclick="answerInvite('later')">改天吧</button>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">${inviteState==="yes"?"已接受：正式版会自动写进共同日历并提前提醒。":inviteState==="later"?"已改期：正式版会让角色重新提一个时间。":"接受后正式版会写进共同日历。"}</p>`;
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">${inviteState==="yes"?"已记下：正式版可自动写进共同日历并提前提醒。":inviteState==="later"?"没关系，茶屋一直开着。":"只是熟客之间的约定，不用有负担。"}</p>`;
   $("pastChatCard").innerHTML=`
-    <p style="margin:0 0 8px"><b>相识初期（补写）</b></p>
-    <p style="margin:0 0 6px;font-size:14px;line-height:1.7">${esc(character.jaName)}：……はじめまして。緊張してる？<br>あなた：ちょっとだけ<br>${esc(character.jaName)}：僕も。……同じだね</p>
+    <p style="margin:0 0 8px"><b>第一次来茶屋（补写）</b></p>
+    <p style="margin:0 0 6px;font-size:14px;line-height:1.7">白栖澪：客人，靠窗还有位置。外面风大，先坐下吧。<br>你：你怎么知道我第一次来？<br>白栖澪：熟客进门不会先看菜单。你看了三次。</p>
     <p style="margin:0;font-size:12px;color:var(--muted)">这是回忆补写演示，不是真实聊天存档。</p>`;
   $("timelineStage").value=dreamState.timeline||"early";
   renderTimelineNote();
   if(dreamState.profileArt){
-    $("profileArtWrap").innerHTML=`<img class="art" src="${dreamState.profileArt}" alt="梦设立绘">`;
+    $("profileArtWrap").innerHTML=`<img class="art" src="${dreamState.profileArt}" alt="角色图">`;
   }
   $("lockStatus").textContent=dreamState.pin ? "已设置密码，点右上角锁图标上锁。" : "还没设置密码。";
   document.body.classList.toggle("plain-mode", !!dreamState.plain);
@@ -3803,24 +4279,24 @@ function renderDream(){
 function addDiaryEntry(){
   const text=$("diaryInput").value.trim();
   if(!text){ toast("先写一句"); return; }
-  dreamState.diary.push({date:"今日", text});
+  dreamState.diary.push({date:"今天", text});
   if(!saveDreamState()){ dreamState.diary.pop(); toast("保存失败：本机存储空间不足"); return; }
   $("diaryInput").value=""; renderDream(); toast("记进日记了");
 }
 function answerInvite(answer){
   dreamState.inviteState=answer; saveDreamState(); renderDream();
-  toast(answer==="yes" ? "约好了，周六见" : "改天再约");
+  toast(answer==="yes" ? "说好了，周六傍晚见" : "没关系，改天再来");
 }
 function startBedtimeCall(){
   startCall();
-  $("callGreetingJa").textContent="おやすみ。寝るまで、ここにいるよ";
-  $("callGreetingZh").textContent="晚安。睡着之前，我都在这里";
+  $("callGreetingJa").textContent="晚安。电台还开着，你睡着之前，我都在。";
+  $("callGreetingZh").textContent="白栖澪 · 夜间电台";
 }
 const STORY_LINES={
-  rain:{ja:"雨、降ってきたね。傘、持ってる？迎えに行こうか",zh:"下雨了。你带伞了吗？要不要我去接你"},
-  birthday:{ja:"お誕生日おめでとう。今年も隣で祝えて、嬉しい",zh:"生日快乐。今年也能在你身边庆祝，很开心"},
-  xmas:{ja:"メリークリスマス。プレゼント、渡したいものがあるんだ",zh:"圣诞快乐。有份礼物想亲手给你"},
-  valentine:{ja:"……はい、これ。受け取ってくれる？",zh:"……给，这个。你愿意收下吗"},
+  rain:{ja:"外面下雨了。你带伞了吗？没带的话，在茶屋多坐一会儿，雨小了我送你到路口。",zh:"外面下雨了。你带伞了吗？没带的话，在茶屋多坐一会儿，雨小了我送你到路口。"},
+  birthday:{ja:"生日快乐。今天这杯桂花乌龙算我请的，蛋糕我就不做了……怕翻车。",zh:"生日快乐。今天这杯桂花乌龙算我请的，蛋糕我就不做了……怕翻车。"},
+  xmas:{ja:"圣诞快乐。灯塔的光今晚特别亮，我给你留了靠窗的位置。",zh:"圣诞快乐。灯塔的光今晚特别亮，我给你留了靠窗的位置。"},
+  valentine:{ja:"今天茶屋的客人都在交换巧克力。我这里只有热茶，你要不要？",zh:"今天茶屋的客人都在交换巧克力。我这里只有热茶，你要不要？"},
 };
 function triggerStory(kind){
   const line=STORY_LINES[kind]; if(!line) return;
@@ -3831,9 +4307,9 @@ function triggerStory(kind){
   toast("剧情消息已发到单聊");
 }
 function renderTimelineNote(){
-  const notes={early:"刚认识不久，称呼还带一点距离感。",
-    close:"关系拉近，话题更随意，偶尔直球。",
-    after:"经历过重要事件，情绪与称呼都有变化。"};
+  const notes={early:"刚成为熟客，她称呼你「客人」，关心都藏在茶里。",
+    close:"已经是朋友，填了昵称她会直呼其名，话题更随意。",
+    after:"一起经历过打雷的夜晚或露天电台，彼此更信任，但仍是朋友。"};
   $("timelineNote").textContent=notes[$("timelineStage").value]||"";
 }
 function saveTimelineStage(){
@@ -3865,7 +4341,7 @@ function unlockNow(){
 }
 function togglePlainMode(){
   dreamState.plain=!dreamState.plain; saveDreamState(); renderDream();
-  toast(dreamState.plain ? "已切普通界面（预览已隐藏）" : "已切回梦向界面");
+  toast(dreamState.plain ? "已切普通界面（预览已隐藏）" : "已切回日常界面");
 }
 
 
@@ -3878,15 +4354,15 @@ function pushSpecial(kind, ja, zh, from="them"){
   activeMessages().push(m); saveCharacterState(); renderCharacterRows();
   openChat(activeCharacter().id); scrollBottom(); return m;
 }
-function sendLocationCard(){ pushSpecial("location","駅前のカフェにいるよ","我在车站前的咖啡店（模拟位置，非真实定位）","me"); toast("位置卡已发送（虚构演示）"); }
+function sendLocationCard(){ pushSpecial("location","我在旧灯塔旁的茶屋","我在旧灯塔旁的茶屋（模拟位置，非真实定位）","me"); toast("位置卡已发送（虚构演示）"); }
 function sendGift(){ extraState.giftCount=(extraState.giftCount||0)+1; saveExtraState();
   const c=activeCharacter();
   const msg={from:"me",kind:"virtual_purchase",
-    ja:"[ギフト] 限定贴图主题",zh:"[赠送] 限定贴图主题",
+    ja:"[赠送] 限定贴图主题",zh:"[赠送] 限定贴图主题",
     time:nowTime(),sentAt:Date.now(),
     purchase:{id:newClientId(),kind:"gift",service:"限定贴图主题",tier:"赠送",
-      item:"限定贴图主题",giver:"あなた",receiver:c.jaName,
-      amount:"",duration:"",note:"プレゼント、受け取って",status:"processing"}};
+      item:"限定贴图主题",giver:(extraState.identity&&extraState.identity.myName)||"客人",receiver:c.jaName,
+      amount:"",duration:"",note:"送给你，收下吧",status:"processing"}};
   activeMessages().push(msg); saveCharacterState(); renderCharacterRows();
   openChat(c.id); scrollBottom();
   setTimeout(()=>{ msg.purchase.status="delivered"; saveCharacterState();
@@ -3923,9 +4399,9 @@ function renderCompanion(){
       <p>当前称呼阶段：<b>${callNames[extraState.callStage||0]}</b>（从姓氏 → 名字 → 亲昵称呼）</p>
       <div class="tool-row">
         <button class="ghost-btn" onclick="advanceCallStage()">关系拉近一点（演示进化）</button>
-        <button class="ghost-btn" onclick="toggleCoupleAvatar()">${extraState.coupleAvatar?"取消情侣头像关联":"关联情侣头像"}</button>
+        <button class="ghost-btn" onclick="toggleCoupleAvatar()">${extraState.coupleAvatar?"取消成套头像关联":"关联成套头像"}</button>
       </div>
-      <p style="font-size:13px;color:var(--muted)">${extraState.coupleAvatar?"情侣头像已关联：换头像时双方一起换（原型标记演示）。":"情侣头像未关联。"}</p>
+      <p style="font-size:13px;color:var(--muted)">${extraState.coupleAvatar?"成套头像已关联：换头像时双方一起换（原型标记演示）。":"成套头像未关联。"}</p>
     </div>
     <h2>消息收藏夹</h2>
     <div class="tool-card">${favs.length?favs.map(m=>`<p>★ ${esc(m.ja||m.zh||"[表情包]")} <span style="color:var(--muted);font-size:12px">${esc(m._char)} · ${esc(m.time||"")}</span></p>`).join(""):"<p>还没有收藏。回单聊长按任意消息点「收藏」，告白、晚安、心动语音都能收进来。</p>"}</div>
@@ -3939,7 +4415,7 @@ function renderCompanion(){
     <div class="tool-card"><p>今年聊天 <b>${total}</b> 条 · 收藏 <b>${favs.length}</b> 条 · 送出礼物 <b>${extraState.giftCount||0}</b> 次 · 常用称呼「${callNames[extraState.callStage||0]}」</p>
     <p style="font-size:13px;color:var(--muted)">原型按本机记录统计；正式版加通话时长、最常聊时段、关键词云。</p></div>
     <h2>手写信件 · 节日贺卡</h2>
-    <div class="hand-letter" id="handLetter">拝啓<br>いつもありがとう。今日も、あなたのことを考えていました。<br>—— ${esc(c.jaName)}</div>
+    <div class="hand-letter" id="handLetter">见字如面。<br>谢谢你常来茶屋。今天的海很安静，茶也温好了。<br>—— ${esc(c.jaName)}</div>
     <div class="tool-row" style="margin:12px 0">
       <select id="cardSel"><option value="xmas">圣诞节</option><option value="newyear">新年</option><option value="tanabata">七夕</option></select>
       <button class="send-btn" onclick="sendFestivalCard()">发送节日贺卡到单聊</button>
@@ -3976,13 +4452,13 @@ function sendFestivalCard(){
 }
 function startSleepCall(){
   startCall();
-  $("callGreetingJa").textContent="おやすみ……寝るまで、電話つないだままでいいよ";
+  $("callGreetingJa").textContent="晚安……睡着之前，电话就这样开着吧。";
   $("callGreetingZh").textContent="晚安……睡着之前，电话就这样挂着吧（计时/静音见通话页，环境音正式版接入）";
 }
 function addJournal(){
   const t=$("journalInput").value.trim(); if(!t){ toast("先写一句"); return; }
   extraState.journal=extraState.journal||[];
-  extraState.journal.push({date:"今日",text:t});
+  extraState.journal.push({date:"今天",text:t});
   if(!saveExtraState()){ extraState.journal.pop(); toast("保存失败：存储空间不足"); return; }
   renderCompanion(); toast("记进手账了");
 }
@@ -3999,7 +4475,7 @@ function renderChatPlus(){
     <div id="albumCommentBox"></div>
     <h2>聊天记事本</h2>
     <div id="notebookList">${(extraState.notebook||[]).map(n=>`<div class="diary-entry"><div class="d-text">📌 ${esc(n.text)} <button class="ghost-btn" style="float:right" onclick="deleteNote('${n.id}')">删除</button></div></div>`).join("")}</div>
-    <div class="tool-card"><input id="noteInput" placeholder="约会计划 / 共同愿望 / 重要约定" style="width:100%;border:1px solid var(--theme-line);border-radius:10px;padding:9px">
+    <div class="tool-card"><input id="noteInput" placeholder="茶屋约定 / 共同愿望 / 重要约定" style="width:100%;border:1px solid var(--theme-line);border-radius:10px;padding:9px">
       <div class="tool-row" style="margin-top:10px"><button class="send-btn" onclick="addNote()">记下来</button></div></div>
     <h2>限时动态</h2>
     <div class="moment-card"><div class="m-meta">${esc(c.jaName)} · 限时动态 · 私密可见（仅你）</div>
@@ -4046,7 +4522,7 @@ function addNote(){
 }
 function deleteNote(id){ extraState.notebook=(extraState.notebook||[]).filter(n=>n.id!==id); saveExtraState(); renderChatPlus(); }
 function sendVoiceDemo(){
-  pushSpecial("voice","🎙 0:06「今日もお疲れさま」","语音转文字：今天也辛苦了（原文与翻译都保留）");
+  pushSpecial("voice","🎙 0:06「今天也辛苦了，茶温好了」","语音转文字：今天也辛苦了，茶温好了");
 }
 function searchMessages(){
   const kw=$("searchKw").value.trim(), type=$("searchType").value;
@@ -4065,7 +4541,7 @@ function searchMessages(){
     : "<p>没找到。换个关键词试试（正式版支持按日期范围查）。</p>";
 }
 function addFriendDemo(){
-  pushSpecial("card","はじめまして。これからよろしくね","初次见面，以后请多关照（添加好友后的第一条）");
+  pushSpecial("card","初次见面，以后请多关照。","初次见面，以后请多关照。");
 }
 function toggleBlock(){
   extraState.blocked=!extraState.blocked; saveExtraState(); renderChatPlus();
@@ -4112,7 +4588,7 @@ function renderSocial(){
 
 /* ================= 群聊与备注切换 =================
    多人群聊：多角色成员、水群轮流发言、@某人优先回应、群名可改、成员增减。
-   备注切换：随时改对方对「我」的备注、我的昵称/头像、角色昵称、情侣头像；
+   备注切换：随时改对方对「我」的备注、我的昵称/头像、角色昵称、成套头像；
    改动在群聊与当前单聊留系统小字。历史显示规则可选：
    current=旧消息跟随现在的名字/头像；snapshot=保留发送当时的快照。
    原型存 localStorage；正式版群消息按 groupId 分表、成员关系与备注由服务端校验，
@@ -4128,7 +4604,7 @@ function groupReplyPlan(memberIds, mentionedIds){
 }
 function resolveDisplayName(senderId, msg, identity, characters){
   const snap = identity && identity.historyMode==="snapshot";
-  if(senderId==="me") return snap && msg && msg.nameSnapshot ? msg.nameSnapshot : (identity ? identity.myName : "わたし");
+  if(senderId==="me") return snap && msg && msg.nameSnapshot ? msg.nameSnapshot : (identity ? identity.myName : "客人");
   const c=characters.find(x=>x.id===senderId);
   if(snap && msg && msg.nameSnapshot) return msg.nameSnapshot;
   return c ? c.jaName : "？";
@@ -4144,16 +4620,15 @@ function validGroupImage(src){
 }
 function ensureGroupState(){
   if(!extraState.identity || typeof extraState.identity!=="object")
-    extraState.identity={myName:"わたし", myInitial:"私", historyMode:"current", remarks:{}};
+    extraState.identity={myName:"客人", myInitial:"客", avatar:"", historyMode:"current", remarks:{}};
   if(!extraState.identity.remarks) extraState.identity.remarks={};
   const ids=characterState.characters.map(c=>c.id);
   if(!extraState.group || typeof extraState.group!=="object" || !Array.isArray(extraState.group.messages)){
     const a=characterState.characters[0], b=characterState.characters[1]||a;
-    extraState.group={name:"みんなの部屋", memberIds:ids.slice(0,3), messages:[
-      {senderId:a.id, ja:"みんな、今日もお疲れさま", zh:"大家，今天也辛苦了", time:"21:00", nameSnapshot:a.jaName, initialSnapshot:a.initial},
-      {senderId:b.id, ja:"お疲れ！ねえ、週末どこ行く？", zh:"辛苦啦！喂，周末去哪？", time:"21:01", nameSnapshot:b.jaName, initialSnapshot:b.initial},
-      {senderId:a.id, ja:"……まだ決めてない。みんなの意見聞きたい", zh:"……还没决定，想听听大家的意见", time:"21:02", nameSnapshot:a.jaName, initialSnapshot:a.initial},
-      {senderId:b.id, kind:"image", image:GROUP_DEMO_IMAGE, ja:"今日の空、きれいだった", zh:"今天的天空，很好看", time:"21:03", nameSnapshot:b.jaName, initialSnapshot:b.initial},
+    extraState.group={name:"茶屋小房间", memberIds:ids.slice(0,3), messages:[
+      {senderId:a.id, ja:"茶温好了，大家慢慢聊。", zh:"茶温好了，大家慢慢聊。", time:"21:00", nameSnapshot:a.jaName, initialSnapshot:a.initial},
+      {senderId:b.id, ja:"我带了新唱片，周末一起听？", zh:"我带了新唱片，周末一起听？", time:"21:01", nameSnapshot:b.jaName, initialSnapshot:b.initial},
+      {senderId:a.id, ja:"好。靠窗的位置给你们留着。", zh:"好。靠窗的位置给你们留着。", time:"21:02", nameSnapshot:a.jaName, initialSnapshot:a.initial},
     ]};
   }
   extraState.group.memberIds=(extraState.group.memberIds||[]).filter(id=>ids.includes(id));
@@ -4177,7 +4652,7 @@ function groupAvatarHTML(senderId, m){
   const snap=extraState.identity.historyMode==="snapshot";
   if(senderId==="me"){
     const ini=snap && m.initialSnapshot ? m.initialSnapshot : extraState.identity.myInitial;
-    return `<span class="avatar sm">${esc(ini||"私")}</span>`;
+    return `<span class="avatar sm">${esc(ini||"客")}</span>`;
   }
   const c=characterState.characters.find(x=>x.id===senderId);
   if(!c) return `<span class="avatar sm">？</span>`;
@@ -4209,7 +4684,7 @@ function groupBubbleEl(m){
     ${photo}<div class="bubble">${highlightMentions(m.ja||"")}</div></div>
     <span class="stamp">${esc(m.time||"")}</span>`;
   const bubble=wrap.querySelector(".bubble");
-  bubble.title="点按切换中日";
+  bubble.title="群聊消息";
   bubble.onclick=()=>{ lang=lang==="ja"?"zh":"ja";
     bubble.innerHTML=lang==="ja" ? highlightMentions(m.ja||"") : esc(m.zh||m.ja||""); };
   return wrap;
@@ -4217,7 +4692,7 @@ function groupBubbleEl(m){
 function renderGroupMessages(){
   const box=$("groupMessages"); if(!box) return;
   const g=ensureGroupState();
-  box.innerHTML=`<div class="date-pill">今日</div><div class="hint">全员水群中 · @某人他会先回 · 点气泡切换中日 · ⚙ 改群名/成员/备注</div>`;
+  box.innerHTML=`<div class="date-pill">今天</div><div class="hint">群聊 · @某人她会先回 · ⚙ 改群名/成员/备注</div>`;
   g.messages.forEach(m=>box.appendChild(groupBubbleEl(m)));
   requestAnimationFrame(()=>{ box.scrollTop=box.scrollHeight; });
 }
@@ -4250,24 +4725,28 @@ function syncGroupPanel(){
   $("historyModeSelect").value=extraState.identity.historyMode;
 }
 function openGroup(){ ensureGroupState(); syncGroupPanel(); renderGroupMessages(); show("groupView"); }
+function openExampleGroup(){
+  if(characterState.characters.length<2){ toast("本分支默认单人版；在角色配置里新增第二个角色后就能开群聊"); return; }
+  openGroup();
+}
 function toggleGroupPanel(){ const p=$("groupPanel"); p.hidden=!p.hidden; if(!p.hidden) syncGroupPanel(); }
 function renameGroup(){
   const g=ensureGroupState(); const name=$("groupNameInput").value.trim();
   if(!name || name===g.name) return;
   g.name=name; saveExtraState(); syncGroupPanel(); renderCharacterRows();
-  pushSysNote(`グループ名が「${name}」に変わった`, `群名改成了「${name}」`);
+  pushSysNote(`群名改成了「${name}」`, `群名改成了「${name}」`);
 }
 function toggleGroupMember(id, checked){
   const g=ensureGroupState(); const c=characterState.characters.find(x=>x.id===id);
   if(!c) return;
   if(checked && !g.memberIds.includes(id)){ g.memberIds.push(id);
     saveExtraState(); syncGroupPanel(); renderCharacterRows();
-    pushSysNote(`${c.jaName}がグループに入った`, `${c.jaName}加入了群聊`); }
+    pushSysNote(`${c.jaName}加入了群聊`, `${c.jaName}加入了群聊`); }
   else if(!checked){
     if(g.memberIds.length<=1){ toast("群里至少保留一位角色"); syncGroupPanel(); return; }
     g.memberIds=g.memberIds.filter(x=>x!==id);
     saveExtraState(); syncGroupPanel(); renderCharacterRows();
-    pushSysNote(`${c.jaName}がグループを出た`, `${c.jaName}退出了群聊`); }
+    pushSysNote(`${c.jaName}退出了群聊`, `${c.jaName}退出了群聊`); }
 }
 let mentionIdx=0;
 function insertMention(){
@@ -4278,10 +4757,10 @@ function insertMention(){
   input.focus();
 }
 const GROUP_WATER=[
-  {ja:"わかる、それな", zh:"懂，就是那个"},
-  {ja:"へえ、面白そう。もっと聞かせて", zh:"欸，听起来有意思，再多讲点"},
-  {ja:"……ちょっと笑っちゃった", zh:"……有点被逗笑了"},
-  {ja:"今日は早く寝ようね、みんな", zh:"今天早点睡哦，大家"},
+  {ja:"嗯，我在听。茶先趁热喝。", zh:"嗯，我在听。茶先趁热喝。"},
+  {ja:"这样啊，再多告诉我一点。", zh:"这样啊，再多告诉我一点。"},
+  {ja:"……刚才那句，我笑了。", zh:"……刚才那句，我笑了。"},
+  {ja:"夜深了，大家早点休息。电台还开着。", zh:"夜深了，大家早点休息。电台还开着。"},
 ];
 function sendGroupMessage(){
   const input=$("groupInput"); const zh=input.value.trim(); if(!zh) return;
@@ -4306,10 +4785,10 @@ function sendGroupMessage(){
       if(idx===0 && wantsImage){
         // 成员在群里发图片：真图消息（kind:"image"），图片与配文分开渲染
         g.messages.push({senderId:id, kind:"image", image:GROUP_DEMO_IMAGE,
-          ja:"これ、さっき撮ったやつ", zh:"这个，刚才拍的", time:nowTime(), ...snapshotFor(id)});
+          ja:"这个，刚才在茶屋门口拍的。", zh:"这个，刚才在茶屋门口拍的。", time:nowTime(), ...snapshotFor(id)});
       } else {
         const line=mentioned
-          ? {ja:"呼ばれた？ どうしたの", zh:"叫我？怎么啦"}
+          ? {ja:"叫我？怎么啦，茶还没凉。", zh:"叫我？怎么啦，茶还没凉。"}
           : GROUP_WATER[(c.replyIdx+idx) % GROUP_WATER.length];
         g.messages.push({senderId:id, ja:line.ja, zh:line.zh, time:nowTime(), ...snapshotFor(id)});
       }
@@ -4322,7 +4801,7 @@ function sendGroupMessage(){
     setTimeout(()=>{
       const c=characterState.characters.find(x=>x.id===proactiveId); if(!c) return;
       g.messages.push({senderId:proactiveId, kind:"image", image:GROUP_DEMO_IMAGE,
-        ja:"ねえ、これ見て。さっきの", zh:"喂，看这个。刚才的", time:nowTime(), ...snapshotFor(proactiveId)});
+        ja:"看，刚才的海。", zh:"看，刚才的海。", time:nowTime(), ...snapshotFor(proactiveId)});
       saveExtraState();
       if($("groupView").classList.contains("active")) renderGroupMessages();
       renderCharacterRows();
@@ -4336,7 +4815,7 @@ function saveRemark(){
   extraState.identity.remarks[id]=remark;
   if(c.id===activeCharacter().id) extraState.remark=remark;
   saveExtraState(); renderGroupMessages();
-  pushSysNote(remark ? `${c.jaName}があなたの備考を「${remark}」に変えた` : `${c.jaName}があなたの備考を消した`,
+  pushSysNote(remark ? `${c.jaName}把给你的备注改成了「${remark}」` : `${c.jaName}删掉了给你的备注`,
               remark ? `${c.jaName}把给你的备注改成了「${remark}」` : `${c.jaName}删掉了给你的备注`);
   toast("备注已切换");
 }
@@ -4345,7 +4824,7 @@ function saveMyIdentity(){
   if(name) extraState.identity.myName=name;
   if(ini) extraState.identity.myInitial=ini.slice(0,2);
   saveExtraState(); renderGroupMessages();
-  pushSysNote(`あなたが名前を「${extraState.identity.myName}」に変えた`,
+  pushSysNote(`你把昵称换成了「${extraState.identity.myName}」`,
               `你把昵称/头像换成了「${extraState.identity.myName}」`);
 }
 function saveCharNickname(){
@@ -4363,7 +4842,7 @@ function applyCoupleAvatar(){
   extraState.identity.myInitial=pair[0]; c.initial=pair[1]; c.avatar="";
   extraState.coupleAvatar=true;
   saveExtraState(); saveCharacterState(); renderCharacterSurfaces(); syncGroupPanel(); renderGroupMessages();
-  pushSysNote(`${c.jaName}とおそろいのアイコンになった`, `和${c.jaName}换上了情侣头像 ${pair[0]}${pair[1]}`);
+  pushSysNote(`和${c.jaName}换上了成套头像 ${pair[0]}${pair[1]}`, `和${c.jaName}换上了成套头像 ${pair[0]}${pair[1]}`);
 }
 function saveHistoryMode(){
   extraState.identity.historyMode=$("historyModeSelect").value==="snapshot" ? "snapshot" : "current";
@@ -4443,7 +4922,7 @@ function insertInlineEmoji(){
 }
 function sendFailedDemo(){
   const s=currentSender();
-  pushChatMessage({...s,ja:"……聞こえる？ 電波が悪くて :cry:",zh:"……听得见吗？信号好差 :cry:",
+  pushChatMessage({...s,ja:"……听得见吗？海边信号有点差 :cry:",zh:"……听得见吗？海边信号有点差 :cry:",
     time:nowTime(),sentAt:Date.now(),failed:true});
   toast("发送失败演示：点红色感叹号重发，或长按保留失败态写剧情");
 }
@@ -4456,7 +4935,7 @@ const SHARE_PRESETS={
   map:{type:"map",emoji:"📍",title:"もうすぐ着くよ",sub:"演示地点 · 车站前",foot:"位置共享"},
   link:{type:"link",emoji:"🖼",title:"週末の写真まとめ",sub:"图文链接演示 · 点开看相册",foot:"链接卡片"},
   transfer:{type:"transfer",emoji:"🧧",title:"お年玉だよ",sub:"演示转账，不涉及真实金额",foot:"转账 / 红包",amount:"¥520"},
-  gift:{type:"gift",emoji:"🎁",title:"LINE ギフト",sub:"演示礼物卡 · 咖啡券",foot:"LINE 礼物"}
+  gift:{type:"gift",emoji:"🎁",title:"茶屋礼物卡",sub:"演示礼物卡 · 桂花乌龙券",foot:"模拟器内记录"}
 };
 function shareCardHTML(card){
   const amount=card.amount ? `<div class="sc-amount">${esc(card.amount)}</div>` : "";
@@ -4787,8 +5266,8 @@ const RELIABILITY_CONFIG = {
   noChaseMs: 12 * 60 * 60 * 1000,  // 上次主动后对方没回，12 小时内不追发
   imageBudgetBytes: 650 * 1024,     // 聊天图片压缩目标体积
 };
-const RELIABILITY_KEY = "line-template-reliability-v1";
-const LIST_SNAPSHOT_KEY = "line-template-list-snapshot-v1";
+const RELIABILITY_KEY = "example-character-reliability-v1";
+const LIST_SNAPSHOT_KEY = "example-character-list-snapshot-v1";
 function loadReliabilityState(){
   const def = { firstSeenAt: Date.now(), lastProactiveAt: 0,
     daily: { date: "", counts: {}, total: 0 }, claims: {}, replyClaims: {},
@@ -5238,6 +5717,40 @@ function startReliabilityLoops(){
   });
 }
 
+/* 设置页自助导入监听：头像、参考音频、配置 JSON 都只在本机处理。 */
+$("playerAvatarFile").addEventListener("change", async e=>{
+  const file=e.target.files && e.target.files[0]; e.target.value="";
+  if(!file) return;
+  try{
+    ensureGroupState();
+    extraState.identity.avatar=await cropAvatarFile(file);
+    if(!saveExtraState()) throw new Error("本机存储空间不足");
+    renderPlayerAvatarPreview(); renderMessages();
+    toast("玩家头像已保存到本机");
+  }catch(err){ toast(err.message||"头像读取失败"); }
+});
+$("referenceAudioFile").addEventListener("change", e=>{
+  const file=e.target.files && e.target.files[0];
+  if(!file) return;
+  if(referenceAudioUrl) URL.revokeObjectURL(referenceAudioUrl);
+  referenceAudioUrl=URL.createObjectURL(file);
+  const audio=$("referenceAudioPreview");
+  audio.src=referenceAudioUrl; audio.hidden=false;
+  $("referenceAudioInfo").textContent="已选择："+file.name+"（"+formatBytes(file.size)+"）。只在本机预览，没有上传。确认是本人或已获授权的声音后，去服务商处创建音色模型，再把音色 ID 填回上面；不要克隆真人声优或他人的声音。";
+});
+$("configImportFile").addEventListener("change", e=>{
+  const file=e.target.files && e.target.files[0]; e.target.value="";
+  if(file) importExampleConfig(file);
+});
+["voiceRate","voicePitch"].forEach(id=>{
+  const el=$(id);
+  if(el) el.addEventListener("input",()=>{
+    $("voiceRateText").textContent=Number($("voiceRate").value).toFixed(2).replace(/0$/,"");
+    $("voicePitchText").textContent=Number($("voicePitch").value).toFixed(2).replace(/0$/,"");
+  });
+});
+if("speechSynthesis" in window) speechSynthesis.onvoiceschanged=populateSystemVoices;
+
 /* ================= 初始化 ================= */
 /* 先秒出上次的聊天列表快照，真实数据随后覆盖；启动画面在首帧后淡出。 */
 restoreListSnapshot();
@@ -5256,6 +5769,8 @@ renderCharacterSurfaces();
 renderRealismSettings();
 renderDream();
 renderModeSurfaces();
+renderVoiceSettings();
+renderPlayerAvatarPreview();
 requestAnimationFrame(hideBootSplash);
 startReliabilityLoops();
 </script>
