@@ -483,7 +483,14 @@
     border:1px solid var(--theme-line);border-radius:10px;padding:9px 10px;font-size:14px;background:#fff;color:var(--ink)}
   .tool-body textarea{width:100%;border:1px solid var(--theme-line);border-radius:12px;padding:10px;font-size:14px;min-height:76px;font-family:inherit}
   .ooc-result{font-size:13px;line-height:1.7;margin-top:10px;white-space:pre-wrap}
-  .anim-preview{min-height:150px;border-radius:14px;background:var(--theme-bg);padding:14px;margin-top:10px;overflow:hidden}
+  /* 导出动画预览：手机框尽量占满弹窗宽度，9:19.5 竖屏，无状态栏 */
+  .anim-preview{border-radius:14px;background:var(--theme-soft);padding:8px;margin-top:10px}
+  .anim-preview canvas{display:block;width:100%;height:auto;aspect-ratio:9/19.5;border-radius:10px;background:var(--theme-bg)}
+  .anim-controls{display:flex;align-items:center;gap:10px;margin-top:9px}
+  .anim-play{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--theme-deep);
+    color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+  .anim-time{flex:none;font-size:12px;color:var(--muted);min-width:74px}
+  .anim-controls input[type=range]{flex:1;accent-color:var(--theme-deep);min-width:0}
   .typing{display:flex;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
   .typing i{width:7px;height:7px;border-radius:50%;background:var(--theme-deep);display:inline-block;animation:tblink 1s infinite}
   .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -545,6 +552,25 @@
   .share-card .sc-foot{border-top:1px solid var(--theme-soft);padding:7px 13px;font-size:11.5px;color:var(--muted);
     display:flex;justify-content:space-between;gap:8px}
   .share-card .sc-amount{font-size:19px;font-weight:800;color:#e8873a}
+  /* 虚拟购买 / 赠送记录卡：模拟器内记录，样式与导出动画共用同一套配色逻辑 */
+  .vp-card{position:relative;max-width:82%;min-width:240px;background:#fff;border:1px solid var(--theme-line);
+    border-radius:18px;padding:14px 15px 12px;box-shadow:0 2px 8px color-mix(in srgb,var(--theme-deep) 12%, transparent);cursor:pointer}
+  .vp-top{display:flex;gap:12px;align-items:center}
+  .vp-badge{flex:none;width:52px;height:52px;border-radius:15px;color:#fff;display:flex;align-items:center;
+    justify-content:center;font-size:23px;font-weight:800}
+  .vp-service{font-weight:800;font-size:16.5px;line-height:1.3}
+  .vp-tier{font-size:13.5px;color:var(--muted);line-height:1.4;margin-top:1px}
+  .vp-meta{display:flex;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;
+    border-top:1px solid var(--theme-soft);font-size:12.5px;color:var(--muted)}
+  .vp-status{font-weight:700;color:var(--theme-deep)}
+  .vp-status.processing{color:#e8873a}
+  .vp-note{margin-top:8px;font-size:13px;line-height:1.55;color:var(--ink)}
+  .vp-corner{position:absolute;right:12px;bottom:9px;font-size:10px;color:var(--muted);opacity:.75}
+  .vp-detail{display:none;margin-top:10px;padding:10px 12px;background:var(--theme-soft);border-radius:12px;
+    font-size:12.5px;line-height:1.9;color:var(--ink)}
+  .vp-card.open .vp-detail{display:block}
+  .vp-detail .vp-foot{color:var(--muted);font-size:11px;border-top:1px solid var(--theme-line);
+    margin-top:6px;padding-top:6px;line-height:1.5}
   /* 锁屏通知模拟器 */
   .lock-wrap{display:grid;gap:16px}
   .phone{max-width:360px;margin:0 auto;width:100%;aspect-ratio:9/18.5;border-radius:40px;overflow:hidden;position:relative;
@@ -971,24 +997,31 @@
     </header>
     <div class="tool-body">
       <h2>导出聊天图</h2>
-      <p class="sub">选最近几条消息，用 canvas 按当前主题色绘制。原型可直接下载高清 PNG（2 倍图）与长图；正式版可换服务端渲染并带头像图片。</p>
+      <p class="sub">选最近几条消息导出。截图 / 长图与聊天界面同一样式（同一套气泡与卡片逻辑），截图是 720×1560 手机比例、长图纵向拼全；正式版可换服务端渲染。</p>
       <div class="tool-card">
         <div class="tool-row">
           <label>最近 <select id="exportCount"><option>4</option><option selected>8</option><option>16</option><option>30</option></select> 条</label>
           <button class="send-btn" onclick="exportChatImage(false)">导出高清截图 PNG</button>
           <button class="ghost-btn" onclick="exportChatImage(true)">导出长图 PNG</button>
         </div>
-        <p id="exportStatus" style="margin-top:10px">导出的图不带输入栏和按钮，只有聊天本身。分享前请确认内容适合公开。</p>
+        <p id="exportStatus" style="margin-top:10px">导出的图没有手机状态栏，画面从聊天标题栏开始。分享前请确认内容适合公开。</p>
       </div>
       <h2>聊天动画</h2>
-      <p class="sub">逐条出现的动画预览。浏览器支持时可录成 WebM 下载；不支持时只提供预览并如实标注，不假装导出了 GIF。</p>
+      <p class="sub">手机录屏比例（9:19.5）逐条弹出的聊天动画：没有手机状态栏，画面从聊天标题栏开始，消息从上往下排、原地弹跳出现，填满一屏后才上滚。先预览（可拖进度），再生成可拖进度的视频（优先 MP4，不支持时 WebM 并注明；生成按播放时长实时录制，选多少条大约等多少秒，别中途切走）。</p>
       <div class="tool-card">
         <div class="tool-row">
           <button class="send-btn" onclick="playChatAnimation()">播放动画预览</button>
-          <button class="ghost-btn" onclick="exportChatAnimation()">导出动画 WebM</button>
+          <button class="ghost-btn" onclick="exportChatAnimation()">生成动画视频</button>
         </div>
-        <div class="anim-preview" id="animPreview"><span style="color:var(--muted);font-size:13px">点「播放动画预览」，消息会一条一条出现。</span></div>
-        <p id="animStatus" style="margin-top:10px"></p>
+        <div class="anim-preview" id="animPreview">
+          <canvas id="animCanvas" width="720" height="1560" aria-label="聊天动画预览"></canvas>
+          <div class="anim-controls">
+            <button class="anim-play" id="animPlayBtn" type="button" aria-label="播放 / 暂停" onclick="toggleAnimPlay()">▶</button>
+            <span class="anim-time" id="animTime">0:00 / 0:00</span>
+            <input type="range" id="animSeek" min="0" max="1000" value="0" aria-label="动画进度" oninput="seekAnim(this.value)">
+          </div>
+        </div>
+        <p id="animStatus" style="margin-top:10px">点「播放动画预览」，消息会一条一条弹出来；进度条可以拖到任意一刻。</p>
       </div>
       <h2 id="oocTitle">OOC 检查</h2>
       <p class="sub">把一句台词贴进来，按当前角色的性格设定与语言习惯做规则化检查（原型演示）。正式版把角色卡 + 台词发给 AI 做语义判断，提示词见 docs/同人素材与OOC检查.md。</p>
@@ -1561,6 +1594,15 @@ function bubbleEl(m){
     wrap.innerHTML = `${av}${body}<span class="stamp">${m.time||""}</span>${failBtnHTML(m)}${failReasonHTML(m)}`;
     attachRecallHandlers(wrap.querySelector(".chat-photo"), m);
     bindFailBtn(wrap, m);
+    return wrap;
+  }
+  if(m.kind==="virtual_purchase" && m.purchase){
+    wrap.innerHTML=`${av}${virtualPurchaseCardHTML(m)}<span class="stamp">${m.time||""}</span>${failBtnHTML(m)}`;
+    const card=wrap.querySelector(".vp-card");
+    card.onclick=()=>card.classList.toggle("open");
+    attachRecallHandlers(card, m);
+    bindFailBtn(wrap, m);
+    if(m.reaction){ const r=document.createElement("div"); r.className="reaction"; r.textContent=m.reaction; const outer=document.createElement("div"); outer.append(wrap,r); return outer; }
     return wrap;
   }
   if(m.kind==="share" && m.card){
@@ -2408,6 +2450,7 @@ function characterPreview(character){
   if(last.recalled) return "已撤回一条消息";
   if(last.sticker || last.emoji) return "[表情包]";
   if(last.kind==="image") return "[图片]";
+  if(last.kind==="virtual_purchase") return "[赠送] "+((last.purchase||{}).service||"");
   return last.ja || last.zh || "";
 }
 function renderCharacterRows(){
@@ -2799,6 +2842,164 @@ function saveRealismSettings(){
   catch(e){ toast("保存失败：本机存储空间不足"); }
 }
 
+/* ================= 虚拟购买 / 赠送记录卡 =================
+   这是恋爱模拟器：购买、订阅、充值、转账、送礼都只发生在虚拟世界，
+   不涉及真实资金或现实账户。用户让角色买东西 / 开通会员 / 充值时，
+   角色保持人设直接在模拟器内办好并生成记录卡，不跳出角色讲现实限制。
+   边界：记录卡明确是模拟器内虚拟记录（角落 + 详情底部小字）；
+   不仿冒真实平台付款凭证，不生成真实样式订单号 / 流水号 / 支付方式 /
+   银行卡尾号，不声称现实账号已开通；价格与期限只写用户说过的，不编造。
+   多个项目拆成多张独立卡，一项一张。配色 / 徽标逻辑 vpPalette /
+   vpBadgeLetter 与导出动画共用同一份，保证聊天里和导出里长得一致。
+   正式版：意图识别与台词交给大模型（带人设），服务端只登记虚拟记录，
+   绝不接真实支付。原型用规则解析 + 预置台词演示。 */
+const VP_KIND_LABEL={subscription:"订阅",purchase:"购买",topup:"充值",transfer:"转账",gift:"赠送"};
+const VP_PALETTES=[
+  ["#5b5bd6","#8c6de8"],["#e75d92","#f2a6d8"],["#2e9e6b","#7bc47f"],
+  ["#e8873a","#f6c177"],["#3a7bd5","#7ec8e8"],["#9b4dca","#d68ce8"],
+  ["#d64545","#f08a8a"],["#128c7e","#5fd0c0"],
+];
+function vpPalette(service){
+  const s=String(service||"礼物"); let h=0;
+  for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return VP_PALETTES[h%VP_PALETTES.length];
+}
+function vpBadgeLetter(service){
+  const m=String(service||"").match(/[A-Za-z0-9\u4e00-\u9fff]/);
+  return m ? m[0].toUpperCase() : "🎁";
+}
+/* 服务名与档位分层：把「某某 Pro 500 档订阅」拆成服务「某某」+ 档位「Pro 500 档」。
+   只按用户写过的词拆，拆不出来就整名当服务名、档位用类型标签，不编。 */
+function splitServiceTier(item, kind){
+  let name=String(item||"").trim()
+    .replace(/(的)?(订阅|会员|套餐)$/,"").trim();
+  const tierRe=/\s+(Pro|Ultra|Max|Plus|Premium|Scale|Standard|Basic|VIP|SVIP|20×|10×|\d+\s*档|\d+\s*×)(?=\s|$)/i;
+  const m=name.match(tierRe);
+  if(m && m.index>0){
+    return {service:name.slice(0,m.index).trim(),
+      tier:name.slice(m.index).trim()+(kind==="subscription"?" 订阅":"")};
+  }
+  return {service:name||"小礼物", tier:VP_KIND_LABEL[kind]||"赠送"};
+}
+function vpKindOf(text){
+  if(/订阅|会员|开通/.test(text)) return "subscription";
+  if(/充值|充钱|充个|充一/.test(text)) return "topup";
+  if(/转账|红包|转给我|打钱/.test(text)) return "transfer";
+  if(/礼物|送礼/.test(text)) return "gift";
+  return "purchase";
+}
+/* 解析购买请求：支持清单多项（编号行 / 换行多行）和单句。
+   返回 [{item,kind,amount,duration}]，不是购买请求返回 null。
+   金额 / 期限只提取用户原话里写了的，没写就不填。 */
+function parseVirtualPurchaseRequest(text){
+  const raw=String(text||"").trim();
+  if(!raw) return null;
+  const amount=(raw.match(/\d+(?:\.\d+)?\s*(?:元|块钱|块|円|日元|美元|刀)/)||[])[0]||"";
+  const duration=(raw.match(/(?:\d+\s*(?:天|个月|月|年)|一个月|一年|半年)/)||[])[0]||"";
+  const clean=s=>s.replace(/^[\s\-•·]+/,"")
+    .replace(/^(请)?(帮我|给我|替我)?(买|送我|送|开通|订阅|充值|充|转|订)(一下|一个|一份|个)?/,"")
+    .replace(/(吧|呀|啊|哦|嘛|。|！|!|~|～)+$/,"").trim();
+  /* 清单：至少两行带编号，或多行都带订阅/会员字样 */
+  const lines=raw.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const numbered=lines.filter(s=>/^\d+\s*[.、)）]/.test(s));
+  if(numbered.length>=2){
+    const items=numbered.map(s=>clean(s.replace(/^\d+\s*[.、)）]\s*/,"")))
+      .filter(s=>s.length>=2);
+    if(items.length>=2)
+      return items.map(item=>({item,kind:vpKindOf(item+" "+raw),amount:"",duration:""}));
+  }
+  if(!/(买|送我|开通|订阅|充值|转账|红包|礼物|送礼|订购|下单)/.test(raw)) return null;
+  if(/^(不要|别|不用|没让你)/.test(raw)) return null;
+  let item="";
+  const m=raw.match(/(?:给我|帮我|替我)?(?:买|开通|订阅|充值|充|订购|下单|送我|送|转)(?:一下|一个|一份|个)?\s*(.+)/);
+  if(m) item=clean(m[1]);
+  if(!item || item.length<2) return null;
+  /* 「送你」是用户送角色，不触发角色购买 */
+  if(/^送你/.test(raw)) return null;
+  return [{item,kind:vpKindOf(raw),amount,duration}];
+}
+function vpStatusOf(m){
+  const p=m.purchase||{};
+  if(p.status==="delivered") return "delivered";
+  /* 办理中只是入场动画：超过 10 秒还没翻状态（刷新过页面）直接算已赠送 */
+  if(m.sentAt && Date.now()-m.sentAt>10000) return "delivered";
+  return "processing";
+}
+function vpDateText(ts){
+  const d=new Date(ts||Date.now());
+  const p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function virtualPurchaseCardHTML(m){
+  const p=m.purchase||{};
+  const [c1,c2]=vpPalette(p.service);
+  const status=vpStatusOf(m);
+  const statusText=status==="delivered" ? "已赠送" : "办理中…";
+  const rows=[
+    ["项目",p.service],["档位",p.tier],["类型",VP_KIND_LABEL[p.kind]||"赠送"],
+    ["赠送人",p.giver],["接收人",p.receiver],["赠送日期",vpDateText(m.sentAt)],
+    ["状态",statusText],
+  ];
+  if(p.amount) rows.push(["金额",p.amount]);
+  if(p.duration) rows.push(["期限",p.duration]);
+  return `<div class="vp-card" data-vp-card="${esc(p.id||"")}" title="点开看详情">
+    <div class="vp-top">
+      <span class="vp-badge" style="background:linear-gradient(150deg,${c1},${c2})">${esc(vpBadgeLetter(p.service))}</span>
+      <span><span class="vp-service">${esc(p.service||"")}</span>
+      <div class="vp-tier">${esc(p.tier||"")}</div></span>
+    </div>
+    ${p.note?`<div class="vp-note">${esc(p.note)}</div>`:""}
+    <div class="vp-meta"><span>${esc(p.giver||"")} から</span>
+      <span class="vp-status${status==="processing"?" processing":""}" data-vp-status>${statusText}</span></div>
+    <div class="vp-detail">${rows.map(([k,v])=>`${k}：${esc(v||"")}`).join("<br>")}
+      <div class="vp-foot">模拟器内记录 · 不涉及真实资金或现实账户</div></div>
+    <span class="vp-corner">模拟器内记录</span>
+  </div>`;
+}
+/* 角色办理虚拟购买：先一句人设台词，再一项一张卡依次发，
+   每张卡先「办理中」约 0.9 秒再翻「已赠送」。正式版台词由大模型按人设生成。 */
+function fulfillVirtualPurchase(character, items, onDone){
+  const isActive=()=>character.id===characterState.activeId;
+  const push=(msg)=>{
+    character.messages.push(msg);
+    if(isActive() && $("chatView").classList.contains("active")){
+      $("messages").appendChild(bubbleEl(msg)); scrollBottom();
+    }else if(!isActive()) character.unread=(character.unread||0)+1;
+    saveCharacterState(); renderCharacterRows();
+  };
+  const lines=items.length>1
+    ? [{ja:"わかった 全部手続きしておいたよ",zh:"好，全部都给你办好了"},
+       {ja:"一つずつ受け取って",zh:"一项一项收好哦"}]
+    : [{ja:"わかった 手続きしておいたよ",zh:"好，给你办好了"},
+       {ja:"受け取って",zh:"收下吧"}];
+  let delay=700;
+  lines.forEach(line=>{
+    setTimeout(()=>push({from:"them",ja:line.ja,zh:line.zh,
+      time:nowTime(),sentAt:Date.now()}),delay);
+    delay+=650;
+  });
+  items.forEach((it,i)=>{
+    setTimeout(()=>{
+      const {service,tier}=splitServiceTier(it.item,it.kind);
+      const msg={from:"them",kind:"virtual_purchase",
+        ja:`[ギフト] ${service} ${tier}`,zh:`[赠送] ${service} ${tier}`,
+        time:nowTime(),sentAt:Date.now(),
+        purchase:{id:newClientId(),kind:it.kind,service,tier,item:it.item,
+          giver:character.jaName,receiver:"你",
+          amount:it.amount||"",duration:it.duration||"",
+          note:i===0&&items.length>1?"全部一起送给你":"",status:"processing"}};
+      push(msg);
+      setTimeout(()=>{
+        msg.purchase.status="delivered"; saveCharacterState();
+        const el=document.querySelector(`[data-vp-card="${msg.purchase.id}"] [data-vp-status]`);
+        if(el){ el.textContent="已赠送"; el.classList.remove("processing"); }
+      },900);
+      if(i===items.length-1 && onDone) setTimeout(onDone,950);
+    },delay);
+    delay+=550;
+  });
+}
+
 /* ================= 同人素材导出 + OOC 检查 ================= */
 function openTools(anchor){
   show("toolsView");
@@ -2817,107 +3018,546 @@ function wrapCanvasText(ctx, text, maxWidth){
   if(line) lines.push(line);
   return lines.length?lines:[""];
 }
-function drawChatCanvas(messages, scale){
-  const W=430, pad=18, bubbleMax=270, lineH=23;
-  const measure=document.createElement("canvas").getContext("2d");
-  measure.font="15px sans-serif";
-  const items=messages.map(m=>{
-    const text=m.sticker||m.emoji ? "[表情包]" : (m.ja||m.zh||"");
-    const lines=wrapCanvasText(measure, text, bubbleMax-26);
-    return {m, lines, h:Math.max(42, lines.length*lineH+18)};
-  });
-  const headerH=64;
-  const H=headerH+items.reduce((a,i)=>a+i.h+14,0)+pad;
-  const canvas=document.createElement("canvas");
-  canvas.width=W*scale; canvas.height=H*scale;
-  const ctx=canvas.getContext("2d"); ctx.scale(scale,scale);
+/* ================= 导出聊天图 / 聊天动画 =================
+   导出画面与聊天界面保持一致：同一套气泡 / 卡片样式逻辑
+   （虚拟购买卡配色徽标共用 vpPalette / vpBadgeLetter，分享卡配色与
+   CSS .share-card 一致），不要为导出另写简化版渲染器——导出里卡片
+   变白气泡一行字，就是这么翻车的。截图 / 长图 / 动画共用 drawExportScene。
+   动画：手机录屏竖屏 9:19.5（720×1560），不要手机状态栏，画面从聊天
+   标题栏开始，标题栏与输入栏固定；顶部锚定，第一条在标题栏下方靠上，
+   后续逐条往下排、原地弹跳出现（约 270ms 缩放 overshoot 回稳，不从
+   底部滑入），未填满一屏时下方留白，填满后列表才平滑上滚。
+   对方回复前「正在输入」三点在已有消息下方弹跳；自己的消息先在输入栏
+   打字再发送；已读标记随对方开始输入出现。时间轴是确定性的：
+   任意时刻 t 的画面只由 t 决定，预览拖进度与导出成片一致。
+   生成视频用 MediaRecorder 实时录制（按播放时长等，别中途切走）：
+   优先 MP4，不支持时 WebM（修时长元数据保证可拖进度），
+   再不行只给预览并如实说明，不给假文件。正式版可服务端逐帧渲染。 */
+const EXP_W=720, EXP_H=1560, EXP_HEADER=148, EXP_INPUT=132, EXP_PAD=36;
+function exportTheme(){
   const cs=getComputedStyle(document.documentElement);
-  const theme=cs.getPropertyValue("--theme").trim()||"#f7a8c4";
-  const bg=cs.getPropertyValue("--theme-bg").trim()||"#fdf3f7";
-  const bubbleMe=cs.getPropertyValue("--theme-bubble").trim()||"#ffd3e2";
-  const onTheme=cs.getPropertyValue("--on-theme").trim()||"#fff";
-  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=theme; ctx.fillRect(0,0,W,headerH);
-  ctx.fillStyle=onTheme; ctx.font="bold 18px sans-serif";
-  ctx.fillText(activeCharacter().jaName, pad, 30);
-  ctx.font="12px sans-serif"; ctx.fillText(activeCharacter().zhName, pad, 50);
-  let y=headerH+16;
-  items.forEach(({m,lines,h})=>{
-    const textW=Math.max(...lines.map(l=>measure.measureText(l).width));
-    const bw=Math.min(bubbleMax, textW+26);
-    const x=m.from==="me" ? W-pad-bw : pad+44;
-    if(m.from!=="me"){
-      ctx.fillStyle=theme; ctx.beginPath();
-      ctx.arc(pad+17, y+17, 17, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle=onTheme; ctx.font="bold 14px sans-serif"; ctx.textAlign="center";
-      ctx.fillText(activeCharacter().initial, pad+17, y+22); ctx.textAlign="left";
+  const v=(n,f)=>cs.getPropertyValue(n).trim()||f;
+  return {theme:v("--theme","#f7a8c4"),deep:v("--theme-deep","#e75d92"),
+    bg:v("--theme-bg","#fdf3f7"),bubbleMe:v("--theme-bubble","#ffd3e2"),
+    onTheme:v("--on-theme","#fff"),muted:v("--muted","#9a8a91"),
+    line:v("--theme-line","#f3dbe4"),soft:v("--theme-soft","#fdeef4")};
+}
+const EXP_FONT='"PingFang SC","Hiragino Sans","Noto Sans SC",sans-serif';
+function expMeasureCtx(){
+  if(!expMeasureCtx._c) expMeasureCtx._c=document.createElement("canvas").getContext("2d");
+  return expMeasureCtx._c;
+}
+/* 预加载导出要画的图片（聊天图 / 表情包 / 头像），整图绘制不裁切 */
+async function preloadExportImages(messages){
+  const map=new Map();
+  const srcs=new Set();
+  messages.forEach(m=>{ if(m.image) srcs.add(m.image); if(m.sticker) srcs.add(m.sticker); });
+  const c=activeCharacter(); if(c.avatar) srcs.add(c.avatar);
+  await Promise.all([...srcs].map(async src=>{
+    try{ map.set(src, await loadImage(src)); }catch(e){ /* 画占位，不中断导出 */ }
+  }));
+  return map;
+}
+function expItemLayout(m, images){
+  const ctx=expMeasureCtx();
+  const gap=26;
+  if(m.kind==="sys"||m.kind==="unread")
+    return {m,h:56+gap,kind:"sys"};
+  if(m.kind==="image"){
+    const img=m.image?images.get(m.image):null;
+    let w=440,h=330;
+    if(img){ const nw=img.naturalWidth||img.width,nh=img.naturalHeight||img.height;
+      const s=Math.min(440/nw,560/nh,1.6); w=Math.round(nw*s); h=Math.round(nh*s); }
+    return {m,h:h+gap,kind:"image",w,imgH:h,img};
+  }
+  if(m.sticker||m.emoji){
+    const img=m.sticker?images.get(m.sticker):null;
+    return {m,h:(img?264:170)+gap,kind:"sticker",w:264,imgH:img?264:170,img};
+  }
+  if(m.kind==="virtual_purchase") return {m,h:308+gap,kind:"vp",w:540};
+  if(m.kind==="share"&&m.card) return {m,h:216+gap,kind:"share",w:520};
+  /* 文字与特殊卡（位置 / 礼物 / 语音 / 卡片 / 信）都按气泡排版 */
+  const title=m.kind?({location:"📍 位置共享",gift:"🎁 礼物",voice:"🎙 语音消息",
+    card:"💌 卡片",letter:"✉️ 手写信"}[m.kind]||"卡片"):"";
+  const text=m.kind==="voice" ? "▶ 0:05" : (m.ja||m.zh||"");
+  ctx.font="30px "+EXP_FONT;
+  const lines=wrapCanvasText(ctx,text,470-52);
+  const subLines=m.kind&&m.zh?wrapCanvasText(ctx,m.zh,470-52):[];
+  const h=Math.max(84,(lines.length+subLines.length)*44+(title?44:0)+40);
+  const textW=Math.max(0,...[...lines,...subLines].map(l=>ctx.measureText(l).width));
+  return {m,h:h+gap,kind:"text",lines,subLines,title,
+    w:Math.min(470,Math.max(120,textW+52))};
+}
+function expLayout(messages, images){
+  const items=messages.map(m=>expItemLayout(m,images));
+  const dateH=64+26;
+  let y=dateH;
+  items.forEach(it=>{ it.y=y; y+=it.h; });
+  return {items,contentH:y,dateH};
+}
+function expRoundRect(ctx,x,y,w,h,r){
+  ctx.beginPath(); ctx.roundRect(x,y,w,h,r);
+}
+function expDrawAvatar(ctx,x,y,size,character,images,th){
+  const img=character.avatar?images.get(character.avatar):null;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2); ctx.clip();
+  if(img) ctx.drawImage(img,x,y,size,size);
+  else{
+    ctx.fillStyle=th.theme; ctx.fillRect(x,y,size,size);
+    ctx.fillStyle=th.onTheme; ctx.font=`bold ${size*0.44}px ${EXP_FONT}`;
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(character.initial||"",x+size/2,y+size/2+2);
+    ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  }
+  ctx.restore();
+}
+function expDrawItem(ctx,it,topY,popScale,readShown,images,th,character){
+  const m=it.m, me=m.from==="me";
+  const y=topY+it.y;
+  if(it.kind==="sys"){
+    const label=m.kind==="unread"?"以下为未读消息":(m.ja||"");
+    ctx.font=`24px ${EXP_FONT}`;
+    const w=ctx.measureText(label).width+44;
+    ctx.fillStyle="rgba(154,138,145,.22)";
+    expRoundRect(ctx,(EXP_W-w)/2,y+6,w,44,22); ctx.fill();
+    ctx.fillStyle=th.muted; ctx.textAlign="center";
+    ctx.fillText(label,EXP_W/2,y+37); ctx.textAlign="left";
+    return;
+  }
+  const avatarW=me?0:92;
+  const x=me?EXP_W-EXP_PAD-it.w:EXP_PAD+avatarW;
+  const bodyH=it.h-26;
+  /* 原地弹跳：绕气泡靠发送者一侧的下角缩放，不从底部滑入 */
+  ctx.save();
+  if(popScale!==1){
+    const ax=me?x+it.w:x, ay=y+bodyH;
+    ctx.translate(ax,ay); ctx.scale(popScale,popScale); ctx.translate(-ax,-ay);
+  }
+  if(!me) expDrawAvatar(ctx,EXP_PAD,y,76,character,images,th);
+  if(it.kind==="image"||it.kind==="sticker"){
+    if(it.img){
+      ctx.save(); expRoundRect(ctx,x,y,it.w,it.imgH,28); ctx.clip();
+      ctx.drawImage(it.img,x,y,it.w,it.imgH); ctx.restore();
+    }else if(m.emoji){
+      ctx.font="150px "+EXP_FONT; ctx.fillText(m.emoji,x,y+150);
+    }else{
+      ctx.fillStyle="#fff"; expRoundRect(ctx,x,y,it.w,it.imgH,28); ctx.fill();
+      ctx.fillStyle=th.muted; ctx.font=`28px ${EXP_FONT}`; ctx.textAlign="center";
+      ctx.fillText("[图片]",x+it.w/2,y+it.imgH/2); ctx.textAlign="left";
     }
-    ctx.fillStyle=m.from==="me" ? bubbleMe : "#ffffff";
-    ctx.beginPath(); ctx.roundRect(x, y, bw, h, 16); ctx.fill();
-    ctx.fillStyle="#333"; ctx.font="15px sans-serif";
-    lines.forEach((l,i)=>ctx.fillText(l, x+13, y+26+i*lineH));
-    ctx.fillStyle="#9a8a91"; ctx.font="11px sans-serif";
-    const stamp=m.time||"";
-    ctx.fillText(stamp, m.from==="me" ? x-38 : x+bw+6, y+h-6);
-    y+=h+14;
+  }else if(it.kind==="vp"){
+    const p=m.purchase||{};
+    const [c1,c2]=vpPalette(p.service);
+    ctx.fillStyle="#fff"; expRoundRect(ctx,x,y,it.w,bodyH,32); ctx.fill();
+    ctx.strokeStyle=th.line; ctx.lineWidth=2; ctx.stroke();
+    const grad=ctx.createLinearGradient(x+28,y+28,x+132,y+132);
+    grad.addColorStop(0,c1); grad.addColorStop(1,c2);
+    ctx.fillStyle=grad; expRoundRect(ctx,x+28,y+28,104,104,30); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font=`bold 52px ${EXP_FONT}`; ctx.textAlign="center";
+    ctx.fillText(vpBadgeLetter(p.service),x+80,y+98); ctx.textAlign="left";
+    ctx.fillStyle="#333"; ctx.font=`bold 36px ${EXP_FONT}`;
+    ctx.fillText(p.service||"",x+156,y+72,it.w-184);
+    ctx.fillStyle=th.muted; ctx.font=`28px ${EXP_FONT}`;
+    ctx.fillText(p.tier||"",x+156,y+116,it.w-184);
+    let ly=y+178;
+    if(p.note){ ctx.fillStyle="#333"; ctx.font=`27px ${EXP_FONT}`;
+      ctx.fillText(p.note,x+28,ly,it.w-56); ly+=42; }
+    ctx.strokeStyle=th.soft; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x+28,ly); ctx.lineTo(x+it.w-28,ly); ctx.stroke();
+    ctx.fillStyle=th.muted; ctx.font=`26px ${EXP_FONT}`;
+    ctx.fillText(`${p.giver||""} から · ${vpDateText(m.sentAt)}`,x+28,ly+44,it.w-220);
+    ctx.fillStyle=th.deep; ctx.font=`bold 27px ${EXP_FONT}`; ctx.textAlign="right";
+    ctx.fillText("已赠送",x+it.w-28,ly+44); ctx.textAlign="left";
+    ctx.fillStyle=th.muted; ctx.globalAlpha=.8; ctx.font=`20px ${EXP_FONT}`;
+    ctx.textAlign="right"; ctx.fillText("模拟器内记录",x+it.w-24,y+bodyH-16);
+    ctx.textAlign="left"; ctx.globalAlpha=1;
+  }else if(it.kind==="share"){
+    const card=m.card||{};
+    const covers={music:["#5b5bd6","#e75d92"],map:["#7bc47f","#2e9e6b"],
+      transfer:["#f6c177","#e8873a"],gift:["#06c755","#04a648"]};
+    const [c1,c2]=covers[card.type]||[th.theme,th.deep];
+    ctx.fillStyle="#fff"; expRoundRect(ctx,x,y,it.w,bodyH,32); ctx.fill();
+    ctx.strokeStyle=th.line; ctx.lineWidth=2; ctx.stroke();
+    const grad=ctx.createLinearGradient(x+26,y+26,x+130,y+130);
+    grad.addColorStop(0,c1); grad.addColorStop(1,c2);
+    ctx.fillStyle=grad; expRoundRect(ctx,x+26,y+26,104,104,26); ctx.fill();
+    ctx.font="54px "+EXP_FONT; ctx.textAlign="center";
+    ctx.fillText(card.emoji||"💌",x+78,y+98); ctx.textAlign="left";
+    ctx.fillStyle="#333"; ctx.font=`bold 31px ${EXP_FONT}`;
+    ctx.fillText(card.title||"",x+154,y+70,it.w-182);
+    ctx.fillStyle=th.muted; ctx.font=`26px ${EXP_FONT}`;
+    ctx.fillText(card.sub||"",x+154,y+112,it.w-182);
+    if(card.amount){ ctx.fillStyle="#e8873a"; ctx.font=`bold 38px ${EXP_FONT}`;
+      ctx.fillText(card.amount,x+154,y+158); }
+    ctx.strokeStyle=th.soft; ctx.beginPath();
+    ctx.moveTo(x+26,y+bodyH-56); ctx.lineTo(x+it.w-26,y+bodyH-56); ctx.stroke();
+    ctx.fillStyle=th.muted; ctx.font=`24px ${EXP_FONT}`;
+    ctx.fillText(card.foot||"分享",x+26,y+bodyH-18);
+    ctx.textAlign="right"; ctx.fillText("›",x+it.w-26,y+bodyH-18); ctx.textAlign="left";
+  }else{
+    ctx.fillStyle=me?th.bubbleMe:"#fff";
+    expRoundRect(ctx,x,y,it.w,bodyH,34); ctx.fill();
+    let ly=y+52;
+    if(it.title){ ctx.fillStyle="#333"; ctx.font=`bold 29px ${EXP_FONT}`;
+      ctx.fillText(it.title,x+26,ly); ly+=44; }
+    ctx.fillStyle="#333"; ctx.font=`30px ${EXP_FONT}`;
+    it.lines.forEach(l=>{ ctx.fillText(l,x+26,ly); ly+=44; });
+    if(it.subLines.length){ ctx.fillStyle=th.muted; ctx.font=`26px ${EXP_FONT}`;
+      it.subLines.forEach(l=>{ ctx.fillText(l,x+26,ly); ly+=40; }); }
+  }
+  /* 时间 + 已读，和聊天界面一致贴在气泡下角外侧 */
+  ctx.fillStyle=th.muted; ctx.font=`21px ${EXP_FONT}`;
+  if(me){
+    ctx.textAlign="right";
+    if(readShown) ctx.fillText("既読",x-14,y+bodyH-34);
+    ctx.fillText(m.time||"",x-14,y+bodyH-6);
+    ctx.textAlign="left";
+  }else{
+    ctx.fillText(m.time||"",x+it.w+14,y+bodyH-6);
+  }
+  if(m.reaction){ ctx.font="30px "+EXP_FONT;
+    ctx.fillText(m.reaction,me?x+it.w-44:x+8,y+bodyH+2); }
+  ctx.restore();
+}
+/* 画一帧：state={shown,popIndex,popScale,typing,inputText,readUpTo,scrollY} */
+function drawExportScene(ctx,messages,layout,state,images,opts){
+  const th=exportTheme(), character=activeCharacter();
+  const H=opts.height, showInput=opts.showInput!==false;
+  ctx.fillStyle=th.bg; ctx.fillRect(0,0,EXP_W,H);
+  /* 波点背景与聊天界面一致 */
+  ctx.fillStyle=th.theme; ctx.globalAlpha=.16;
+  for(let yy=EXP_HEADER+20;yy<H;yy+=52)
+    for(let xx=20;xx<EXP_W;xx+=52){
+      ctx.beginPath(); ctx.arc(xx+(Math.round(yy/52)%2)*26,yy,4.4,0,Math.PI*2); ctx.fill();
+    }
+  ctx.globalAlpha=1;
+  const viewTop=EXP_HEADER, viewBottom=H-(showInput?EXP_INPUT:0);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0,viewTop,EXP_W,viewBottom-viewTop); ctx.clip();
+  const topY=viewTop+24-state.scrollY;
+  /* 日期胶囊 */
+  ctx.font=`600 24px ${EXP_FONT}`;
+  const dw=ctx.measureText("今日").width+52;
+  ctx.fillStyle=th.theme; expRoundRect(ctx,(EXP_W-dw)/2,topY,dw,46,23); ctx.fill();
+  ctx.fillStyle=th.onTheme; ctx.textAlign="center";
+  ctx.fillText("今日",EXP_W/2,topY+32); ctx.textAlign="left";
+  layout.items.forEach((it,i)=>{
+    if(i>=state.shown) return;
+    const pop=i===state.popIndex?state.popScale:1;
+    expDrawItem(ctx,it,topY,pop,i<state.readUpTo,images,th,character);
   });
-  return canvas;
+  if(state.typing){
+    const next=layout.items[state.shown];
+    const ty=topY+(next?next.y:layout.contentH);
+    expDrawAvatar(ctx,EXP_PAD,ty,76,character,images,th);
+    ctx.fillStyle="#fff"; expRoundRect(ctx,EXP_PAD+92,ty,150,84,34); ctx.fill();
+    for(let d=0;d<3;d++){
+      const ph=(state.typingPhase+d/3)%1;
+      const dy=Math.sin(ph*Math.PI*2)*7;
+      ctx.globalAlpha=.35+.65*Math.abs(Math.sin(ph*Math.PI));
+      ctx.fillStyle=th.deep; ctx.beginPath();
+      ctx.arc(EXP_PAD+92+42+d*36,ty+42+dy,10,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+  /* 标题栏固定（无手机状态栏） */
+  ctx.fillStyle=th.theme; ctx.fillRect(0,0,EXP_W,EXP_HEADER);
+  ctx.fillStyle=th.onTheme; ctx.font=`52px ${EXP_FONT}`;
+  ctx.fillText("‹",30,96);
+  expDrawAvatar(ctx,92,36,76,character,images,th);
+  ctx.font=`bold 38px ${EXP_FONT}`;
+  ctx.fillText(character.jaName,192,92,EXP_W-360);
+  ctx.font=`40px ${EXP_FONT}`; ctx.textAlign="right";
+  ctx.fillText("☎  ☰",EXP_W-36,94); ctx.textAlign="left";
+  if(showInput){
+    const iy=H-EXP_INPUT;
+    ctx.fillStyle="#fff"; ctx.fillRect(0,iy,EXP_W,EXP_INPUT);
+    ctx.strokeStyle=th.line; ctx.beginPath(); ctx.moveTo(0,iy); ctx.lineTo(EXP_W,iy); ctx.stroke();
+    ctx.fillStyle=th.soft; ctx.beginPath(); ctx.arc(56,iy+58,34,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=th.deep; ctx.font=`44px ${EXP_FONT}`; ctx.textAlign="center";
+    ctx.fillText("＋",56,iy+74); ctx.textAlign="left";
+    ctx.fillStyle=th.soft; expRoundRect(ctx,108,iy+22,EXP_W-108-150,72,36); ctx.fill();
+    if(state.inputText){
+      ctx.fillStyle="#333"; ctx.font=`30px ${EXP_FONT}`;
+      ctx.fillText(state.inputText,140,iy+69,EXP_W-108-150-56);
+    }
+    ctx.font=`38px ${EXP_FONT}`; ctx.fillText("☺",EXP_W-138,iy+72);
+    ctx.fillStyle=th.deep; expRoundRect(ctx,EXP_W-92,iy+24,72,68,34); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font=`bold 27px ${EXP_FONT}`; ctx.textAlign="center";
+    ctx.fillText("发送",EXP_W-56,iy+68); ctx.textAlign="left";
+  }
 }
 function downloadCanvas(canvas, name){
   const a=document.createElement("a");
   a.href=canvas.toDataURL("image/png"); a.download=name; a.click();
 }
-function exportChatImage(longImage){
-  const msgs=exportableMessages();
-  if(!msgs.length){ $("exportStatus").textContent="没有可导出的消息。"; return; }
-  const canvas=drawChatCanvas(msgs, longImage?2:2);
-  downloadCanvas(canvas, longImage?"chat-long.png":"chat-hd.png");
-  $("exportStatus").textContent=(longImage?"长图":"高清截图")+"已生成 PNG（2 倍图，"+canvas.width+"×"+canvas.height+"）。";
-}
-let animTimers=[];
-function playChatAnimation(done){
-  animTimers.forEach(clearTimeout); animTimers=[];
-  const box=$("animPreview"); box.innerHTML="";
-  const msgs=exportableMessages();
-  msgs.forEach((m,i)=>{
-    animTimers.push(setTimeout(()=>{
-      box.appendChild(bubbleEl(m)); box.scrollTop=box.scrollHeight;
-      if(i===msgs.length-1 && done) done();
-    }, 500*(i+1)));
+/* 时间轴：每条消息一个弹出时刻，间隔约 1 秒；
+   对方弹出前 0.75 秒「正在输入」，自己弹出前在输入栏打字。 */
+function buildAnimTimeline(messages, layout){
+  const viewH=EXP_H-EXP_HEADER-EXP_INPUT;
+  const scrollFor=shown=>{
+    const end=shown>0
+      ? layout.items[shown-1].y+layout.items[shown-1].h
+      : layout.dateH;
+    return Math.max(0,end+24-(viewH-24));
+  };
+  const events=messages.map((m,i)=>{
+    const popAt=0.5+i*1.0;
+    const isText=!m.kind&&!m.sticker&&!m.emoji;
+    const typingDur=m.from==="me"
+      ? (isText?Math.min(0.85,0.35+String(m.zh||m.ja||"").length*0.035):0)
+      : (m.kind==="sys"||m.kind==="unread"?0:0.75);
+    return {m,i,popAt,typingStart:popAt-typingDur,typingDur,
+      scrollBefore:scrollFor(i),scrollAfter:scrollFor(i+1)};
   });
-  $("animStatus").textContent="动画预览播放中（逐条出现）。";
+  return {events,duration:(events.length?events[events.length-1].popAt:0)+1.1};
 }
-function exportChatAnimation(){
+function animStateAt(timeline,t){
+  const evs=timeline.events;
+  let shown=0,popIndex=-1,popScale=1,typing=false,typingPhase=0,
+      inputText="",readUpTo=-1,scrollY=0;
+  evs.forEach(ev=>{
+    if(t>=ev.popAt){
+      shown=ev.i+1;
+      const p=(t-ev.popAt)/0.27;
+      if(p<1){ popIndex=ev.i;
+        /* 270ms 弹跳：快速放大、轻微 overshoot、回稳 */
+        popScale=p<0.6 ? 0.6+0.48*(p/0.6) : 1.08-0.08*((p-0.6)/0.4);
+      }
+      scrollY=ev.scrollBefore+(ev.scrollAfter-ev.scrollBefore)*
+        Math.min(1,Math.max(0,(t-ev.popAt)/0.45));
+    }else if(ev.typingDur>0 && t>=ev.typingStart){
+      if(ev.m.from==="me"){
+        const full=String(ev.m.zh||ev.m.ja||"");
+        const n=Math.floor(full.length*(t-ev.typingStart)/ev.typingDur);
+        inputText=full.slice(0,Math.max(0,n));
+      }else{
+        typing=true; typingPhase=((t-ev.typingStart)%0.9)/0.9;
+        readUpTo=Math.max(readUpTo,ev.i);
+      }
+      scrollY=ev.scrollBefore;
+    }
+    if(ev.m.from!=="me" && t>=ev.popAt) readUpTo=Math.max(readUpTo,ev.i);
+  });
+  return {shown,popIndex,popScale,typing,typingPhase,inputText,readUpTo,scrollY};
+}
+let animPlayer=null;
+function fmtAnimTime(s){
+  s=Math.max(0,Math.round(s));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+async function prepareAnimPlayer(){
   const msgs=exportableMessages();
-  if(!window.MediaRecorder || !document.createElement("canvas").captureStream){
-    $("animStatus").textContent="当前浏览器不支持录制 WebM，这里只能预览动画；正式版可用服务端渲染 GIF/MP4。";
+  if(!msgs.length){ $("animStatus").textContent="没有可导出的消息。"; return null; }
+  const images=await preloadExportImages(msgs);
+  const layout=expLayout(msgs,images);
+  const timeline=buildAnimTimeline(msgs,layout);
+  animPlayer={msgs,images,layout,timeline,t:0,playing:false,raf:0,lastTs:0,recording:false};
+  drawAnimFrame(0);
+  return animPlayer;
+}
+function drawAnimFrame(t){
+  const p=animPlayer; if(!p) return;
+  p.t=Math.min(Math.max(0,t),p.timeline.duration);
+  const canvas=$("animCanvas"), ctx=canvas.getContext("2d");
+  drawExportScene(ctx,p.msgs,p.layout,animStateAt(p.timeline,p.t),p.images,
+    {height:EXP_H,showInput:true});
+  $("animSeek").value=Math.round(p.t/p.timeline.duration*1000);
+  $("animTime").textContent=fmtAnimTime(p.t)+" / "+fmtAnimTime(p.timeline.duration);
+  $("animPlayBtn").textContent=p.playing?"⏸":"▶";
+}
+function animTick(ts){
+  const p=animPlayer; if(!p||!p.playing) return;
+  if(!p.lastTs) p.lastTs=ts;
+  const dt=(ts-p.lastTs)/1000; p.lastTs=ts;
+  const next=p.t+dt;
+  if(next>=p.timeline.duration){
+    p.playing=false; drawAnimFrame(p.timeline.duration);
+    if(p.onEnded) p.onEnded();
+    return;
+  }
+  drawAnimFrame(next);
+  p.raf=requestAnimationFrame(animTick);
+}
+async function playChatAnimation(){
+  const p=animPlayer&&animPlayer.msgs.length===exportableMessages().length
+    ? animPlayer : await prepareAnimPlayer();
+  if(!p) return;
+  if(p.t>=p.timeline.duration) p.t=0;
+  p.playing=true; p.lastTs=0;
+  cancelAnimationFrame(p.raf); p.raf=requestAnimationFrame(animTick);
+  $("animStatus").textContent="动画预览播放中，可拖进度跳到任意一刻。";
+}
+function toggleAnimPlay(){
+  const p=animPlayer;
+  if(!p){ playChatAnimation(); return; }
+  if(p.playing){ p.playing=false; cancelAnimationFrame(p.raf); drawAnimFrame(p.t); }
+  else playChatAnimation();
+}
+function seekAnim(v){
+  const p=animPlayer; if(!p) return;
+  drawAnimFrame(Number(v)/1000*p.timeline.duration);
+}
+/* WebM 时长元数据修复：MediaRecorder 录的 WebM 常缺 Duration，
+   播放器拖不了进度。解析 EBML 找到 Segment>Info，补/改 Duration 元素。
+   纯字节函数，可单测；解析失败原样返回，不弄坏文件。 */
+function fixWebmDurationBytes(bytes,durationMs){
+  try{
+    const readId=(pos)=>{
+      let len=1; while(len<=4 && !(bytes[pos]&(0x80>>(len-1)))) len++;
+      if(len>4) throw new Error("id");
+      let id=0; for(let i=0;i<len;i++) id=id*256+bytes[pos+i];
+      return {id,len};
+    };
+    const readSize=(pos)=>{
+      let len=1; while(len<=8 && !(bytes[pos]&(0x80>>(len-1)))) len++;
+      if(len>8) throw new Error("size");
+      let val=bytes[pos]&(0xff>>len), unknown=val===(0xff>>len);
+      for(let i=1;i<len;i++){ val=val*256+bytes[pos+i]; if(bytes[pos+i]!==0xff) unknown=false; }
+      return {val:unknown?-1:val,len};
+    };
+    const encodeSize=(val,len)=>{
+      const out=new Uint8Array(len); let v=val;
+      for(let i=len-1;i>=0;i--){ out[i]=v&0xff; v=Math.floor(v/256); }
+      out[0]|=(0x80>>(len-1)); return out;
+    };
+    let pos=0;
+    let el=readId(pos); pos+=el.len; let sz=readSize(pos); pos+=sz.len;
+    if(el.id!==0x1a45dfa3) return bytes;
+    pos+=sz.val;                                   /* 跳过 EBML 头 */
+    el=readId(pos); const segIdPos=pos; pos+=el.len;
+    sz=readSize(pos); const segSizePos=pos, segSizeLen=sz.len; pos+=sz.len;
+    if(el.id!==0x18538067) return bytes;
+    const segEnd=sz.val<0?bytes.length:pos+sz.val;
+    while(pos<segEnd){
+      const childPos=pos;
+      el=readId(pos); pos+=el.len; sz=readSize(pos); pos+=sz.len;
+      if(el.id!==0x1549a966){                       /* 不是 Info，跳过 */
+        if(sz.val<0) return bytes;
+        pos+=sz.val; continue;
+      }
+      const infoContentPos=pos, infoEnd=pos+sz.val;
+      let scale=1000000, scaleEnd=infoContentPos, durPos=-1, durSize=0;
+      let q=pos;
+      while(q<infoEnd){
+        const cPos=q; const c=readId(q); q+=c.len;
+        const cs=readSize(q); q+=cs.len;
+        if(c.id===0x2ad7b1){ scale=0; for(let i=0;i<cs.val;i++) scale=scale*256+bytes[q+i]; scaleEnd=q+cs.val; }
+        if(c.id===0x4489){ durPos=cPos; durSize=cs.val; }
+        q+=cs.val;
+      }
+      const durVal=durationMs*1000000/scale;
+      if(durPos>=0){                                /* 已有 Duration，原地改写 */
+        const out=new Uint8Array(bytes);
+        const dv=new DataView(out.buffer,out.byteOffset,out.byteLength);
+        const dataPos=durPos+2+1;                   /* id 2 字节 + size 1 字节 */
+        if(durSize===8) dv.setFloat64(dataPos,durVal);
+        else if(durSize===4) dv.setFloat32(dataPos,durVal);
+        else return bytes;
+        return out;
+      }
+      /* 没有 Duration：在 TimestampScale 后插入 44 89 88 + float64 */
+      const insert=new Uint8Array(11);
+      insert[0]=0x44; insert[1]=0x89; insert[2]=0x88;
+      new DataView(insert.buffer).setFloat64(3,durVal);
+      const newInfoContentLen=sz.val+insert.length;
+      let infoSizeLen=sz.len;
+      while(infoSizeLen<8 && newInfoContentLen>=(1<<(7*infoSizeLen))-1) infoSizeLen++;
+      const infoHeaderLen=4+infoSizeLen;            /* Info id 4 字节 */
+      const head=bytes.slice(0,childPos);
+      const infoId=bytes.slice(childPos,childPos+4);
+      const before=bytes.slice(infoContentPos,scaleEnd);
+      const after=bytes.slice(scaleEnd);
+      const out=new Uint8Array(head.length+infoHeaderLen+newInfoContentLen+
+        (after.length-(infoEnd-scaleEnd)));
+      let o=0;
+      out.set(head,o); o+=head.length;
+      out.set(infoId,o); o+=4;
+      out.set(encodeSize(newInfoContentLen,infoSizeLen),o); o+=infoSizeLen;
+      out.set(before,o); o+=before.length;
+      out.set(insert,o); o+=insert.length;
+      out.set(after,o);
+      /* Segment 若是已知大小，同步加大（同长度装得下才改，装不下就放弃修复） */
+      const segSize=readSize(segSizePos);
+      if(segSize.val>=0){
+        const grown=segSize.val+(out.length-bytes.length);
+        if(grown>=(1<<(7*segSizeLen))-1) return bytes;
+        out.set(encodeSize(grown,segSizeLen),segSizePos);
+      }
+      return out;
+    }
+    return bytes;
+  }catch(e){ return bytes; }
+}
+async function fixWebmDuration(blob,durationMs){
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const fixed=fixWebmDurationBytes(bytes,durationMs);
+  return fixed===bytes?blob:new Blob([fixed],{type:"video/webm"});
+}
+async function exportChatAnimation(){
+  const p=await prepareAnimPlayer();
+  if(!p) return;
+  const canvas=$("animCanvas");
+  if(!window.MediaRecorder || !canvas.captureStream){
+    $("animStatus").textContent="当前浏览器不支持录制视频，这里只能预览动画（可拖进度）；正式版可用服务端渲染 MP4。";
     playChatAnimation(); return;
   }
-  const canvas=drawChatCanvas([],1); canvas.width=430; canvas.height=640;
+  const mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"]
+    .find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+  if(!mime){
+    $("animStatus").textContent="当前浏览器没有可用的视频编码，只能预览动画；正式版可用服务端渲染 MP4。";
+    playChatAnimation(); return;
+  }
+  const isMp4=mime.startsWith("video/mp4");
   const stream=canvas.captureStream(30);
   let recorder;
-  try{ recorder=new MediaRecorder(stream,{mimeType:"video/webm"}); }
-  catch(e){ $("animStatus").textContent="当前浏览器不支持 WebM 录制，只能预览。"; playChatAnimation(); return; }
-  const chunks=[]; recorder.ondataavailable=e=>chunks.push(e.data);
-  recorder.onstop=()=>{
-    const blob=new Blob(chunks,{type:"video/webm"});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download="chat-animation.webm"; a.click();
-    $("animStatus").textContent="聊天动画已导出 WebM。";
+  try{ recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }
+  catch(e){ $("animStatus").textContent="录制启动失败，只能预览动画。"; playChatAnimation(); return; }
+  const chunks=[]; recorder.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  const startedAt=Date.now();
+  recorder.onstop=async()=>{
+    p.recording=false;
+    let blob=new Blob(chunks,{type:isMp4?"video/mp4":"video/webm"});
+    if(!isMp4) blob=await fixWebmDuration(blob,Date.now()-startedAt);
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="chat-animation."+(isMp4?"mp4":"webm"); a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    $("animStatus").textContent=isMp4
+      ? "聊天动画已生成 MP4（720×1560，可拖进度）。"
+      : "当前浏览器不支持 MP4，已生成 WebM（720×1560，时长元数据已修复，可拖进度）。";
   };
-  recorder.start();
-  let shown=0;
-  const step=()=>{
-    shown++;
-    const frame=drawChatCanvas(msgs.slice(0,shown),1);
-    const ctx=canvas.getContext("2d");
-    ctx.fillStyle="#fdf3f7"; ctx.fillRect(0,0,430,640);
-    ctx.drawImage(frame,0,Math.max(0,640-frame.height));
-    if(shown<msgs.length) setTimeout(step,650);
-    else setTimeout(()=>recorder.stop(),700);
-  };
-  step();
-  playChatAnimation();
+  p.recording=true; p.t=0; p.playing=true; p.lastTs=0;
+  p.onEnded=()=>{ setTimeout(()=>{ try{ recorder.stop(); }catch(e){} },250); };
+  recorder.start(200);
+  cancelAnimationFrame(p.raf); p.raf=requestAnimationFrame(animTick);
+  $("animStatus").textContent="正在实时录制动画（约 "+Math.ceil(p.timeline.duration)+
+    " 秒），请停留在此页不要切走…";
+}
+async function exportChatImage(longImage){
+  const msgs=exportableMessages();
+  if(!msgs.length){ $("exportStatus").textContent="没有可导出的消息。"; return; }
+  const images=await preloadExportImages(msgs);
+  const layout=expLayout(msgs,images);
+  const canvas=document.createElement("canvas");
+  if(longImage){
+    canvas.width=EXP_W;
+    canvas.height=EXP_HEADER+24+layout.contentH+40;
+    drawExportScene(canvas.getContext("2d"),msgs,layout,
+      {shown:msgs.length,popIndex:-1,popScale:1,typing:false,typingPhase:0,
+       inputText:"",readUpTo:msgs.length,scrollY:0},
+      images,{height:canvas.height,showInput:false});
+  }else{
+    canvas.width=EXP_W; canvas.height=EXP_H;
+    const timeline=buildAnimTimeline(msgs,layout);
+    drawExportScene(canvas.getContext("2d"),msgs,layout,
+      animStateAt(timeline,timeline.duration),images,{height:EXP_H,showInput:true});
+  }
+  downloadCanvas(canvas,longImage?"chat-long.png":"chat-hd.png");
+  $("exportStatus").textContent=(longImage?"长图":"高清截图")+
+    "已生成 PNG（"+canvas.width+"×"+canvas.height+"，与聊天界面同一样式）。";
 }
 function oocCheck(text, character, settings){
   const issues=[]; const t=String(text||"").trim();
@@ -3107,7 +3747,19 @@ function pushSpecial(kind, ja, zh, from="them"){
 }
 function sendLocationCard(){ pushSpecial("location","駅前のカフェにいるよ","我在车站前的咖啡店（模拟位置，非真实定位）","me"); toast("位置卡已发送（虚构演示）"); }
 function sendGift(){ extraState.giftCount=(extraState.giftCount||0)+1; saveExtraState();
-  pushSpecial("gift","プレゼント、受け取って","送你一份小礼物：限定贴图主题（模拟赠送）","me"); }
+  const c=activeCharacter();
+  const msg={from:"me",kind:"virtual_purchase",
+    ja:"[ギフト] 限定贴图主题",zh:"[赠送] 限定贴图主题",
+    time:nowTime(),sentAt:Date.now(),
+    purchase:{id:newClientId(),kind:"gift",service:"限定贴图主题",tier:"赠送",
+      item:"限定贴图主题",giver:"あなた",receiver:c.jaName,
+      amount:"",duration:"",note:"プレゼント、受け取って",status:"processing"}};
+  activeMessages().push(msg); saveCharacterState(); renderCharacterRows();
+  openChat(c.id); scrollBottom();
+  setTimeout(()=>{ msg.purchase.status="delivered"; saveCharacterState();
+    const el=document.querySelector(`[data-vp-card="${msg.purchase.id}"] [data-vp-status]`);
+    if(el){ el.textContent="已赠送"; el.classList.remove("processing"); } },900);
+  toast("礼物已送出（模拟器内赠送）"); }
 function playTone(kind){
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -4234,7 +4886,12 @@ function requestCharacterReply(character, source){
       delete replyInFlight[character.id];
       releaseClaim("replyClaims", claimKey);   // 放开 claim，等看门狗下一轮接管
     }, RELIABILITY_CONFIG.replyTimeoutMs);
-    appendCharacterReply(character, () => {
+    const fulfillReply=(cb)=>{
+      const items=parseVirtualPurchaseRequest(pending.zh||pending.ja);
+      if(items) fulfillVirtualPurchase(character,items,cb);
+      else appendCharacterReply(character,cb);
+    };
+    fulfillReply(() => {
       if(settled) return;
       settled = true;
       clearTimeout(timer);
