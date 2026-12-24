@@ -129,6 +129,18 @@ python3 -m http.server 8000
 # 手机和电脑同一 Wi-Fi，浏览器打开 http://<电脑IP>:8000
 ```
 
+## 本地加密后端与 Agent Skill
+
+除了纯前端的单文件原型，本仓库还带一个**跑在本机的加密消息后端**，让其他 agent 能以角色身份收发消息：消息正文用共享主密钥做 AES-256-GCM 端到端加密，服务器只存密文、只按角色和序号路由，读不到明文。零第三方依赖，Node 18+ 直接跑。
+
+```bash
+cd backend
+npm run keygen   # 生成共享主密钥（默认 ~/.line-style-chat/secret.key）
+npm start        # 启动 http://127.0.0.1:8787
+```
+
+配套的 agent skill 在 `skill/line-chat/`（`SKILL.md` + 自带加密的命令行），装进 `~/.claude/skills/` 或 `.claude/skills/` 后，agent 就能按说明调用 `health / characters / send / receive` 收发加密消息。完整安装教程、接口说明与安全注意事项见 `docs/本地加密后端与Skill.md`。
+
 ## 如何换成自己的角色
 
 1. 改名字 / 加角色：不用改代码。打开后点底栏「设置」→「管理 / 切换角色」，可以编辑默认角色，也可以新增角色，填日文名、中文名、性格设定和与玩家关系。
@@ -163,6 +175,7 @@ python3 -m http.server 8000
 │   ├── 主动消息与可靠性.md # 主动消息/加载性能/图片发送/未读补回复四翻车点修法
 │   ├── 虚拟购买与导出动画.md # 模拟器内购买赠送卡/导出动画仿真与一致性
 │   ├── 示例角色与自助设置.md # 本分支：白栖澪示例、换头像人设、声音导入、配置备份
+│   ├── 本地加密后端与Skill.md # 本地加密消息后端 + 让 agent 收发消息的 skill（安装教程）
 │   ├── KakaoTalk界面.md # KKT 黄界面变体：只换界面层，其余照搬
 │   └── 唱歌功能.md      # 曲谱导唱+音色转换真唱；很烧额度，大部分文件自己跑
 ├── prompts/             # 分阶段提示词（复制给 AI 助手用）
@@ -188,6 +201,12 @@ python3 -m http.server 8000
 │   ├── 20-主动消息与可靠性.md
 │   ├── 21-虚拟购买与导出动画.md
 │   └── 22-示例角色与自助设置.md
+├── backend/             # 本地加密消息后端（零第三方依赖）
+│   ├── README.md        # 快速上手 + 接口文档
+│   └── src/             # keygen / crypto / config / store / server
+├── skill/line-chat/     # Agent Skill：教 agent 用接口收发加密消息
+│   ├── SKILL.md
+│   └── scripts/line-chat.mjs
 └── template/
     └── index.html       # 单文件原始版原型，无外部依赖
 ```

@@ -1,0 +1,14 @@
+{
+  "name": "line-style-chat-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LINE 风格聊天空间的本地加密消息后端（零第三方依赖）",
+  "scripts": {
+    "keygen": "node src/keygen.mjs",
+    "start": "node src/server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
