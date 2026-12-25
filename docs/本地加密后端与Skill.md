@@ -120,7 +120,7 @@ node skill/line-chat/scripts/line-chat.mjs receive -c shirasu-mio --watch --text
 - `ja` / `zh`：日文 / 中文；你只填一个时另一个会跟随。
 - 也支持任意结构化内容（图片/卡片等），用 `--json` 传，会原样加密。
 
-> 当前后端独立运行，模板前端仍走浏览器 localStorage，**不自动同步**。后续若要把前端接上（改 `index.html` 从 `/api/messages` 拉取），消息结构已经对齐，按 `characterId` + `seq` 拉增量即可。
+> 模板前端已内置可选的后端接入（见「七、在浏览器网页里直接收发」）：连接后浏览器直接与后端收发加密消息；不连接时保持原来的单机 localStorage + 本地台本行为。消息结构已对齐，按 `characterId` + `seq` 拉增量即可。
 
 ## 五、安全说明
 
@@ -138,6 +138,22 @@ node skill/line-chat/scripts/line-chat.mjs receive -c shirasu-mio --watch --text
 | `接口返回 401` | agent 与服务器主密钥不一致，核对两边密钥 / 指纹 |
 | `无法解密` | 密文由别的密钥加密，或 `id`/`characterId` 被改动 |
 | 端口占用 | `LINE_CHAT_PORT=8790 npm start` |
+
+## 七、在浏览器网页里直接收发（可选）
+
+`template/index.html` 内置了一个可选的「后端接入」层：不连接时完全保持原来的单机行为；连接后浏览器直接与本地后端收发加密消息（用 Web Crypto 做与服务器同样的 HKDF + AES-256-GCM，密钥不出浏览器）。
+
+1. 启动后端（见「一」），记下主密钥（默认 `~/.line-style-chat/secret.key`）。
+2. 用本地 HTTP 打开页面（推荐，避免 `file://` 的跨域差异）：
+   ```bash
+   cd template
+   python -m http.server 8000 --bind 127.0.0.1
+   # 浏览器打开 http://127.0.0.1:8000/index.html
+   ```
+3. 页面右下角点「🔌 后端」，填入服务地址（默认 `http://127.0.0.1:8787`）和主密钥，点「保存并连接」，状态变「已连接 ✓」即生效。
+4. 之后：你在页面里发的消息会加密 POST 到后端；角色消息由后端每约 2.5 秒拉取解密后显示在聊天里；并停用本地固定台本回复，改由后端 / 其他 agent 驱动。点「断开」即恢复单机台本。
+
+> 另一台机器（或本机的脚本 / agent）用 `skill/line-chat` 的 `send`/`receive`（或任何客户端）连同一个后端、同一把主密钥，就能和网页里互发消息。要让回复是**真正生成**的，把这个 agent 接到大模型（本机 Ollama、任意 OpenAI 兼容接口等）即可——本质仍走同一套加密接口。
 
 ## 目录
 

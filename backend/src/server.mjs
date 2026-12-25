@@ -26,12 +26,20 @@ const SEED_CHARACTERS = [
 
 const ID_RE = /^[A-Za-z0-9._:\-\u4e00-\u9fa5]{1,120}$/;
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+  "Access-Control-Max-Age": "86400",
+};
+
 function json(res, status, body, extraHeaders) {
   const data = Buffer.from(JSON.stringify(body), "utf8");
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": data.length,
     "Cache-Control": "no-store",
+    ...CORS_HEADERS,
     ...extraHeaders,
   });
   res.end(data);
@@ -94,6 +102,14 @@ function createApp() {
   async function handle(req, res) {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     const pathname = url.pathname;
+
+    // CORS 预检
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, CORS_HEADERS);
+      return res.end();
+    }
+
+    console.log(`[req] ${req.method} ${pathname}${url.search} origin=${req.headers.origin || "-"}`);
 
     // 免鉴权：健康检查
     if (req.method === "GET" && pathname === "/api/health") {

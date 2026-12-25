@@ -5774,5 +5774,206 @@ renderPlayerAvatarPreview();
 requestAnimationFrame(hideBootSplash);
 startReliabilityLoops();
 </script>
+<!-- 本地加密后端接入（可选）：在浏览器里直接和后端收发消息。
+     连接后：你发的消息会加密 POST 到后端；角色消息从后端拉取解密后显示在本页；
+     并停用本地的固定台本回复，改由后端 / 其他 agent 驱动。
+     断开后：完全恢复原始单机行为（localStorage + 本地台本）。 -->
+<script>
+(function(){
+  "use strict";
+  const CFG_URL="linechat.url", CFG_SEC="linechat.secret";
+  const SALT="line-style-chat-salt-v1", INFO_ENC="line-style-chat/enc-v1", INFO_AUTH="line-style-chat/auth-v1";
+  const te=new TextEncoder(), td=new TextDecoder();
+  let keyCache={secret:null, encKey:null, authToken:null};
+
+  function getCfg(){ return { url:(localStorage.getItem(CFG_URL)||"").replace(/\/+$/,""), secret:localStorage.getItem(CFG_SEC)||"" }; }
+  function enabled(){ const c=getCfg(); return !!c.url && !!c.secret && typeof crypto!=="undefined" && !!crypto.subtle; }
+
+  function b64url(bytes){
+    const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+    let s=""; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function unb64url(str){
+    str=str.replace(/-/g,"+").replace(/_/g,"/");
+    const pad=str.length%4? "=".repeat(4-str.length%4):"";
+    const bin=atob(str+pad); const out=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  async function keys(){
+    const secret=getCfg().secret;
+    if(keyCache.secret===secret && keyCache.encKey) return keyCache;
+    const base=await crypto.subtle.importKey("raw", te.encode(secret), "HKDF", false, ["deriveBits"]);
+    const salt=te.encode(SALT);
+    const encBits=await crypto.subtle.deriveBits({name:"HKDF", salt, info:te.encode(INFO_ENC), hash:"SHA-256"}, base, 256);
+    const authBits=await crypto.subtle.deriveBits({name:"HKDF", salt, info:te.encode(INFO_AUTH), hash:"SHA-256"}, base, 256);
+    const encKey=await crypto.subtle.importKey("raw", encBits, {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+    keyCache={secret, encKey, authToken:b64url(authBits)};
+    return keyCache;
+  }
+  async function encryptContent(content, id, characterId, encKey){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const aad=te.encode("v1|"+id+"|"+characterId);
+    const buf=await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:aad, tagLength:128}, encKey, te.encode(JSON.stringify(content)));
+    const all=new Uint8Array(buf), ct=all.slice(0, all.length-16), tag=all.slice(all.length-16);
+    return ["v1", b64url(iv), b64url(tag), b64url(ct)].join(".");
+  }
+  async function decryptContent(env, id, characterId, encKey){
+    const parts=String(env).split(".");
+    if(parts.length!==4 || parts[0]!=="v1") throw new Error("信封格式不对");
+    const iv=unb64url(parts[1]), tag=unb64url(parts[2]), ct=unb64url(parts[3]);
+    const all=new Uint8Array(ct.length+tag.length); all.set(ct,0); all.set(tag, ct.length);
+    const aad=te.encode("v1|"+id+"|"+characterId);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM", iv, additionalData:aad, tagLength:128}, encKey, all);
+    return JSON.parse(td.decode(pt));
+  }
+  async function api(method, path, body){
+    const {authToken}=await keys();
+    const headers={"Authorization":"Bearer "+authToken};
+    if(body) headers["Content-Type"]="application/json";
+    const res=await fetch(getCfg().url+path, {method, headers, body: body?JSON.stringify(body):undefined});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error((data&&data.error)||("HTTP "+res.status));
+    return data;
+  }
+  async function push(characterId, msg){
+    if(!enabled()) return;
+    const {encKey}=await keys();
+    const id=msg.clientId || (crypto.randomUUID? crypto.randomUUID() : ("m"+Date.now()+Math.random().toString(36).slice(2)));
+    const content={from:msg.from, ja:msg.ja, zh:msg.zh, time:msg.time||nowTime(), sentAt:msg.sentAt||Date.now(), clientId:msg.clientId||id};
+    if(msg.kind) content.kind=msg.kind;
+    const enc=await encryptContent(content, id, characterId, encKey);
+    await api("POST","/api/messages",{id, characterId, enc, sentAt:content.sentAt});
+  }
+  let polling=null;
+  let lastPullInfo="";
+  async function pull(characterId){
+    if(!enabled()) return 0;
+    const {encKey}=await keys();
+    const since=parseInt(localStorage.getItem("linechat.seq."+characterId)||"0",10)||0;
+    const data=await api("GET","/api/messages?characterId="+encodeURIComponent(characterId)+"&sinceSeq="+since+"&limit=200");
+    const character=characterState.characters.find(c=>c.id===characterId);
+    if(!character) return 0;
+    let added=0, lastOk=since, decErr="";
+    for(const m of (data.messages||[])){
+      let content;
+      try{ content=await decryptContent(m.enc, m.id, m.characterId, encKey); }
+      catch(e){ decErr="seq"+m.seq+":"+((e&&e.message)||e); break; }
+      lastOk=m.seq;
+      if(content.from!=="them") continue;
+      if(content.clientId && character.messages.some(x=>x.clientId===content.clientId)) continue;
+      const msg={from:"them", ja:content.ja, zh:content.zh, time:content.time||"", sentAt:content.sentAt, clientId:content.clientId};
+      if(content.kind) msg.kind=content.kind;
+      character.messages.push(msg); added++;
+    }
+    localStorage.setItem("linechat.seq."+characterId, String(decErr?lastOk:data.nextSeq));
+    if(added){
+      saveCharacterState();
+      if(characterState.activeId===characterId){ renderMessages(); scrollBottom(); }
+      else character.unread=(character.unread||0)+added;
+      renderCharacterRows();
+    }
+    lastPullInfo="拉取"+(data.messages||[]).length+"·新增"+added+(decErr?("·解密失败 "+decErr):"")+"·游标"+localStorage.getItem("linechat.seq."+characterId);
+    if(statusEl && enabled()) statusEl.textContent="已连接 ✓ · "+lastPullInfo;
+    return added;
+  }
+  window.__lcPull = pull;
+  window.__lcInfo = () => lastPullInfo;
+  window.__lcChars = () => (typeof characterState!=="undefined") ? characterState.characters.map(c=>({id:c.id, n:(c.messages||[]).length})) : "no characterState";
+  function ensurePolling(){
+    if(!enabled()){ if(polling){ clearInterval(polling); polling=null; } return; }
+    if(polling) return;
+    polling=setInterval(()=>{ const id=characterState.activeId; if(!id||!enabled()) return; pull(id).catch(()=>{}); }, 2500);
+  }
+
+  // ---- 挂钩现有函数（不改变断开时的原始行为）----
+  const _openChat=window.openChat;
+  window.openChat=function(id){
+    const r=_openChat.apply(this,arguments);
+    if(enabled()){ ensurePolling(); pull(activeCharacter().id).catch(()=>{}); }
+    return r;
+  };
+  const _reqReply=window.requestCharacterReply;
+  window.requestCharacterReply=function(){ if(enabled()) return false; return _reqReply.apply(this,arguments); };
+  const _send=window.sendMessage;
+  window.sendMessage=function(){
+    const before=activeMessages().length;
+    const r=_send.apply(this,arguments);
+    if(enabled()){
+      const msgs=activeMessages();
+      const last=msgs[msgs.length-1];
+      if(last && last.from==="me" && msgs.length>before){
+        push(activeCharacter().id, last).catch(e=>toast("后端发送失败："+e.message));
+      }
+      ensurePolling();
+    }
+    return r;
+  };
+
+  // ---- 连接面板 ----
+  let statusEl=null, btnEl=null;
+  function setStatus(text, ok){
+    if(statusEl){ statusEl.textContent=text; statusEl.style.color = ok===true ? "#1a9e5f" : ok===false ? "#d6455b" : "#999"; }
+    if(btnEl){ btnEl.style.background = enabled() ? "#1a9e5f" : "#ff7bac"; }
+  }
+  async function testAndConnect(){
+    try{
+      await api("GET","/api/characters");
+      keyCache={secret:null,encKey:null,authToken:null};
+      setStatus("已连接 · 正在同步", true);
+      ensurePolling();
+      const n=await pull(activeCharacter().id);
+      setStatus("已连接 ✓"+(n?(" · 拉取 "+n+" 条"):""), true);
+    }catch(e){
+      setStatus("连接失败："+e.message, false);
+    }
+  }
+  function buildUI(){
+    const wrap=document.createElement("div");
+    wrap.style.cssText="position:fixed;right:16px;bottom:16px;z-index:99999;display:flex;flex-direction:column;align-items:flex-end;font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;";
+    const card=document.createElement("div");
+    card.style.cssText="display:none;width:272px;background:#fff;border:1px solid #f0c8d8;border-radius:14px;box-shadow:0 12px 34px rgba(214,90,130,.28);padding:14px;margin-bottom:10px;color:#333;";
+    card.innerHTML='<div style="font-weight:700;margin-bottom:10px;color:#d65a82">连接本地加密后端</div>'+
+      '<label style="display:block;font-size:12px;color:#999;margin-bottom:3px">服务地址</label>'+
+      '<input id="lcUrl" type="text" placeholder="http://127.0.0.1:8787" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #e3cdd7;border-radius:8px;margin-bottom:9px;font-size:13px">'+
+      '<label style="display:block;font-size:12px;color:#999;margin-bottom:3px">共享主密钥</label>'+
+      '<input id="lcSecret" type="password" placeholder="粘贴 secret.key 内容" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #e3cdd7;border-radius:8px;margin-bottom:10px;font-size:13px">'+
+      '<div style="display:flex;gap:8px">'+
+        '<button id="lcSave" style="flex:1;padding:8px;border:0;border-radius:8px;background:#ff7bac;color:#fff;font-weight:600;cursor:pointer">保存并连接</button>'+
+        '<button id="lcDisc" style="padding:8px 10px;border:1px solid #e3cdd7;border-radius:8px;background:#fff;color:#888;cursor:pointer">断开</button>'+
+      '</div>'+
+      '<div id="lcStatus" style="margin-top:9px;font-size:12px;color:#999">未连接</div>'+
+      '<div style="margin-top:6px;font-size:11px;color:#bbb">密钥只存本机浏览器，不会外传；服务默认仅监听 127.0.0.1。</div>';
+    const btn=document.createElement("button");
+    btn.textContent="🔌 后端";
+    btn.style.cssText="padding:9px 14px;border:0;border-radius:999px;background:#ff7bac;color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(255,123,172,.4);cursor:pointer;";
+    btn.onclick=()=>{ card.style.display = card.style.display==="none" ? "block" : "none"; };
+    wrap.append(card, btn);
+    document.body.appendChild(wrap);
+    btnEl=btn; statusEl=card.querySelector("#lcStatus");
+    const urlIn=card.querySelector("#lcUrl"), secIn=card.querySelector("#lcSecret");
+    const cfg=getCfg(); urlIn.value=cfg.url||"http://127.0.0.1:8787"; secIn.value=cfg.secret||"";
+    card.querySelector("#lcSave").onclick=async()=>{
+      localStorage.setItem(CFG_URL,(urlIn.value||"").trim());
+      localStorage.setItem(CFG_SEC,(secIn.value||"").trim());
+      setStatus("连接中…", null);
+      await testAndConnect();
+    };
+    card.querySelector("#lcDisc").onclick=()=>{
+      localStorage.removeItem(CFG_SEC);
+      localStorage.removeItem(CFG_URL);
+      if(polling){ clearInterval(polling); polling=null; }
+      keyCache={secret:null,encKey:null,authToken:null};
+      secIn.value="";
+      setStatus("未连接（已断开，恢复单机台本）", false);
+    };
+    if(enabled()){ setStatus("已连接 ✓", true); ensurePolling(); pull(activeCharacter().id).catch(()=>{}); }
+    else setStatus("未连接", null);
+  }
+  if(document.body) buildUI();
+  else document.addEventListener("DOMContentLoaded", buildUI);
+})();
+</script>
 </body>
 </html>
